@@ -175,7 +175,7 @@ html body #cs-menu-overlay #cs-menu-panel :is(.cs-menu-label,.cs-menu-history-he
 <button id="cs-cart-float" type="button" aria-label="Ouvrir mon panier" title="Mon panier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L21 8H6"/></svg><span class="cs-float-label">Mon panier</span><span id="cs-float-count" class="cs-float-count">0</span></button>
 <script src="/js/home-eshop.js?v=14"></script>
 <script src="/js/favorites.js?v=1" defer></script>
-<script src="/js/cart.js?v=dragfix2026121-nv" charset="utf-8"></script>
+<script src="/js/cart.js?v=suivi-2" charset="utf-8"></script>
 
 
 <div id="cs-cart-overlay" aria-hidden="true"><section id="cs-cart-panel" role="dialog" aria-modal="true" aria-labelledby="cs-cart-title"><h2 id="cs-cart-title">Mon panier</h2><div id="cs-cart-content"></div><div class="cs-cart-actions"><button class="secondary" id="cs-cart-close">Continuer mes achats</button><button class="primary" id="cs-cart-checkout">Valider ma commande</button></div></section></div>
@@ -311,11 +311,11 @@ html body #cs-menu-overlay #cs-menu-panel :is(.cs-menu-label,.cs-menu-history-he
 </script>
 
 
-<script src="/js/drawer-actions.js?v=2-nv"></script>
+<script src="/js/drawer-actions.js?v=suivi-2"></script>
 
 <link rel="stylesheet" href="/css/mobile-app.css?v=4">
 <link rel="stylesheet" href="/css/float-cart-mobile.css?v=12">
-<script src="/js/mobile-app.js?v=4" charset="utf-8"></script>
+<script src="/js/mobile-app.js?v=suivi-2" charset="utf-8"></script>
 <link rel="stylesheet" href="/css/negociation.css?v=10-nv">
 <script src="/js/negociation.js?v=14-nv" charset="utf-8"></script>
 <link rel="stylesheet" href="/css/cart-panel.css?v=1-nv">
@@ -342,5 +342,15 @@ html body #cs-menu-panel .cs-history-head{flex-wrap:wrap;gap:2px 8px}
 html body #cs-menu-panel .cs-track-btn{flex-direction:column;white-space:normal;text-align:center}
 </style>
 <style>@media(max-width:420px){#es .es-head{gap:12px 8px!important}#es .es-head .es-logo{font-size:20px;gap:4px}#es .es-head .es-logo img{width:30px;height:30px}#es .es-head .es-act[data-go="menu"]{padding:8px 10px 8px 12px}}</style>
+<style>/* En-tête : logo plus imposant, bouton Mon espace réduit et écarté du panier */
+#es .es-head{flex-wrap:nowrap}
+#es .es-head .es-logo{font-size:30px;font-weight:800;gap:0;white-space:nowrap}
+#es .es-head .es-logo img{width:52px;height:52px;border-radius:13px;margin-right:9px}
+#es .es-head .es-act[data-go="menu"]{padding:6px 7px 6px 9px;gap:3px;margin-left:6px}
+#es .es-head .es-act[data-go="menu"] b{font-size:11px}
+#es .es-head .es-act[data-go="menu"] i{font-size:15px;line-height:11px}
+@media(max-width:800px){#es .es-head{flex-wrap:wrap}}
+@media(max-width:420px){#es .es-head{gap:12px 6px!important}#es .es-head .es-logo{font-size:23px;gap:0}#es .es-head .es-logo img{width:46px;height:46px;margin-right:6px}#es .es-head .es-act[data-go="menu"]{padding:5px 6px 5px 8px;margin-left:6px}}
+@media(max-width:350px){#es .es-head .es-logo{font-size:18px}#es .es-head .es-logo img{width:40px;height:40px;margin-right:5px}#es .es-head .es-act[data-go="menu"]{margin-left:2px}#es .es-head .es-act[data-go="menu"] b{font-size:10px}}</style>
 </body>
 </html>

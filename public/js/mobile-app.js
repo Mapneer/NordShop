@@ -65,8 +65,7 @@
       var burger = document.querySelector('#hp .hp-burger');
       if (burger && document.getElementById('cs-menu-overlay')) burger.click(); else location.href = '/#categories';
     } else if (id === 'track') {
-      if (typeof window.csOpenOrders === 'function') window.csOpenOrders();
-      else if (onTrack) { var m = document.getElementById('mes-commandes'); if (m) m.scrollIntoView({ behavior: 'smooth' }); }
+      if (onTrack) { var m = document.getElementById('mes-commandes'); if (m) m.scrollIntoView({ behavior: 'smooth' }); }
       else location.href = '/suivi';
     } else if (id === 'neg') {
       if (typeof window.nsNegocier === 'function') window.nsNegocier(); else sheetOpen(true);

@@ -13,6 +13,10 @@
   f.addEventListener("pointerup",function(e){var wasMoved=moved;end();if(wasMoved||f.tagName!=="A"||(e.button>0))return;if(typeof window.csOpenProductCart==="function")return;try{sessionStorage.setItem("cs_open_cart","1")}catch(x){}setTimeout(function(){if(!suppressClick)location.href=f.getAttribute("href")||"/#panier"},350)});f.addEventListener("pointercancel",end);
   document.addEventListener("click",function(e){if(!suppressClick)return;var target=e.target&&e.target.closest?e.target.closest("#cs-cart-float"):null;if(!target)return;e.preventDefault();e.stopImmediatePropagation();suppressClick=false},true);
   f.addEventListener("dragstart",function(e){e.preventDefault()});
+  /* Téléphone : empêche le menu d'appui long et le défilement de la page de couper le glissement. */
+  f.setAttribute("draggable","false");f.style.touchAction="none";f.style.webkitTouchCallout="none";f.style.userSelect="none";f.style.webkitUserSelect="none";
+  f.addEventListener("contextmenu",function(e){e.preventDefault()});
+  f.addEventListener("touchmove",function(e){e.preventDefault()},{passive:false});
   function reclamp(){if(f.style.left){var r=f.getBoundingClientRect();place(r.left,r.top)}}window.addEventListener("resize",reclamp);window.addEventListener("orientationchange",function(){setTimeout(reclamp,250)});
 })();
 (function(){var b=document.getElementById("cs-cart-launch");if(!b)return;function place(){var n=document.querySelector(".cs-navbar");var s=n||document.getElementById("cs-cart-slot");if(!s)return false;if(b.parentNode!==s)s.appendChild(b);return true}if(place())return;var mo=new MutationObserver(function(){if(place())mo.disconnect()});mo.observe(document.documentElement,{childList:true,subtree:true})})();

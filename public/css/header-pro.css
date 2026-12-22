@@ -288,3 +288,8 @@ html body.cs-drawer-open #cs-cart-float#cs-cart-float{display:none!important}
 html body #hp.hp-inner .hp-wa{background:#25d366!important;color:#fff!important}
 /* Le doigt déplace le panier au lieu de faire défiler la page. */
 html body #cs-cart-float#cs-cart-float{touch-action:none!important;-webkit-user-select:none;user-select:none}
+
+/* Pages intérieures (suivi, produit) : bouton panier blanc, bien visible sur l'en-tête corail */
+html body #hp.hp-inner .hp-act--cart,html body #hp.hp-inner .hp-act--cart:hover{background:#fff!important;color:#ff624c!important;opacity:1!important;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+html body #hp.hp-inner .hp-act--cart :is(svg,span:not(.hp-badge)){color:#ff624c!important;stroke:#ff624c!important;opacity:1!important}
+html body #hp.hp-inner .hp-act--cart .hp-badge{background:#191c1f!important;color:#fff!important;box-shadow:0 0 0 2px #fff!important}

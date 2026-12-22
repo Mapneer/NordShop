@@ -28,16 +28,7 @@
 
   function openOrders() {
     closeMenu();
-    if (typeof window.csOpenOrders === 'function') {
-      window.csOpenOrders();
-      return;
-    }
-    const overlay = document.getElementById('cs-orders-overlay');
-    if (overlay) {
-      overlay.classList.add('open');
-      overlay.setAttribute('aria-hidden', 'false');
-      document.body.classList.add('cs-drawer-open');
-    }
+    location.href = '/suivi';
   }
 
   document.addEventListener('click', function (event) {
