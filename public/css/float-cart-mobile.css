@@ -22,3 +22,6 @@ html body #cs-cart-float#cs-cart-float#cs-cart-float .cs-float-count{box-shadow:
 
 /* Sans cercle : la visibilité vient de l'ombre */
 html body #cs-cart-float#cs-cart-float#cs-cart-float{box-shadow:0 8px 18px rgba(0,0,0,.42),0 2px 5px rgba(0,0,0,.3)!important;outline:0!important}
+
+/* Téléphone : le panier est dans la barre du bas, le bouton flottant est masqué. */
+@media (max-width:767px){html body.ns-app #cs-cart-float#cs-cart-float#cs-cart-float{display:none!important}}
