@@ -107,7 +107,7 @@ fetch('/api/catalogue',{headers:{Accept:'application/json'}})
    const closeIt=()=>bg.remove();bg.addEventListener('click',e=>{if(e.target===bg||e.target.closest('.ns-close'))closeIt()});document.body.appendChild(bg)});
   }
   infoCol.insertBefore(actions,anchor.nextSibling);
-  const wa=document.createElement('a');wa.id='ns-wa';wa.className='btn btn-wa';wa.target='_blank';wa.rel='noreferrer';wa.textContent='Commander sur WhatsApp';actions.appendChild(wa);
+  const wa=document.createElement('a');wa.id='ns-wa';wa.className='btn btn-wa';wa.target='_blank';wa.rel='noreferrer';wa.textContent='WhatsApp';wa.setAttribute('aria-label','Commander sur WhatsApp');actions.appendChild(wa);
   const pay=document.createElement('div');pay.className='ns-paybox';pay.innerHTML='Paiement Orange Money / MTN MoMo<br>Livraison dans votre ville';actions.insertAdjacentElement('afterend',pay);
   syncVariantUi();
  }
