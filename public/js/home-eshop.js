@@ -33,7 +33,7 @@
   function social(k, l) { return CFG[k] ? '<a href="' + esc(CFG[k]) + '" target="_blank" rel="noopener">' + l + '</a>' : '<button type="button" data-soon="' + k + '">' + l + '</button>'; }
 
   function shell() {
-    var feats = [[I.head, 'Disponible', 'Service client sur WhatsApp'], [I.shield, 'Sécurisé', 'MTN MoMo, Orange Money'], [I.truck, 'Livraison', 'Livraison à domicile'], [I.back, 'Transparent', 'Politique de retour : à préciser']];
+    var feats = [[I.head, 'Disponible', 'Service client sur WhatsApp'], [I.shield, 'Sécurisé', 'MTN MoMo, Orange Money'], [I.truck, 'Livraison', 'Livraison à domicile']];
     
     $('#root').innerHTML = '<div id="es">' +
       '<div class="es-top es-wrap"><span>' + ico(I.pin) + esc(CFG.adresse) + '</span><a class="es-wa" href="' + waUrl + '" target="_blank" rel="noopener">' + ico(I.tel) + 'WhatsApp</a></div>' +
@@ -63,7 +63,7 @@
   function hero() {
     var box = $('.es-art'), list = P.filter(function (p) { return p.imageUrl && Number(p.stock) > 0; }).slice(0, 8);
     if (CFG.heroImage) { box.innerHTML = '<img src="' + esc(CFG.heroImage) + '" alt="">'; return; }
-    if (!list.length) { box.innerHTML = '<span class="es-noimg">Image principale</span>'; return; }
+    if (!list.length) { box.innerHTML = ''; return; }
     slide = (slide + list.length) % list.length;
     var p = list[slide], href = p.slug ? '/produit/' + encodeURIComponent(p.slug) : '#boutique';
     box.innerHTML = '<div class="es-slide"><a href="' + href + '"><img src="' + esc(p.imageUrl) + '" alt="' + esc(p.name) + '"><b>' + esc(p.name) + '</b><span>' + money(p.price) + '</span></a>' + addBtn(p) +

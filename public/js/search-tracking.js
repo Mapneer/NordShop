@@ -62,13 +62,13 @@
       if (count > 0) {
         const first = (result.products || [])[0];
         if (first) focusProduct(first);
-        showStatus(form, `${count} produit(s) correspondant(s). Recherche enregistrée.`);
+        showStatus(form, `${count} produit(s) correspondant(s).`);
       } else {
-        showStatus(form, 'Aucun produit correspondant pour le moment. Recherche enregistrée.');
+        showStatus(form, 'Aucun produit correspondant pour le moment.');
       }
     } catch (error) {
       console.error('Suivi de recherche Airtable :', error);
-      showStatus(form, error.message || 'La recherche fonctionne, mais son enregistrement est temporairement indisponible.', true);
+      showStatus(form, 'La recherche est momentanément indisponible.', true);
     } finally {
       if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
     }

@@ -157,7 +157,7 @@ html body #cs-menu-overlay #cs-menu-panel :is(.cs-menu-label,.cs-menu-history-he
    <div class="cs-field"><label for="cs-address">Adresse ou point de rencontre / retrait *</label><div class="cs-addr-row"><textarea id="cs-address" name="address" maxlength="380" placeholder="Quartier, repère, lieu de rencontre…" required></textarea><button type="button" id="cs-geo" class="cs-geo-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span>Utiliser ma position</span></button></div><input type="hidden" id="cs-gps" name="gps" value=""><div id="cs-geo-status" class="cs-geo-status" role="status" aria-live="polite"></div></div>
    <div id="cs-turnstile" class="cs-field"></div>
    <div class="cs-honey" aria-hidden="true"><label for="cs-website">Ne pas remplir</label><input id="cs-website" name="website" tabindex="-1" autocomplete="off"></div>
-   <div class="cs-small">Le prix et les frais de livraison seront confirmés avant préparation. Le choix « Paiement en ligne » enregistre une demande ; le paiement automatisé sera activé après configuration du prestataire.</div>
+   <div class="cs-small">Le prix et les frais de livraison seront confirmés avant préparation. Le choix « Paiement en ligne » enregistre une demande de paiement.</div>
    <details id="cs-pay-details" class="cs-paybox">
     <summary><span class="cs-paybox-title">Régler maintenant et envoyer la preuve de paiement</span></summary>
     <div id="cs-pay-body" class="cs-paybox-body"></div>
@@ -173,7 +173,7 @@ html body #cs-menu-overlay #cs-menu-panel :is(.cs-menu-label,.cs-menu-history-he
 <a id="cs-track-shortcut" href="#mes-commandes" aria-label="Suivre ma commande"><span class="cs-track-shortcut-icon" aria-hidden="true">↗</span><span>Suivre ma commande</span></a>
 
 <button id="cs-cart-float" type="button" aria-label="Ouvrir mon panier" title="Mon panier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L21 8H6"/></svg><span class="cs-float-label">Mon panier</span><span id="cs-float-count" class="cs-float-count">0</span></button>
-<script src="/js/home-eshop.js?v=15"></script>
+<script src="/js/home-eshop.js?v=15-c1"></script>
 <script src="/js/favorites.js?v=1" defer></script>
 <script src="/js/cart.js?v=suivi-2" charset="utf-8"></script>
 
@@ -181,10 +181,10 @@ html body #cs-menu-overlay #cs-menu-panel :is(.cs-menu-label,.cs-menu-history-he
 <div id="cs-cart-overlay" aria-hidden="true"><section id="cs-cart-panel" role="dialog" aria-modal="true" aria-labelledby="cs-cart-title"><h2 id="cs-cart-title">Mon panier</h2><div id="cs-cart-content"></div><div class="cs-cart-actions"><button class="secondary" id="cs-cart-close">Continuer mes achats</button><button class="primary" id="cs-cart-checkout">Valider ma commande</button></div></section></div>
 <div id="cs-orders-overlay" aria-hidden="true"><section id="cs-orders-panel" role="dialog" aria-modal="true" aria-labelledby="cs-orders-title"><div class="cs-orders-heading"><div><p class="cs-orders-kicker">NORDSHOP</p><h2 id="cs-orders-title">Mes commandes</h2><p class="cs-orders-intro">Retrouve chaque commande séparément et consulte son avancement.</p></div><button id="cs-orders-close" type="button" aria-label="Fermer mes commandes">×</button></div><div id="cs-orders-content"></div></section></div>
 <script src="/js/basket-offer.js?v=1-nv" charset="utf-8"></script>
-<script src="/js/order.js?v=cod21-nv" charset="utf-8"></script>
+<script src="/js/order.js?v=cod21-nv-c1" charset="utf-8"></script>
 <script src="/js/geo-position.js?v=1-nv" charset="utf-8" defer></script>
 
-<script src="/js/search-tracking.js?v=bc14a8d2-nv" charset="utf-8"></script>
+<script src="/js/search-tracking.js?v=bc14a8d2-nv-c1" charset="utf-8"></script>
 
 
 <!-- Navigation drawer: separate from the cart drawer -->

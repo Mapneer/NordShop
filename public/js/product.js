@@ -49,7 +49,7 @@ fetch('/api/catalogue',{headers:{Accept:'application/json'}})
 .then(d=>{
  const items=(d.products||[]).filter(p=>p&&p.slug);
  const p=items.find(x=>x.slug===slug);
- if(!p){root.innerHTML='<div class="crumb"><a href="/">Accueil</a> › Boutique</div><section style="padding:50px 0;text-align:center"><h1 class="product-title">Produit introuvable</h1><p>Ce produit est peut-être en brouillon, indisponible ou archivé.</p><a class="btn btn-primary" href="/#boutique">Retour à la boutique</a></section>';return}
+ if(!p){root.innerHTML='<div class="crumb"><a href="/">Accueil</a> › Boutique</div><section style="padding:50px 0;text-align:center"><h1 class="product-title">Produit introuvable</h1><p>Ce produit n’est plus disponible.</p><a class="btn btn-primary" href="/#boutique">Retour à la boutique</a></section>';return}
  document.title=p.name+' | '+((window.BRAND&&window.BRAND.name)||'NordShop');
  window.nsProduct={id:p.id,sku:p.sku||'',name:p.name,price:Number(p.price)||0};   // lu par negociation.js : une négociation est toujours liée à ce produit
  const revs=Array.isArray(p.reviews)?p.reviews.slice(0,6):[];
@@ -58,7 +58,7 @@ fetch('/api/catalogue',{headers:{Accept:'application/json'}})
  root.innerHTML=`
  <div class="crumb"><a href="/">Accueil</a> › <a href="/#boutique">${esc(p.category||'Boutique')}</a> › ${esc(p.name)}</div>
  <article class="product-layout">
-  <div class="gallery"><div class="main-photo" style="background:${String(p.category||"").includes("Maison")?"#fff1ef":"#fff1ef"}">${p.imageUrl?`<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}">`:'<div class="image-placeholder">Image du produit à ajouter dans Airtable</div>'}</div><div class="actions" id="product-actions"><button class="btn btn-primary" id="add-cart" ${Number(p.stock)<=0?'disabled':''}>Ajouter au panier</button></div></div>
+  <div class="gallery"><div class="main-photo" style="background:${String(p.category||"").includes("Maison")?"#fff1ef":"#fff1ef"}">${p.imageUrl?`<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}">`:'<div class="image-placeholder">Image bientôt disponible</div>'}</div><div class="actions" id="product-actions"><button class="btn btn-primary" id="add-cart" ${Number(p.stock)<=0?'disabled':''}>Ajouter au panier</button></div></div>
   <div class="product-info">
    <div class="eyebrow">${esc(p.category||'Boutique')}</div>
    <h1 class="product-title">${esc(p.name)}</h1>

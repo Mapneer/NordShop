@@ -149,23 +149,7 @@ async function runNegociation(req, res, next) {
   }
 }
 
-app.get('/api/health', (_req, res) => {
-  res.json({
-    ok: true,
-    airtableConfigured: Boolean(process.env.AIRTABLE_TOKEN),
-    telegramConfigured: Boolean((process.env.TELEGRAM_BOT_TOKEN || (process.env.TELEGRAM_LIVRAISON_BOT_TOKEN && process.env.TELEGRAM_LIVRAISON_WEBHOOK_SECRET)) && process.env.TELEGRAM_CHAT_ID),
-    botUnique: Boolean(process.env.TELEGRAM_LIVRAISON_BOT_TOKEN && process.env.TELEGRAM_LIVRAISON_WEBHOOK_SECRET),
-    cacheAirtable: require('./lib/airtable-cache').snapshot(),
-    adminBotConfigured: Boolean(process.env.TELEGRAM_ADMIN_BOT_TOKEN && process.env.TELEGRAM_ADMIN_WEBHOOK_SECRET && process.env.TELEGRAM_CHAT_ID),
-    comptaBotConfigured: Boolean(process.env.TELEGRAM_COMPTA_BOT_TOKEN && process.env.TELEGRAM_COMPTA_WEBHOOK_SECRET && process.env.TELEGRAM_CHAT_ID),
-    livraisonBotConfigured: Boolean(process.env.TELEGRAM_LIVRAISON_BOT_TOKEN && process.env.TELEGRAM_LIVRAISON_WEBHOOK_SECRET && process.env.TELEGRAM_CHAT_ID),
-    mode: process.env.NODE_ENV === 'production' ? 'production' : 'test',
-    searchTrackingVersion: 'individual-first-2026-11-10',
-    message: process.env.AIRTABLE_TOKEN
-      ? 'Serveur prêt ; connexion Airtable configurée.'
-      : 'Serveur prêt ; ajoute AIRTABLE_TOKEN dans .env pour activer les commandes.'
-  });
-});
+app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.get('/api/products', runFunction);
 app.get('/api/catalogue', runFunction);
 app.get('/api/negociation', runNegociation);
