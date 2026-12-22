@@ -352,5 +352,15 @@ html body #cs-menu-panel .cs-track-btn{flex-direction:column;white-space:normal;
 @media(max-width:800px){#es .es-head{flex-wrap:wrap}}
 @media(max-width:420px){#es .es-head{gap:12px 6px!important}#es .es-head .es-logo{font-size:23px;gap:0}#es .es-head .es-logo img{width:46px;height:46px;margin-right:6px}#es .es-head .es-act[data-go="menu"]{padding:5px 6px 5px 8px;margin-left:6px}}
 @media(max-width:350px){#es .es-head .es-logo{font-size:18px}#es .es-head .es-logo img{width:40px;height:40px;margin-right:5px}#es .es-head .es-act[data-go="menu"]{margin-left:2px}#es .es-head .es-act[data-go="menu"] b{font-size:10px}}</style>
+<style>/* Téléphone : logo, panier et Mon espace toujours sur la même ligne ; recherche dessous */
+@media(max-width:800px){
+#es .es-head{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:0!important;row-gap:12px!important}
+#es .es-head .es-logo{grid-area:1/1;min-width:0;overflow:hidden;margin:0;font-size:clamp(16px,5.6vw,24px)}
+#es .es-head .es-logo img{width:clamp(34px,11.5vw,46px);height:clamp(34px,11.5vw,46px);margin-right:clamp(4px,1.6vw,7px);flex:none}
+#es .es-head .es-act[data-go="cart"]{grid-area:1/2;padding-left:6px}
+#es .es-head .es-act[data-go="menu"]{grid-area:1/3;margin-left:clamp(10px,3.5vw,16px);padding:7px 9px 7px 11px}
+#es .es-head .es-act[data-go="menu"] b{font-size:clamp(10.5px,3.2vw,12px)}
+#es .es-head .es-search{grid-area:2/1/3/4;width:auto}
+}</style>
 </body>
 </html>
