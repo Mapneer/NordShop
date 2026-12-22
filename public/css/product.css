@@ -156,3 +156,23 @@ html.pc-lock,html.pc-lock body{overflow:hidden}
 .pc-secondary{background:#fff1ef;color:#191c1f}
 @media(max-width:600px){#pc-overlay{padding:12px}#pc-panel{width:calc(100vw - 24px);padding:18px}.pc-row{grid-template-columns:56px minmax(0,1fr);gap:10px}.pc-thumb{width:56px;height:62px}.pc-ctl{grid-column:1/-1;justify-content:flex-end}}
 @media(prefers-reduced-motion:reduce){#pc-overlay,#pc-panel{transition:none}}
+
+/* Description compacte de la fiche produit */
+html body .product-info .pd{margin:14px 0 0;padding:12px 0 0;border-top:1px solid #ececef}
+html body .product-info .pd h2{font-size:15px!important;font-weight:700!important;margin:0 0 6px!important;color:#191c1f!important;text-align:left}
+html body .pd-body{max-height:7.8em;overflow:hidden;font-size:14px;line-height:1.55;color:#4b5157;overflow-wrap:anywhere}
+html body .pd-body.open{max-height:none}
+html body .pd-body.cut{-webkit-mask-image:linear-gradient(#000 65%,transparent);mask-image:linear-gradient(#000 65%,transparent)}
+html body .pd-body :is(p,li,dt,dd){font-size:14px!important;line-height:1.55!important;font-weight:400!important;margin:0}
+html body .pd-body>*+*{margin-top:8px}
+html body .pd-body ul{padding-left:18px}
+html body .pd-body li::marker{color:#ff624c}
+html body .pd-body dl>div{display:flex;justify-content:space-between;gap:14px;padding:5px 0;border-bottom:1px solid #f0f0f2}
+html body .pd-body dt{color:#6c7278}
+html body .pd-body dd{font-weight:600!important;color:#191c1f;text-align:right}
+html body .pd-more{background:none;border:0;padding:8px 0;color:#ff624c;font-size:13.5px;font-weight:700;cursor:pointer}
+html body .pd-more[hidden]{display:none}
+html body .product-info .details-note{margin-top:8px;padding:10px 12px;border-radius:12px;font-size:12.5px!important;line-height:1.5}
+/* Texte en graisse normale (prioritaire sur les styles généraux) */
+html body .product-info .pd .pd-body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g),html body .product-info .pd .pd-body :not(dd):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g),html body .product-info .details-note:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){font-weight:400!important}
+html body .product-info .pd .pd-body dd:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){font-weight:600!important}

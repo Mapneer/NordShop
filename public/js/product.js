@@ -5,6 +5,27 @@ const root=document.getElementById('content'),toast=document.getElementById('toa
 const slug=decodeURIComponent(location.pathname.split('/').filter(Boolean).pop()||'');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>new Intl.NumberFormat('fr-FR').format(Number(n)||0)+' FCFA';
+/* Description : puces -> liste, « Libellé : valeur » -> fiche technique, le reste en paragraphes. */
+function descHtml(raw){
+ const out=[];let type='',buf=[];
+ const flush=()=>{if(!buf.length)return;
+  if(type==='li')out.push('<ul>'+buf.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>');
+  else if(type==='dl')out.push('<dl>'+buf.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>');
+  else out.push('<p>'+buf.map(esc).join(' ')+'</p>');
+  buf=[]};
+ const add=(t,v)=>{if(t!==type){flush();type=t}buf.push(v)};
+ String(raw||'').split(/\r?\n/).forEach(line=>{
+  const t=line.trim();if(!t){flush();return}
+  const li=t.match(/^(?:[-–•*▪●✔✓✅]\uFE0F?|\d{1,2}[.)])\s+(.+)$/),kv=t.match(/^([^:.!?]{2,28}?)\s*:\s+(.{1,70})$/);
+  if(li)add('li',li[1]);else if(kv)add('dl',[kv[1],kv[2]]);else add('p',t)});
+ flush();return out.join('')||'<p>Description bientôt disponible.</p>';
+}
+function setupDesc(){
+ const body=document.getElementById('pd-body'),btn=document.getElementById('pd-more');if(!body||!btn)return;
+ const check=()=>{if(body.classList.contains('open'))return;const long=body.scrollHeight>body.clientHeight+4;btn.hidden=!long;body.classList.toggle('cut',long)};
+ btn.addEventListener('click',()=>{const open=body.classList.toggle('open');body.classList.toggle('cut',!open);btn.textContent=open?'Réduire':'Lire la suite';btn.setAttribute('aria-expanded',String(open))});
+ check();addEventListener('resize',check);if(document.fonts)document.fonts.ready.then(check);
+}
 function inCartQty(p){try{const c=JSON.parse(localStorage.getItem('cs_cart_v1')||'[]');const it=Array.isArray(c)?c.find(x=>x&&x.name===p.name):null;return it?(Number(it.quantity)||0):0}catch{return 0}}
 function limitText(p){return 'Stock limité : tu as déjà la quantité maximale de « '+p.name+' » dans ton panier.'}
 function warn(msg){toast.textContent='⚠ '+msg;toast.classList.add('show');clearTimeout(warn.h);warn.h=setTimeout(()=>toast.classList.remove('show'),4200)}
@@ -31,8 +52,8 @@ fetch('/api/catalogue',{headers:{Accept:'application/json'}})
  if(!p){root.innerHTML='<div class="crumb"><a href="/">Accueil</a> › Boutique</div><section style="padding:50px 0;text-align:center"><h1 class="product-title">Produit introuvable</h1><p>Ce produit est peut-être en brouillon, indisponible ou archivé.</p><a class="btn btn-primary" href="/#boutique">Retour à la boutique</a></section>';return}
  document.title=p.name+' | '+((window.BRAND&&window.BRAND.name)||'NordShop');
  window.nsProduct={id:p.id,sku:p.sku||'',name:p.name,price:Number(p.price)||0};   // lu par negociation.js : une négociation est toujours liée à ce produit
- const revs=Array.isArray(p.reviews)&&p.reviews.length?p.reviews.slice(0,6):[1,2,3].map(n=>({text:'[Vrai avis client '+n+']',who:'[Prénom, ville]'}));
- const reviewsHtml=`<section class="reviews"><h2>Ce que disent nos clients</h2><div class="reviews-grid">${revs.map(r=>`<figure class="review"><div class="stars" aria-hidden="true">★★★★★</div><blockquote>“${esc(r.text)}”</blockquote><figcaption>${esc(r.who||'')}</figcaption></figure>`).join('')}</div></section>`;
+ const revs=Array.isArray(p.reviews)?p.reviews.slice(0,6):[];
+ const reviewsHtml=!revs.length?'':`<section class="reviews"><h2>Ce que disent nos clients</h2><div class="reviews-grid">${revs.map(r=>`<figure class="review"><div class="stars" aria-hidden="true">★★★★★</div><blockquote>“${esc(r.text)}”</blockquote><figcaption>${esc(r.who||'')}</figcaption></figure>`).join('')}</div></section>`;
  const related=items.filter(x=>x.id!==p.id).sort((a,b)=>(b.category===p.category)-(a.category===p.category)).slice(0,10);
  root.innerHTML=`
  <div class="crumb"><a href="/">Accueil</a> › <a href="/#boutique">${esc(p.category||'Boutique')}</a> › ${esc(p.name)}</div>
@@ -44,13 +65,14 @@ fetch('/api/catalogue',{headers:{Accept:'application/json'}})
    ${p.sku?`<div class="sku">Référence : ${esc(p.sku)}</div>`:''}
    <div class="price-row"><span class="price">${money(p.price)}</span><span class="price-label">Prix affiché en FCFA</span></div>
    ${p.isNew?'<span class="cs-new-badge">Nouveau</span> ':''}<div class="stock ${Number(p.stock)<=0?'stock-out':(Number(p.stock)<=3?'stock-low':'')}"><span class="stock-dot"></span>${Number(p.stock)<=0?'Rupture de stock':(Number(p.stock)<=3?'Stock limité':'En stock')}</div>
-   <p class="description">${esc(p.description||'Description bientôt disponible.')}</p>
-      <div class="details-note">Besoin d’un renseignement ? Contactez-nous sur WhatsApp avant de commander. Les disponibilités et modalités de livraison sont confirmées lors de la commande.</div>
+   <section class="pd" aria-labelledby="pd-title"><h2 id="pd-title">Description</h2><div class="pd-body" id="pd-body">${descHtml(p.description)}</div><button type="button" class="pd-more" id="pd-more" aria-expanded="false" aria-controls="pd-body" hidden>Lire la suite</button></section>
+      <div class="details-note">Une question ? Écrivez-nous sur WhatsApp. Disponibilité et livraison sont confirmées à la commande.</div>
   </div>
  </article>
  ${reviewsHtml}
  ${related.length?`<section class="related"><div class="section-head"><div><h2>Vous aimerez aussi</h2><p>Découvrez d’autres produits de notre boutique.</p></div><div class="carousel-controls"><button type="button" id="prev" aria-label="Précédent">‹</button><button type="button" id="next" aria-label="Suivant">›</button></div></div><div class="carousel-wrap"><div class="cards" id="related-cards">${related.map(card).join('')}</div></div></section>`:''}`;
  
+ setupDesc();
  /* ---- Redesign : variantes (pointure / taille), WhatsApp, bloc paiement. Actif seulement si l'API renvoie p.variants. ---- */
  const V=(Array.isArray(p.variants)?p.variants:[]).filter(v=>v&&v.size!=null&&String(v.size).trim()!=='');
  let chosen=null;
