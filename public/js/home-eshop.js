@@ -48,7 +48,7 @@
       '<button type="button" data-go="low">Offres limitées</button>' + soon('Meilleures ventes') + soon('Nouveautés') + '</div></nav>' +
       '<section class="es-hero es-wrap"><div><h1>' + CFG.heroTitre + '</h1><p>' + esc(CFG.heroTexte) + '</p><a class="es-btn" href="#boutique">Acheter maintenant</a></div><div class="es-art"></div></section>' +
       '<ul class="es-feats es-wrap">' + feats.map(function (f) { return '<li>' + ico(f[0]) + '<p><b>' + f[1] + '</b>' + f[2] + '</p></li>'; }).join('') + '</ul>' +
-      '<section class="es-wrap"><div class="es-title"><h2>Produits à la une</h2><a href="#boutique">Voir tout ⟶</a></div><div class="es-grid es-feat" id="es-feat"></div></section>' +
+      '<section class="es-wrap"><div class="es-title"><h2>Produits à la une</h2><a class="es-btn es-more" href="#boutique">Voir tout ⟶</a></div><div class="es-grid es-feat" id="es-feat"></div></section>' +
       '<section class="es-banners es-wrap"><div><h3>Livraison<br>à domicile</h3><p>Frais et délais confirmés à la commande.</p><a class="es-btn" href="#boutique">Commander</a></div>' +
       '<div><h3>Grande<br>promotion</h3><p>Aucune promotion en cours.</p><button type="button" class="es-btn" data-soon="Promotion">Voir l’offre</button></div></section>' +
       '<section class="es-wrap" id="boutique"><div class="es-title"><h2 id="es-h">Tous les produits</h2><div class="es-dd es-cats" id="categories"><button type="button" data-dd aria-label="Choisir une catégorie"><span id="es-cat-label">Toutes les catégories</span> ⌄</button><ul class="es-catlist"></ul></div></div><div class="es-grid" id="es-all"></div></section>' +

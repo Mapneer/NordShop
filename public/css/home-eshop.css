@@ -162,3 +162,11 @@ html,body{margin:0!important;padding-top:0!important;background:#fff!important}
 
 #es .es-head .es-logo{display:flex;align-items:center;gap:6px}
 #es .es-logo img{border:2px solid #ff624c;border-radius:10px;background:#fff;flex:none}
+
+/* Réassurance : une seule ligne, défilable au doigt si elle dépasse */
+#es .es-feats{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:28px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;scroll-padding-inline:20px;scroll-snap-type:x proximity}
+#es .es-feats::-webkit-scrollbar{display:none}
+#es .es-feats li{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}
+#es .es-feats svg{flex:0 0 auto}
+/* « Voir tout » des produits à la une : bouton aux couleurs de la boutique */
+#es .es-title a.es-more{flex:0 0 auto;background:var(--c);color:#fff!important;border-radius:8px;padding:10px 16px;font-size:12px;line-height:1.2;white-space:nowrap}
