@@ -1,0 +1,16 @@
+/* NordShop — pied de page mobile : haut arrondi, pleine largeur, jusqu'en bas de l'écran */
+.ns-foot{display:none}
+@media (max-width:800px){
+  html body .ns-foot-host.ns-foot-host.ns-foot-host{display:block!important;width:100vw!important;max-width:100vw!important;margin:24px 0 0 calc(50% - 50vw)!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+  html body .ns-foot-host.ns-foot-host>:not(.ns-foot){display:none!important}
+  html body .ns-foot-host .ns-foot{display:block;box-sizing:border-box;background:#ff624c;border-radius:28px 28px 0 0;text-align:left;padding:32px 32px calc(var(--ns-dock,76px) + 36px + env(safe-area-inset-bottom,0px))}
+  html body .ns-foot :is(p,a):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){color:#fff!important;margin:6px 0;font-size:14px!important;font-weight:400!important;line-height:1.5;text-decoration:none}
+  html body .ns-foot p.ns-foot-title:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){font-size:22px!important;font-weight:800!important;line-height:1.25;margin:0 0 16px}
+  html body .ns-foot a.ns-foot-wa:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;margin:0;border-radius:999px;font-weight:700!important;background:#ff624c;box-shadow:0 8px 20px rgba(0,0,0,.14)}
+  html body .ns-foot-wa svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2}
+  html body .ns-foot p.ns-foot-name:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){font-size:22px!important;font-weight:800!important;border-top:1px solid rgba(255,255,255,.18);padding-top:24px;margin:24px 0 4px}
+  html body .ns-foot a.ns-foot-link:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){display:block;font-weight:700!important;margin-top:18px}
+  /* Aucun vide blanc sous le pied de page */
+  html body.ns-app.ns-app:has(.ns-foot){padding-bottom:0!important}
+  html body:has(.ns-foot) :is(#root,.wrap,#es){padding-bottom:0!important;margin-bottom:0!important}
+}
