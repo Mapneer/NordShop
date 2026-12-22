@@ -283,3 +283,8 @@ html body.cs-drawer-open #cs-cart-float#cs-cart-float{display:none!important}
 @media (max-width:767px){
   html body #cs-cart-float#cs-cart-float{bottom:calc(var(--cs-bottom-bar,0px) + 14px + env(safe-area-inset-bottom,0px))!important}
 }
+
+/* Bouton WhatsApp vert sur les pages intérieures (suivi, produit) : visible sur le bandeau corail. */
+html body #hp.hp-inner .hp-wa{background:#25d366!important;color:#fff!important}
+/* Le doigt déplace le panier au lieu de faire défiler la page. */
+html body #cs-cart-float#cs-cart-float{touch-action:none!important;-webkit-user-select:none;user-select:none}
