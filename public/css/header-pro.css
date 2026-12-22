@@ -1,0 +1,285 @@
+/* ==========================================================================
+   NordShop — En-tête professionnel (header-pro)
+   Remplace l'ancien en-tête (header-ml.css). Tout est scopé sur #hp.
+   Couleurs : change les variables juste en dessous.
+   ========================================================================== */
+
+/* On masque l'ancienne structure (React + anciens correctifs) */
+html body.hp-on header.cs-header.cs-header.cs-header,
+html body.hp-on header.cs-header,
+html body.hp-on .cs-searchwrap,
+html body.hp-on #mlh{display:none!important;visibility:hidden!important;height:0!important;min-height:0!important;overflow:hidden!important;margin:0!important;padding:0!important;border:0!important}
+
+html,#root{scroll-padding-top:calc(var(--hp-h,150px) + 10px)}
+
+#hp{
+  --hp-navy:#ff624c;
+  --hp-navy-2:#ff624c;
+  --hp-deep:#ff624c;
+  --hp-gold:#ff624c;
+  --hp-gold-2:#ff624c;
+  --hp-ink:#fff;
+  --hp-sub:rgba(255,255,255,.70);
+  --hp-line:rgba(255,255,255,.09);
+  --hp-wa:#ff624c;
+  position:sticky;top:0;z-index:60;
+  color:var(--hp-ink);
+  background:var(--hp-navy);
+  box-shadow:0 1px 0 rgba(0,0,0,.25);
+  transition:box-shadow .25s ease;
+}
+#hp,#hp *{box-sizing:border-box;font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+#hp svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+#hp a,#hp button{font:inherit;color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#hp button{background:none;border:0;padding:0}
+#hp :focus-visible{outline:2px solid var(--hp-gold-2);outline-offset:2px;border-radius:10px}
+#hp .hp-wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+html body.hp-scrolled #hp{box-shadow:0 10px 30px -12px rgba(25,28,31,.55)}
+
+/* ---------- 1. Bandeau d'information ---------- */
+#hp .hp-top{background:var(--hp-deep);font-size:12.5px;font-weight:600;color:var(--hp-sub);
+  max-height:38px;overflow:hidden;transition:max-height .28s ease,opacity .2s ease;border-bottom:1px solid var(--hp-line)}
+body.hp-scrolled #hp .hp-top{max-height:0;opacity:0;border-bottom-color:transparent}
+#hp .hp-top .hp-wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:36px}
+#hp .hp-top-msg{display:flex;align-items:center;gap:18px;margin:0;white-space:nowrap}
+#hp .hp-top-msg span{display:inline-flex;align-items:center;gap:7px}
+#hp .hp-top-msg svg{width:15px;height:15px;color:var(--hp-gold-2)}
+#hp .hp-top-msg i{width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.35)}
+#hp .hp-top-links{display:flex;align-items:center;gap:6px}
+#hp .hp-top-links a,#hp .hp-top-links button{padding:5px 10px;border-radius:8px;color:var(--hp-sub);font-weight:600;transition:color .15s,background .15s}
+#hp .hp-top-links a:hover,#hp .hp-top-links button:hover{color:#fff;background:rgba(255,255,255,.07)}
+
+/* ---------- 2. Barre principale ---------- */
+#hp .hp-main{background:linear-gradient(180deg,var(--hp-navy-2) 0%,var(--hp-navy) 100%)}
+#hp .hp-main-in{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;column-gap:26px;padding-top:16px;padding-bottom:16px;transition:padding .25s ease}
+body.hp-scrolled #hp .hp-main-in{padding-top:10px;padding-bottom:10px}
+
+#hp .hp-burger{display:none}
+
+#hp .hp-brand{display:flex;align-items:center;gap:13px;min-width:0}
+#hp .hp-logo{display:inline-flex;width:54px;height:54px;border-radius:15px;overflow:hidden;background:var(--hp-navy);
+  box-shadow:0 0 0 1.5px rgba(255,98,76,.75),0 8px 20px -8px rgba(0,0,0,.6);transition:width .25s,height .25s}
+body.hp-scrolled #hp .hp-logo{width:44px;height:44px;border-radius:12px}
+#hp .hp-logo svg{width:100%;height:100%;stroke:none;stroke-width:0;fill:initial}
+#hp .hp-brand-t{display:flex;flex-direction:column;line-height:1.1;min-width:0}
+#hp .hp-name{font-size:23px;font-weight:800;letter-spacing:-.025em;color:#fff;white-space:nowrap}
+#hp .hp-tag{margin-top:4px;font-size:10.5px;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:var(--hp-gold-2);white-space:nowrap}
+body.hp-scrolled #hp .hp-tag{display:none}
+
+/* Recherche */
+#hp .hp-search{position:relative;display:flex;align-items:center;height:52px;background:#fff;border-radius:14px;
+  box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 10px 24px -14px rgba(0,0,0,.6);transition:box-shadow .2s}
+#hp .hp-search:focus-within{box-shadow:0 0 0 4px rgba(255,98,76,.38),0 10px 24px -14px rgba(0,0,0,.6)}
+#hp .hp-search>svg{margin-left:18px;color:#6c7278;width:20px;height:20px}
+#hp .hp-search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;padding:0 14px;font-size:15.5px;font-weight:500;color:#191c1f}
+#hp .hp-search input::placeholder{color:#6c7278;font-weight:500}
+#hp .hp-search input::-webkit-search-cancel-button{display:none}
+#hp .hp-search-btn{display:inline-flex;align-items:center;gap:8px;height:40px;margin-right:6px;padding:0 20px;border-radius:10px;
+  background:linear-gradient(180deg,var(--hp-gold-2),var(--hp-gold));color:#191c1f!important;font-weight:800;font-size:14px;
+  box-shadow:0 6px 14px -6px rgba(255,98,76,.9);transition:transform .15s,filter .15s}
+#hp .hp-search-btn:hover{filter:brightness(1.05)}
+#hp .hp-search-btn:active{transform:scale(.97)}
+#hp .hp-search-btn svg{width:18px;height:18px;stroke-width:2.2}
+
+/* Adresse de livraison */
+#hp .hp-addr{display:inline-flex;align-items:center;gap:10px;padding:8px 16px 8px 12px;border-radius:14px;
+  border:1px solid var(--hp-line);background:rgba(255,255,255,.05);text-align:left;transition:background .15s,border-color .15s}
+#hp .hp-addr:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2)}
+#hp .hp-addr svg{color:var(--hp-gold-2);width:22px;height:22px}
+#hp .hp-addr span{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+#hp .hp-addr small{font-size:11px;font-weight:600;color:var(--hp-sub)}
+#hp .hp-addr b{font-size:13.5px;font-weight:700;color:#fff;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hp .hp-addr--m{display:none}
+
+/* Actions (icône + libellé) */
+#hp .hp-actions{display:flex;align-items:center;gap:4px}
+#hp .hp-act{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;padding:7px 10px;border-radius:14px;
+  font-size:11.5px;font-weight:700;color:rgba(255,255,255,.88);transition:background .15s,color .15s}
+#hp .hp-act:hover{background:rgba(255,255,255,.08);color:#fff}
+#hp .hp-act svg{width:23px;height:23px}
+#hp .hp-act--cart svg{color:var(--hp-gold-2)}
+/* WhatsApp dans l'en-tête : visible seulement sur téléphone (sur grand écran, le bouton vert de la barre de navigation existe déjà) */
+#hp .hp-act--wa{display:none}
+#hp .hp-badge{position:absolute;top:2px;right:11px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--hp-gold-2);color:#191c1f;
+  font-size:11px;font-weight:800;line-height:19px;text-align:center;font-style:normal;box-shadow:0 0 0 2px var(--hp-navy)}
+#hp .hp-badge[hidden]{display:none}
+#hp .hp-sep{width:1px;height:34px;background:var(--hp-line);margin:0 6px}
+
+/* ---------- 3. Barre de navigation ---------- */
+#hp .hp-nav{position:relative;background:var(--hp-deep);border-top:1px solid var(--hp-line)}
+#hp .hp-nav::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--hp-gold) 18%,var(--hp-gold-2) 50%,var(--hp-gold) 82%,transparent)}
+#hp .hp-nav-in{display:flex;align-items:center;gap:6px;height:48px}
+#hp .hp-menu-btn{display:inline-flex;align-items:center;gap:9px;height:36px;padding:0 16px 0 13px;margin-right:12px;border-radius:10px;
+  background:rgba(255,255,255,.09);font-weight:800;font-size:14px;color:#fff;transition:background .15s}
+#hp .hp-menu-btn:hover{background:rgba(255,255,255,.15)}
+#hp .hp-menu-btn svg{width:19px;height:19px;color:var(--hp-gold-2)}
+#hp .hp-links{display:flex;align-items:center;gap:2px;min-width:0}
+#hp .hp-link{position:relative;display:inline-flex;align-items:center;gap:5px;height:48px;padding:0 14px;font-size:14px;font-weight:700;
+  color:rgba(255,255,255,.86);white-space:nowrap;transition:color .15s}
+#hp .hp-link::before{content:"";position:absolute;left:14px;right:14px;bottom:7px;height:2px;border-radius:2px;background:var(--hp-gold-2);transform:scaleX(0);transform-origin:left;transition:transform .22s ease}
+#hp .hp-link:hover,#hp .hp-dd.open>.hp-link{color:#fff}
+#hp .hp-link:hover::before,#hp .hp-dd.open>.hp-link::before{transform:scaleX(1)}
+#hp .hp-chev{width:13px!important;height:13px!important;stroke-width:2.4!important;transition:transform .2s}
+#hp .hp-dd{position:relative}
+#hp .hp-dd.open .hp-chev{transform:rotate(180deg)}
+#hp .hp-dd-m{display:none;position:absolute;top:calc(100% - 4px);left:0;min-width:260px;padding:8px;background:#fff;border-radius:16px;
+  box-shadow:0 24px 48px -16px rgba(25,28,31,.55),0 0 0 1px rgba(25,28,31,.06);z-index:5;animation:hp-pop .16s ease both}
+#hp .hp-dd.open .hp-dd-m{display:block}
+@keyframes hp-pop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#hp .hp-dd-i{display:flex;flex-direction:column;gap:1px;padding:10px 12px;border-radius:10px;color:#191c1f}
+#hp .hp-dd-i b{font-size:14px;font-weight:700}
+#hp .hp-dd-i small{font-size:12px;font-weight:500;color:#6c7278}
+#hp .hp-dd-i:hover{background:#fff1ef}
+#hp .hp-spacer{flex:1}
+#hp .hp-wa{display:inline-flex;align-items:center;gap:9px;height:36px;padding:0 16px 0 13px;border-radius:999px;background:var(--hp-wa);color:#fff!important;font-weight:800;font-size:13.5px;
+  box-shadow:0 8px 18px -8px rgba(255,98,76,.85);transition:filter .15s,transform .15s;white-space:nowrap}
+#hp .hp-wa:hover{filter:brightness(1.07)}
+#hp .hp-wa:active{transform:scale(.97)}
+#hp .hp-wa svg{width:19px;height:19px}
+
+#cs-search-airtable-status{position:fixed!important;top:calc(var(--hp-h,150px) + 12px)!important;left:50%!important;transform:translateX(-50%);z-index:70;max-width:min(92vw,520px);text-align:center}
+#hp-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#ff624c;color:#fff;padding:11px 20px;border-radius:999px;
+  font:700 14px 'Plus Jakarta Sans',system-ui,sans-serif;opacity:0;pointer-events:none;transition:.25s;z-index:100001;box-shadow:0 12px 30px -10px rgba(0,0,0,.5)}
+#hp-toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Écrans moyens ---------- */
+@media (max-width:1240px){
+  #hp .hp-search-btn span{display:none}
+  #hp .hp-search-btn{padding:0 14px}
+}
+@media (max-width:1100px){
+  #hp .hp-wrap{padding:0 18px}
+  #hp .hp-main-in{column-gap:16px;grid-template-columns:auto minmax(0,1fr) auto}
+  #hp .hp-addr:not(.hp-addr--m){display:none}
+  #hp .hp-addr--m{display:inline-flex}
+  #hp .hp-act{min-width:0;padding:7px 8px}
+  #hp .hp-top-msg span:nth-of-type(2),#hp .hp-top-msg i{display:none}
+  #hp .hp-name{font-size:21px}
+}
+
+/* ---------- Téléphone ---------- */
+@media (max-width:767px){
+  #hp .hp-wrap{padding:0 12px}
+  #hp .hp-top{display:none}
+  #hp .hp-main-in{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"burger brand acts" "search search search";row-gap:10px;column-gap:8px;padding-top:10px;padding-bottom:10px}
+  #hp .hp-burger{display:inline-grid;place-items:center;grid-area:burger;width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.09);color:#fff}
+  #hp .hp-burger svg{width:22px;height:22px}
+  #hp .hp-brand{grid-area:brand;gap:10px}
+  #hp .hp-logo,body.hp-scrolled #hp .hp-logo{width:42px;height:42px;border-radius:12px}
+  #hp .hp-name{font-size:19px}
+  #hp .hp-tag,body.hp-scrolled #hp .hp-tag{display:block;font-size:9px;margin-top:3px;letter-spacing:.15em}
+  #hp .hp-actions{grid-area:acts;gap:2px}
+  #hp .hp-act{min-width:0;width:42px;height:42px;padding:0;justify-content:center;border-radius:12px}
+  #hp .hp-act span{display:none}
+  #hp .hp-act--suivi,#hp .hp-act--achats,#hp .hp-sep{display:none}
+  #hp .hp-actions .hp-act--wa{display:flex;background:rgba(25,28,31,.16)}
+  #hp .hp-act--wa svg{color:#3DDC84}
+  #hp .hp-badge{top:-2px;right:-3px}
+  #hp .hp-search{grid-area:search;height:46px;border-radius:12px}
+  #hp .hp-search>svg{margin-left:14px}
+  #hp .hp-search input{font-size:15px;padding:0 10px}
+  #hp .hp-search-btn{height:36px;margin-right:5px;padding:0 12px}
+  #hp .hp-nav-in{height:44px;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 12px}
+  #hp .hp-nav-in::-webkit-scrollbar{display:none}
+  #hp .hp-menu-btn{display:none}
+  #hp .hp-links{gap:6px;flex:0 0 auto}
+  #hp .hp-link{height:32px;padding:0 13px;border-radius:999px;background:rgba(255,255,255,.08);font-size:13px}
+  #hp .hp-link::before{display:none}
+  #hp .hp-spacer{display:none}
+  #hp .hp-wa{height:32px;padding:0 13px 0 10px;font-size:13px;flex:0 0 auto;margin-left:6px}
+  #hp .hp-addr--m{padding:4px 12px 4px 8px;border-radius:999px;flex:0 0 auto;gap:7px}
+  #hp .hp-addr--m svg{width:18px;height:18px}
+  #hp .hp-addr--m small{display:none}
+  #hp .hp-addr--m b{font-size:12.5px;max-width:170px}
+  #hp .hp-dd-m{position:fixed;left:12px;right:12px;top:auto;min-width:0;margin-top:6px}
+  body.hp-scrolled #hp .hp-nav{display:none}
+}
+@media (prefers-reduced-motion:reduce){#hp *,#hp-toast{transition:none!important;animation:none!important}}
+
+/* ==========================================================================
+   Variante « pages intérieures » (suivi de commande, fiche produit)
+   ========================================================================== */
+html body.hp-on header.site-header,
+html body.hp-on header.site-header.hdr-simple{display:none!important}
+#hp.hp-inner .hp-main{position:relative}
+#hp.hp-inner .hp-main::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--hp-gold) 18%,var(--hp-gold-2) 50%,var(--hp-gold) 82%,transparent)}
+#hp.hp-inner .hp-main-in{grid-template-columns:auto minmax(0,1fr) auto;column-gap:36px;padding-top:14px;padding-bottom:16px}
+body.hp-scrolled #hp.hp-inner .hp-main-in{padding-top:9px;padding-bottom:11px}
+#hp.hp-inner .hp-links{gap:4px}
+#hp.hp-inner .hp-link{height:42px}
+#hp.hp-inner .hp-link[aria-current="page"]{color:#fff}
+#hp.hp-inner .hp-link[aria-current="page"]::before{transform:scaleX(1)}
+#hp.hp-inner .hp-actions{gap:10px}
+#hp.hp-inner .hp-act--cart{flex-direction:row;gap:9px;min-width:0;padding:0 16px 0 13px;height:42px;border-radius:12px;background:rgba(255,255,255,.09)}
+#hp.hp-inner .hp-act--cart:hover{background:rgba(255,255,255,.15)}
+#hp.hp-inner .hp-act--cart .hp-badge{position:static;box-shadow:none;margin-left:2px}
+#hp.hp-inner .hp-wa{height:42px;padding:0 18px 0 15px}
+@media (max-width:1100px){
+  #hp.hp-inner .hp-main-in{grid-template-columns:auto minmax(0,1fr) auto;column-gap:18px}
+  #hp.hp-inner .hp-act--suivi span{display:none}
+}
+@media (max-width:767px){
+  #hp.hp-inner .hp-main-in{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand acts" "links links";row-gap:10px;column-gap:8px;padding-top:10px;padding-bottom:12px}
+  #hp.hp-inner .hp-brand{grid-area:brand}
+  #hp.hp-inner .hp-actions{grid-area:acts;gap:6px}
+  #hp.hp-inner .hp-links{grid-area:links;overflow-x:auto;scrollbar-width:none;gap:6px;-webkit-overflow-scrolling:touch;margin:0 -12px;padding:0 12px}
+  #hp.hp-inner .hp-links::-webkit-scrollbar{display:none}
+  #hp.hp-inner .hp-link{flex:0 0 auto;height:34px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.08);font-size:13px}
+  #hp.hp-inner .hp-link[aria-current="page"]{background:rgba(25,28,31,.2);color:var(--hp-gold-2)}
+  #hp.hp-inner .hp-act--cart{width:42px;padding:0;justify-content:center}
+  #hp.hp-inner .hp-act--cart span:not(.hp-badge){display:none}
+  #hp.hp-inner .hp-act--cart .hp-badge{position:absolute;top:-3px;right:-3px;box-shadow:0 0 0 2px var(--hp-navy);margin:0}
+  #hp.hp-inner .hp-wa{width:42px;padding:0;justify-content:center}
+  #hp.hp-inner .hp-actions .hp-wa{order:-1}
+  #hp.hp-inner .hp-wa span{display:none}
+  #hp.hp-inner .hp-act--suivi{display:none}
+  body.hp-scrolled #hp.hp-inner .hp-links{display:none}
+}
+/* Alignement avec le contenu des pages intérieures */
+#hp.hp-inner .hp-wrap{max-width:1208px;padding-left:16px;padding-right:16px}
+
+#hp.hp-inner{margin-bottom:10px}
+
+/* ==========================================================================
+   Panier flottant (rétabli, même charte que l'en-tête)
+   - visible seulement quand le panier contient des articles
+   - toujours déplaçable (cart.js gère la position : on n'y touche pas)
+   ========================================================================== */
+html body #cs-cart-float#cs-cart-float{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;
+  width:auto!important;min-width:0!important;height:54px!important;padding:0 20px 0 18px!important;border-radius:999px!important;
+  background:linear-gradient(180deg,#ff624c 0%,#ff624c 100%)!important;color:#fff!important;border:0!important;
+  box-shadow:0 0 0 1.5px rgba(255,98,76,.8),0 16px 32px -10px rgba(25,28,31,.65)!important;
+  font:800 14.5px/1 'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif!important;letter-spacing:.005em;white-space:nowrap;
+  text-decoration:none!important;z-index:70;transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+html body #cs-cart-float#cs-cart-float:hover{background:linear-gradient(180deg,#ff624c 0%,#ff624c 100%)!important;transform:translateY(-2px);
+  box-shadow:0 0 0 1.5px #ff624c,0 20px 36px -10px rgba(25,28,31,.7)!important}
+html body #cs-cart-float#cs-cart-float:active{transform:scale(.97)}
+html body #cs-cart-float#cs-cart-float.cs-dragging{transform:scale(1.06);transition:none}
+html body #cs-cart-float#cs-cart-float:focus-visible{outline:3px solid rgba(255,98,76,.55);outline-offset:3px}
+html body #cs-cart-float#cs-cart-float svg{width:23px!important;height:23px!important;color:#ff624c!important;stroke:currentColor!important;flex:0 0 auto}
+html body #cs-cart-float#cs-cart-float>span.cs-float-label{display:inline!important;color:#fff!important;font:inherit!important}
+html body #cs-cart-float#cs-cart-float .cs-float-count{
+  position:static!important;display:inline-grid!important;place-items:center;min-width:24px!important;height:24px!important;padding:0 7px!important;margin:0 0 0 2px!important;
+  border-radius:999px!important;background:#ff624c!important;color:#ffffff!important;font:800 12.5px/1 'Plus Jakarta Sans',system-ui,sans-serif!important;
+  box-shadow:none!important;transform:none!important}
+@keyframes hp-bump{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+html body #cs-cart-float#cs-cart-float.hp-bump .cs-float-count{animation:hp-bump .35s ease}
+
+/* panier vide ou fenêtre ouverte : on masque le bouton */
+html body.hp-cart-empty #cs-cart-float#cs-cart-float,
+html body.cs-drawer-open #cs-cart-float#cs-cart-float{display:none!important}
+
+@media (max-width:767px){
+  html body #cs-cart-float#cs-cart-float{width:58px!important;height:58px!important;padding:0!important;gap:0!important;position:fixed}
+  html body #cs-cart-float#cs-cart-float>span.cs-float-label{display:none!important}
+  html body #cs-cart-float#cs-cart-float svg{width:25px!important;height:25px!important}
+  html body #cs-cart-float#cs-cart-float .cs-float-count{position:absolute!important;top:-4px!important;right:-3px!important;min-width:22px!important;height:22px!important;padding:0 5px!important;font-size:11.5px!important;
+    box-shadow:0 0 0 2.5px #191c1f!important}
+}
+@media (prefers-reduced-motion:reduce){html body #cs-cart-float#cs-cart-float{transition:none!important}}
+
+/* Le panier flottant se place au-dessus d'une éventuelle barre fixée en bas (variable posée par dock-offset.js) */
+@media (max-width:767px){
+  html body #cs-cart-float#cs-cart-float{bottom:calc(var(--cs-bottom-bar,0px) + 14px + env(safe-area-inset-bottom,0px))!important}
+}

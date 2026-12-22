@@ -1,0 +1,19 @@
+/* NordShop — typographie : une seule police (Inter Tight, auto-hébergée dans /fonts) + tout en gras.
+   Inter Tight est conçue avec un espacement serré entre les lettres (aucun resserrement
+   supplémentaire : en gras, cela collerait les mots). Les textes qui ont un espacement
+   volontaire (petites capitales, étiquettes) gardent le leur.
+   Pour changer de police : modifier --ns-font et les deux @font-face.
+   Les « :not(#ns)» répétés ne filtrent rien : ils servent seulement à rendre ces règles
+   plus prioritaires que les règles d'en-tête existantes (qui utilisent des #id). */
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/inter-tight-700.woff2') format('woff2')}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:800;font-display:swap;src:url('/fonts/inter-tight-800.woff2') format('woff2')}
+:root{--ns-font:'Inter Tight','Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+html body{letter-spacing:0;word-spacing:.04em}
+html body :is(h1,h2,h3){letter-spacing:-.012em}
+html body,
+html body *:not(#ns):not(#ns):not(#ns):not(code):not(pre):not(kbd),
+html body *:not(#ns):not(#ns):not(#ns)::before,
+html body *:not(#ns):not(#ns):not(#ns)::after,
+html body *:not(#ns):not(#ns):not(#ns)::placeholder{font-family:var(--ns-font)!important;font-weight:700!important}
+/* Titres, boutons et libellés : un cran plus gras pour garder la hiérarchie */
+html body :is(h1,h2,h3,h4,h5,h6,strong,b,th,label,button,[role="button"],input[type="button"],input[type="submit"],a[class*="btn"],a[class*="cta"],.hp-act,.ns-tile,.ns-tab,.ns-tab span):not(#ns):not(#ns):not(#ns):not(#ns):not(#ns){font-weight:800!important}

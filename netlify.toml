@@ -1,0 +1,124 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  included_files = ["lib/**", "bots/NordShop_Compta/**", "bots/NordShop_Admin/**", "bots/NordShop_Livraison/**"]
+
+[[redirects]]
+  from = "/api/orders"
+  to = "/.netlify/functions/orders"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/payment-proof"
+  to = "/.netlify/functions/orders?resource=payment-proof"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/telegram"
+  to = "/.netlify/functions/orders?resource=telegram"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/track"
+  to = "/.netlify/functions/orders?resource=track"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/search"
+  to = "/.netlify/functions/orders?resource=search"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/products"
+  to = "/.netlify/functions/orders?resource=products"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/catalogue"
+  to = "/.netlify/functions/orders?resource=catalogue"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/negociation"
+  to = "/.netlify/functions/negociation"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/negociation-admin"
+  to = "/.netlify/functions/negociation?resource=admin"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/negociations"
+  to = "/negociations.html"
+  status = 200
+
+[[redirects]]
+  from = "/api/telegram-compta"
+  to = "/.netlify/functions/compta"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/telegram-admin"
+  to = "/.netlify/functions/admin"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/telegram-livraison"
+  to = "/.netlify/functions/livraison"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/documents"
+  to = "/.netlify/functions/documents"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/suivi"
+  to = "/suivi.html"
+  status = 200
+
+[[redirects]]
+  from = "/produit/*"
+  to = "/produit/dynamique.html?slug=:splat"
+  status = 200
+
+# Les fichiers de configuration et les sources backend ne sont pas des ressources publiques.
+[[redirects]]
+  from = "/server.js"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package.json"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package-lock.json"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify.toml"
+  to = "/404.html"
+  status = 404
+  force = true

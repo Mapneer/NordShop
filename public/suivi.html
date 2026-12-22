@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<title>Suivi de commande | NordShop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.ico?v=2">
+<link rel="manifest" href="/site.webmanifest?v=2">
+<style>
+:root{--green:#ff624c;--amber:#ff624c;--cream:#ffffff;--ink:#ff624c;--muted:#5A6580;--mint:#fff1ef;--line:rgba(255,98,76,.14);--ok:#27966c;--bad:#B3261E}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.45 "Plus Jakarta Sans",system-ui,sans-serif}
+a{color:var(--green);font-weight:700;text-decoration:none}
+.wrap{max-width:1216px;margin:auto;padding:20px 20px 48px}
+.announcement{background:#ff624c;color:#ffffff;text-align:center;padding:8px 14px;font-size:14px;font-weight:600}
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:#ff624c;color:#fff;padding:22px max(16px,calc((100% - 1216px)/2));margin:0 0 22px;min-height:88px}
+.logo{font-size:22px;font-weight:800;letter-spacing:-.4px;min-width:0}.cs-brand{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none}.cs-brand-mark{width:42px;height:42px;display:inline-flex;flex:0 0 42px;align-items:center;justify-content:center;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.28)}.cs-brand-mark svg{width:100%;height:100%;display:block}
+.home-return{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;border:1px solid rgba(255,255,255,.58);border-radius:999px;padding:10px 15px;color:#fff;font-size:14px;font-weight:800}.home-return:hover{background:rgba(255,255,255,.12)}
+.site-nav{display:flex;align-items:center;gap:20px}.site-nav a{color:#fff1ef;font-weight:700;font-size:15px}.site-nav a:hover{color:#ff624c}
+.whatsapp{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;background:#ff624c;color:#fff!important;padding:10px 15px;font-size:14px;font-weight:800;white-space:nowrap}
+.cart-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:46px;height:44px;padding:0 14px;border-radius:999px;background:#fff;color:#191c1f;font-size:14px;font-weight:800;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.tracking-layout{display:grid;grid-template-columns:minmax(300px,.95fr) minmax(360px,1.2fr);gap:20px;align-items:start}.history-panel,.status-panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 28px rgba(25,28,31,.06);min-width:0}.history-item{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:13px}.history-thumbs{display:flex;align-items:center;gap:5px;max-width:180px}.history-thumb{width:56px;height:64px;border-radius:10px;background:#fff1ef;object-fit:contain;padding:4px;display:block}.history-thumb-placeholder{width:56px;height:64px;border-radius:10px;background:#fff1ef;color:#6c7278;display:grid;place-items:center;font-size:10px;text-align:center;padding:5px}.history-thumb-more{display:grid;place-items:center;min-width:32px;height:32px;border-radius:50%;background:#ff624c;color:#fff;font-size:12px;font-weight:800}
+.history-copy{min-width:0}.history-copy strong,.history-copy span{overflow-wrap:anywhere}
+@media(max-width:800px){.site-header{gap:10px;padding:14px 16px}.logo{font-size:17px;flex:1 1 55%}.home-return{order:5;padding:8px 12px;font-size:12px}.site-nav{order:6;width:100%;justify-content:space-between;gap:10px}.site-nav a{font-size:13px}.whatsapp{padding:9px 11px;font-size:12px}.cart-link{width:38px;height:38px}.history-item{grid-template-columns:auto minmax(0,1fr);gap:10px}.history-thumbs{gap:4px}.history-thumb,.history-thumb-placeholder{width:48px;height:58px}}
+
+h1{font-size:26px;letter-spacing:-.02em;margin:6px 0 6px;color:var(--green)}
+p.lead{color:var(--muted);margin:0 0 18px}
+.card{background:#fff;border-radius:20px;padding:20px;box-shadow:0 10px 28px rgba(25,28,31,.07)}
+.history{margin:0}.history h2,.status-panel h2{font-size:19px;color:var(--green);margin:0 0 12px}.history-list{display:grid;gap:10px}.history-item{display:grid;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;box-shadow:0 5px 16px rgba(25,28,31,.045);cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit;margin:0;transition:border-color .18s,box-shadow .18s}.history-item:hover,.history-item[aria-pressed="true"]{border-color:var(--amber);box-shadow:0 0 0 2px rgba(255,98,76,.18)}.history-item strong{display:block;color:var(--green);font-size:15px}.history-item span{display:block;color:var(--muted);font-size:13px;margin-top:3px}.history-empty{background:#fff;border-radius:14px;padding:14px;color:var(--muted);font-size:14px}
+.track-form-wrap{margin-top:22px}.track-form-wrap h2{font-size:20px;color:var(--green);margin:0 0 10px}label{display:block;font-weight:700;margin:14px 0 6px}
+input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;font:inherit;background:#fff}
+input:focus{outline:3px solid rgba(255,98,76,.45);border-color:var(--amber)}
+button{width:100%;margin-top:18px;border:0;border-radius:999px;background:var(--green);color:#fff;font:inherit;font-weight:800;padding:14px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.err{margin-top:14px;color:var(--bad);font-weight:600}
+#result{margin-top:18px}
+.ref{font-weight:800;color:var(--green)}
+.steps{list-style:none;margin:16px 0 0;padding:0}
+.steps li{display:flex;gap:12px;align-items:flex-start;padding:9px 0;color:var(--muted);position:relative}
+.steps li::before{content:"";flex:0 0 22px;height:22px;border-radius:50%;border:2px solid var(--line);background:#fff;margin-top:1px}
+.steps li.done{color:var(--ink)}
+.steps li.done::before{background:var(--ok);border-color:var(--ok);box-shadow:inset 0 0 0 4px #fff}
+.steps li.now{color:var(--green);font-weight:800}
+.steps li.now::before{background:var(--amber);border-color:var(--amber);box-shadow:inset 0 0 0 4px #fff}
+.note{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--mint);color:var(--green);font-weight:600}
+.cancel{background:#FBE9E7;color:var(--bad)}
+.sr{position:absolute;left:-9999px}
+.status-empty{padding:22px;border:1px dashed rgba(255,98,76,.22);border-radius:14px;color:var(--muted);background:#fff1ef}.selected-order{display:flex;gap:14px;align-items:center;padding:12px;border-radius:14px;background:#fff1ef;margin-bottom:14px}.selected-order img{width:64px;height:72px;object-fit:contain;border-radius:10px;background:#fff1ef;padding:4px}.selected-order strong{display:block;color:var(--green)}.selected-order span{display:block;color:var(--muted);font-size:13px}.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.steps li{display:flex;flex-direction:column;gap:7px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:12px;font-size:13px;line-height:1.3}.steps li::before{flex:0 0 22px}.steps li.done,.steps li.now{background:#fff1ef}.card{max-width:760px;margin:auto}.lead{max-width:760px;margin:0 auto 10px!important}.page-title{margin:4px 0 16px}@media(max-width:760px){.wrap{padding:16px 12px 36px}.tracking-layout{grid-template-columns:1fr;gap:14px}.history-panel,.status-panel{padding:15px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.site-nav{overflow-x:auto;justify-content:flex-start}.home-return{order:5}.cart-link{min-width:42px;padding:0 10px}}
+
+/* Frise de suivi de commande */
+.tl-stepper{list-style:none;margin:18px 0 0;padding:0;display:flex;align-items:flex-start}
+.tl-step{flex:1 1 0;min-width:0;position:relative;text-align:center;padding:0 2px}
+.tl-step:not(:first-child)::before{content:"";position:absolute;top:18px;right:50%;width:100%;height:2px;background:var(--line)}
+.tl-step.done:not(:first-child)::before{background:var(--ok)}
+.tl-dot{position:relative;z-index:1;display:grid;place-items:center;width:38px;height:38px;margin:0 auto;border-radius:50%;border:2px solid var(--line);background:#fff}
+.tl-in{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff1ef;color:#fff;font-size:15px;font-weight:800;line-height:1}
+.tl-step.done .tl-dot{border-color:rgba(39,150,108,.45)}
+.tl-step.done .tl-in{background:var(--ok)}
+.tl-step.now .tl-dot{animation:tl-pulse 1.8s ease-out infinite}
+@keyframes tl-pulse{0%{box-shadow:0 0 0 0 rgba(39,150,108,.45)}100%{box-shadow:0 0 0 10px rgba(39,150,108,0)}}
+@media(prefers-reduced-motion:reduce){.tl-step.now .tl-dot{animation:none}}
+.tl-label{display:block;margin-top:7px;font-size:12px;line-height:1.25;color:var(--muted)}.tl-short{display:none}
+.tl-step.done .tl-label{color:var(--ok);font-weight:700}
+.tl-step.pending .tl-label{opacity:.8}
+.tl-sec{margin-top:22px}
+.tl-sec h3{margin:0 0 6px;padding-left:10px;border-left:5px solid var(--amber);font-size:17px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+.tl-row{display:grid;grid-template-columns:minmax(120px,1fr) auto minmax(0,1.5fr);gap:2px 14px;padding:7px 0;font-size:15px;color:var(--ink)}
+.tl-row .tl-date{color:var(--muted);white-space:nowrap}
+.tl-row .tl-msg{text-align:right;color:var(--muted)}
+.tl-row.pending{opacity:.55}
+.tl-final{margin:8px 0 0;font-size:18px;font-weight:800;color:var(--ink)}
+@media(max-width:560px){.tl-row{grid-template-columns:1fr}.tl-row .tl-msg{text-align:left}.tl-label{font-size:10.5px}.tl-full{display:none}.tl-short{display:inline}.tl-dot{width:32px;height:32px}.tl-in{width:22px;height:22px;font-size:13px}.tl-step:not(:first-child)::before{top:15px}}
+
+/* v11 — rendu mobile compact */
+html,body{max-width:100%;overflow-x:hidden}
+.history-copy strong .ref-nw{white-space:nowrap}
+@media(max-width:800px){
+ .wrap{padding:12px 14px 32px}
+ h1{font-size:clamp(1.25rem,5.6vw,1.5rem);line-height:1.3;margin:4px 0 12px}
+ .history h2,.status-panel h2,.track-form-wrap h2{font-size:1.0625rem}
+ .tracking-layout{grid-template-columns:minmax(0,1fr);gap:14px}
+ .history-panel,.status-panel,.card{padding:14px;border-radius:16px}
+ .history-item{padding:10px}
+ .history-copy strong{font-size:14px;line-height:1.3;display:block}
+ .history-copy strong .ref-nw{display:block;font-size:13px}
+ .history-copy span{font-size:13px;line-height:1.4}
+ .selected-order{padding:10px}
+ .tl-stepper{margin-top:14px}
+ .tl-step{padding:0 1px}
+ .tl-dot{width:28px;height:28px}
+ .tl-in{width:20px;height:20px;font-size:12px}
+ .tl-step:not(:first-child)::before{top:13px}
+ .tl-label{font-size:10px;font-weight:600;letter-spacing:-.1px;line-height:1.2;margin-top:5px;overflow-wrap:normal;word-break:normal;hyphens:none}
+ .tl-sec{margin-top:16px}
+ .tl-sec h3{font-size:.9375rem}
+ .tl-row{font-size:14px;padding:5px 0}
+ .tl-final{font-size:1rem}
+ .note{font-size:14px;padding:10px 12px}
+}
+
+/* v11b — en-tête simplifié (icônes rondes) + mini-frise par commande */
+.site-header{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 12px;padding:14px 16px 12px;margin:0 0 14px;min-height:0}
+.logo{font-size:1.3rem;flex:none}
+.cs-brand-mark{width:38px;height:38px;flex-basis:38px}
+.hdr-icons{display:flex;gap:8px;align-items:center}
+.ico{position:relative;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fff;color:#191c1f!important;box-shadow:none}
+.ico svg{width:20px;height:20px}
+.ico-home{background:transparent;color:#fff!important;border:1px solid rgba(255,255,255,.4)}
+.ico-wa{background:#ff624c;color:#fff!important}
+.ico-count{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#ff624c;color:#ffffff;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 0 2px #191c1f}
+.site-nav{grid-column:1/-1;display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:18px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;margin:0;padding:2px 0}
+.site-nav::-webkit-scrollbar{display:none}
+.site-nav a{flex:0 0 auto;white-space:nowrap;font-size:14px}
+.status-panel:has(#selected-order.status-empty):not(:has(#result:not(:empty))):not(:has(#msg:not(:empty))){display:none}
+.history-item .mini-track{grid-column:1/-1;margin-top:4px;padding:10px 2px 8px;border:1px solid var(--line);border-radius:14px;background:#fff1ef}
+.mini-stepper{list-style:none;margin:0;padding:0;display:flex}
+.mini-step{flex:1 1 0;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center}
+.mini-lab{display:flex;align-items:flex-end;justify-content:center;height:24px;margin-bottom:6px;font-size:9.5px;font-weight:600;letter-spacing:-.2px;line-height:1.15;color:#6c7278;padding:0}
+.mini-dot{position:relative;z-index:1;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid #fff1ef;background:#fff;color:#fff;-webkit-text-fill-color:#fff;font-size:14px;font-weight:800;line-height:1}
+.mini-step:not(:first-child)::before{content:"";position:absolute;top:43px;right:50%;width:100%;height:2px;background:#fff1ef}
+.mini-step.done .mini-lab{color:var(--ok)}
+.mini-step.done .mini-dot{background:var(--ok);border-color:var(--ok)}
+.mini-step.done:not(:first-child)::before{background:var(--ok)}
+.mini-step.now .mini-lab{color:#191c1f;font-weight:800}
+.mini-step.now .mini-dot{box-shadow:0 0 0 5px rgba(39,150,108,.22)}
+.mini-foot{margin:10px 8px 0;font-size:15px;font-weight:800;color:var(--ok)}
+.mini-foot.cancel{color:var(--bad)}
+.history-item .mini-track .mini-lab{white-space:pre-line;text-align:center;display:flex;margin-top:0;margin-bottom:6px;font-size:9.5px;font-weight:600;color:#6c7278}
+.history-item .mini-track .mini-dot{display:grid;margin-top:0;font-size:14px;color:#fff}
+.history-item .mini-track .mini-step.done .mini-lab{color:var(--ok)}
+.history-item .mini-track .mini-step.now .mini-lab{color:#191c1f;font-weight:800}
+.history-copy strong .ref-nw{display:block;font-size:13px;white-space:nowrap}
+
+/* NordShop v12.1.0 — détails des commandes réunies sur une même fiche de livraison */
+.grouped-delivery{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff1ef}
+.grouped-delivery h3{margin:0 0 8px;color:var(--green);font-size:16px}
+.grouped-refs{margin:0 0 8px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.grouped-note{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#fff1ef;color:#191c1f;font-size:13px;line-height:1.4}
+.grouped-orders{margin:8px 0;padding:0;list-style:none}
+.grouped-orders li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.grouped-orders li:first-child{border-top:0}
+.grouped-orders .go-ref{font-weight:800;color:var(--green);overflow-wrap:anywhere}
+.grouped-orders .go-here{padding:1px 7px;border-radius:999px;background:#ff624c;color:#fff;font-size:11px}
+.grouped-orders .go-state{color:var(--muted)}
+.grp-badge{display:block;margin:0 0 4px;width:max-content;max-width:100%;padding:2px 9px;border-radius:999px;background:#fff1ef;color:#191c1f;font-size:11px;font-weight:700}
+.grouped-items{margin:8px 0;padding-left:20px}
+.grouped-items li{padding:2px 0;font-size:14px}
+.grouped-total{margin:10px 0 0;font-weight:800;color:var(--green)}
+.grouped-document{display:inline-flex;margin:10px 8px 0 0;padding:8px 12px;border-radius:999px;background:#ff624c;color:#fff!important;font-size:13px}
+
+/* v12 — commandes regroupées, facture, sans débordement */
+.history-copy{min-width:0}
+.history-copy .grp-refs{display:block;margin:0 0 2px}
+.history-copy .grp-refs b{display:block;color:var(--green);font-size:14px;font-weight:800;overflow-wrap:anywhere}
+.history-copy .hist-total{font-weight:700}
+.hist-doc{display:inline-flex;align-items:center;margin-top:8px;padding:7px 12px;border-radius:999px;background:var(--green);color:#fff!important;font-size:13px;font-weight:800;width:auto}
+.history-item{overflow:hidden}
+.ref,.grouped-refs{overflow-wrap:anywhere}
+.doc-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.doc-links .grouped-document{margin:0}
+.invoice-payment-state{display:inline-flex;align-items:center;width:max-content;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:800;margin:4px 6px 4px 0}
+.invoice-payment-state.is-paid{background:#e2f5e9;color:#176b37}
+.invoice-payment-state.is-due{background:#fff1ef;color:#ff624c}
+.history-doc-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+
+</style>
+<script src="/js/api-cache.js?v=2-nv"></script>
+<script src="/brand.js"></script>
+<link rel="stylesheet" href="/css/action-grid.css?v=3-nv">
+<script src="/js/action-grid.js?v=2-nv2" defer></script>
+<style id="suivi-v13">
+/* v13 — suivi : plus d'« État de la commande » ni de formulaire ; cartes agrandies ; suppression des commandes récentes */
+.status-panel,.track-form-wrap{display:none!important}
+.tracking-layout{grid-template-columns:minmax(0,1fr)!important}
+.history-panel{padding:22px}
+.history-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.history-head h2{margin:0!important}
+.history-clear,.history-del{width:auto;margin:0;border:1.5px solid rgba(179,38,30,.35);background:#fff;color:var(--bad);font:inherit;font-size:13px;font-weight:800;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.history-clear[hidden]{display:none}
+.history-clear.is-armed,.history-del.is-armed{background:var(--bad);border-color:var(--bad);color:#fff}
+.history-list{gap:18px}
+.history-card{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.history-card .history-del{align-self:flex-end}
+.history-item{cursor:default;padding:18px;gap:16px}
+.history-copy strong{font-size:17px}
+.history-copy span{font-size:14.5px}
+/* mini-frise de suivi, bien visible */
+.history-item .mini-track{padding:18px 6px 16px;border-radius:16px;background:#fff1ef;border:1.5px solid var(--line)}
+.history-item .mini-track .mini-lab{height:34px;margin-bottom:8px;font-size:12.5px;font-weight:700;letter-spacing:-.1px}
+.history-item .mini-track .mini-dot{width:40px;height:40px;font-size:20px;border-width:2.5px}
+.history-item .mini-track .mini-step:not(:first-child)::before{top:59px;height:3px}
+.history-item .mini-track .mini-step.now .mini-dot{box-shadow:0 0 0 6px rgba(39,150,108,.25)}
+.history-item .mini-track .mini-foot{margin:14px 10px 0;font-size:17px}
+@media(max-width:800px){
+ .history-panel{padding:14px}
+ .history-list{gap:16px}
+ .history-item{padding:12px;gap:12px}
+ .history-copy strong{font-size:15px}
+ .history-item .mini-track{padding:14px 2px 12px}
+ .history-item .mini-track .mini-lab{height:30px;margin-bottom:7px;font-size:10.5px;font-weight:700;letter-spacing:-.25px}
+ .history-item .mini-track .mini-dot{width:34px;height:34px;font-size:17px}
+ .history-item .mini-track .mini-step:not(:first-child)::before{top:51px}
+ .history-item .mini-track .mini-foot{margin:12px 8px 0;font-size:16px}
+}
+
+/* v13b — frise : libellés en quinconce (haut / bas) pour être lisibles, marges réduites */
+@media(max-width:800px){
+ html body .wrap{padding-left:10px!important;padding-right:10px!important}
+ html body .history-panel{padding:10px!important}
+ html body .history-item{padding:10px 8px!important}
+ html body .history-item .mini-track{margin:2px -2px 0!important;padding:8px 0 10px!important;border-radius:14px!important}
+ html body .history-item .mini-track .mini-step{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:26px 36px 26px!important;justify-items:center!important;align-items:center!important}
+ html body .history-item .mini-track .mini-step .mini-lab{display:block!important;width:max-content!important;max-width:none!important;height:auto!important;margin:0!important;padding:0!important;white-space:nowrap!important;font-size:12px!important;font-weight:700!important;letter-spacing:0!important;line-height:1.1!important}
+ html body .history-item .mini-track .mini-step:nth-child(odd) .mini-lab{grid-row:1!important;align-self:end!important}
+ html body .history-item .mini-track .mini-step:nth-child(even) .mini-lab{grid-row:3!important;align-self:start!important}
+ html body .history-item .mini-track .mini-step .mini-dot{grid-row:2!important;width:34px!important;height:34px!important;font-size:17px!important}
+ html body .history-item .mini-track .mini-step:not(:first-child)::before{top:calc(26px + 18px - 1.5px)!important;height:3px!important}
+ html body .history-item .mini-track .mini-foot{margin:6px 10px 0!important;font-size:16px!important}
+}
+
+/* v13c — boutons de suppression = poubelle */
+html body .history-clear,html body .history-del{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:800;line-height:1}
+html body .history-clear svg,html body .history-del svg{width:20px;height:20px;flex:0 0 20px}
+html body .history-clear[hidden]{display:none}
+</style>
+<link rel="stylesheet" href="/css/redesign.css?v=1-nv">
+<link rel="stylesheet" href="/css/header-pro.css?v=1-nv">
+<script src="/js/theme.js?v=3"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+</head>
+<body>
+
+<header class="site-header">
+ <span class="logo"><a class="cs-brand" href="/" aria-label="Accueil"><span class="cs-brand-mark" id="track-brand-mark" aria-hidden="true"></span><span data-brand-name>NordShop</span></a></span>
+ <div class="hdr-icons">
+  <a class="ico ico-home" href="/" aria-label="Retour à l’accueil" title="Retour à l’accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg></a>
+  <a class="ico ico-cart" href="/#panier" aria-label="Mon panier" title="Mon panier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L21 8H6"/></svg><span class="ico-count" id="track-cart-count" hidden>0</span></a>
+  <a class="ico ico-wa" id="track-wa" href="https://wa.me/237000000000" target="_blank" rel="noreferrer" aria-label="Discuter sur WhatsApp" title="Discuter sur WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></a>
+ </div>
+ <nav class="site-nav" aria-label="Navigation principale"><a href="/#categories">Maison &amp; Pratique</a><a href="/#categories">Beauté &amp; Soins</a><a href="/#contact">Contact</a></nav>
+</header>
+<main class="wrap">
+ <h1 class="page-title">Suivre ma commande</h1>
+ <div class="tracking-layout">
+  <section class="history-panel history" aria-labelledby="history-title"><div class="history-head"><h2 id="history-title">Mes commandes récentes</h2><button id="history-clear" class="history-clear" type="button" aria-label="Supprimer toutes les commandes récentes" title="Tout supprimer" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div><div id="track-history" class="history-list"><div class="history-empty">Chargement de l’historique…</div></div></section>
+  <section class="status-panel" aria-labelledby="status-title" hidden><h2 id="status-title">État de la commande</h2><div id="selected-order" class="status-empty">Sélectionne une commande dans la liste pour afficher son état ici. Tu peux aussi saisir sa référence dans le formulaire ci-dessous.</div><div id="result" aria-live="polite"></div><div id="msg" class="err" role="alert"></div></section>
+ </div>
+ <section class="track-form-wrap" aria-labelledby="form-title" hidden><h2 id="form-title">Retrouver une commande</h2><p class="lead">Entre la référence de commande et les quatre derniers chiffres du téléphone utilisé lors de l’achat.</p>
+  <div class="card"><form id="track-form" novalidate>
+   <label for="ref">Référence de commande</label><input id="ref" name="reference" placeholder="Ex. CS-20261118-AB12CD" autocomplete="off" autocapitalize="characters" maxlength="60" required>
+   <label for="ph">4 derniers chiffres du téléphone</label><input id="ph" name="phone" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Ex. 1234" autocomplete="off" required>
+   <button id="go" type="submit">Voir l’état de ma commande</button>
+  </form></div>
+ </section>
+</main>
+<script>(function(){try{var c=JSON.parse(localStorage.getItem("cs_cart_v1")||"[]"),n=0;(Array.isArray(c)?c:[]).forEach(function(i){n+=Math.max(0,Number(i&&i.quantity)||0)});var b=document.getElementById("track-cart-count");if(b&&n>0){b.textContent=n>99?"99+":String(n);b.hidden=false}}catch(e){}})();</script>
+<script src="/js/track.js?v=15-nv" charset="utf-8"></script>
+<script>(function(){var B=window.BRAND||{};if(B.name){document.title='Suivi de commande | '+B.name;document.querySelectorAll('[data-brand-name]').forEach(function(e){e.textContent=B.name});var m=document.getElementById('track-brand-mark');if(m&&B.logoSvg)m.innerHTML=B.logoSvg;var wa=document.getElementById('track-wa');if(wa){var num=String((B.payment&&B.payment.whatsapp)||'237000000000').replace(/\D/g,'')||'237000000000';wa.href='https://wa.me/'+num+'?text='+encodeURIComponent('Bonjour, je voudrais un renseignement.')} }})();</script>
+<script src="/js/redesign.js?v=1-nv" charset="utf-8"></script>
+<script src="/js/header-pages.js?v=1-nv" charset="utf-8"></script>
+
+<link rel="stylesheet" href="/css/mobile-app.css?v=4">
+<link rel="stylesheet" href="/css/float-cart-mobile.css?v=12">
+<script src="/js/mobile-app.js?v=4" charset="utf-8"></script>
+<link rel="stylesheet" href="/css/negociation.css?v=10-nv">
+<link rel="stylesheet" href="/css/negociation-align.css?v=1-nv">
+<script src="/js/basket-offer.js?v=1-nv" charset="utf-8"></script>
+<script src="/js/negociation.js?v=14-nv" charset="utf-8"></script>
+<link rel="stylesheet" href="/css/typo.css?v=1-nv">
+<link rel="stylesheet" href="/css/suivi-cards.css?v=1-nv">
+<link rel="stylesheet" href="/css/ux-polish.css?v=4-nv">
+<link rel="stylesheet" href="/css/chat-style.css?v=4-nv">
+<a id="cs-cart-float" href="/#panier" aria-label="Ouvrir mon panier" title="Mon panier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L21 8H6"/></svg><span class="cs-float-label">Mon panier</span><span id="cs-float-count" class="cs-float-count">0</span></a>
+<script>try{var c=JSON.parse(localStorage.getItem("cs_cart_v1")||"[]");document.getElementById("cs-float-count").textContent=c.reduce(function(n,i){return n+(Number(i.quantity)||0)},0)}catch(e){}</script>
+<style>/* Une seule police partout : celle du petit menu */
+html body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g),html body *:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g),html body *:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g)::before,html body *:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g)::after{font-family:Poppins,system-ui,sans-serif!important}</style>
+<style>/* Page de suivi : gras réservé à l'essentiel */
+html body .wrap:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f),html body .wrap *:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f){font-weight:400!important}
+html body .wrap :is(h1,h2,h3,.page-title,.history-copy strong,.history-copy strong *,.hist-total,.status-panel strong):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f){font-weight:700!important}
+</style>
+</body>
+</html>

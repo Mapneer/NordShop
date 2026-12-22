@@ -1,0 +1,205 @@
+'use strict';
+
+require('dotenv').config();
+const express = require('express');
+const path = require('path');
+const ordersFunction = require('./netlify/functions/orders');
+
+const app = express();
+const PORT = Number(process.env.PORT || 3000);
+// Render exige d'écouter sur 0.0.0.0 ; en local on reste sur 127.0.0.1.
+const HOST = process.env.HOST || (process.env.RENDER ? '0.0.0.0' : '127.0.0.1');
+const WINDOW_MS = 15 * 60 * 1000;
+const MAX_REQUESTS = 20;
+const requests = new Map();
+
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
+  res.setHeader('Cache-Control', req.path.startsWith('/api/') ? 'no-store' : 'public, max-age=300');
+  next();
+});
+// Les captures de preuve de paiement (images réduites) ont besoin d'une limite plus large que le reste.
+const jsonSmall = express.json({ limit: '50kb', strict: true });
+const jsonProof = express.json({ limit: '6mb', strict: true });
+app.use((req, res, next) => (req.path === '/api/payment-proof' ? next() : jsonSmall(req, res, next)));
+
+function rateLimit(req, res, next) {
+  const now = Date.now();
+  const key = req.ip || req.socket.remoteAddress || 'unknown';
+  const current = requests.get(key);
+  if (!current || now - current.start >= WINDOW_MS) {
+    requests.set(key, { start: now, count: 1 });
+    return next();
+  }
+  current.count += 1;
+  if (current.count > MAX_REQUESTS) {
+    res.setHeader('Retry-After', String(Math.ceil((WINDOW_MS - (now - current.start)) / 1000)));
+    return res.status(429).json({ error: 'Trop de tentatives. Attends quelques minutes avant de réessayer.' });
+  }
+  next();
+}
+
+async function runFunction(req, res, next) {
+  try {
+    const result = await ordersFunction.handler({
+      httpMethod: req.method,
+      path: req.path,
+      headers: req.headers,
+      queryStringParameters: req.query,
+      body: req.body === undefined ? undefined : JSON.stringify(req.body)
+    });
+    res.status(result.statusCode || 200);
+    for (const [key, value] of Object.entries(result.headers || {})) res.setHeader(key, value);
+    res.send(result.body || '');
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function runDocuments(req, res, next) {
+  try {
+    const result = await require('./netlify/functions/documents').handler({
+      httpMethod: req.method,
+      path: req.path,
+      headers: req.headers,
+      queryStringParameters: req.query,
+      body: req.body === undefined ? undefined : JSON.stringify(req.body)
+    });
+    res.status(result.statusCode || 200);
+    for (const [key, value] of Object.entries(result.headers || {})) res.setHeader(key, value);
+    res.send(result.isBase64Encoded ? Buffer.from(result.body || '', 'base64') : (result.body || ''));
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Bot comptable (deuxième bot Telegram) : même principe que /api/telegram, fonction netlify/functions/compta.js.
+async function runCompta(req, res, next) {
+  try {
+    const result = await require('./netlify/functions/compta').handler({
+      httpMethod: req.method,
+      path: req.path,
+      headers: req.headers,
+      queryStringParameters: req.query,
+      body: req.body === undefined ? undefined : JSON.stringify(req.body)
+    });
+    res.status(result.statusCode || 200);
+    for (const [key, value] of Object.entries(result.headers || {})) res.setHeader(key, value);
+    res.send(result.body || '');
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Bot livraison (quatrième bot Telegram) : même principe, fonction netlify/functions/livraison.js.
+async function runLivraison(req, res, next) {
+  try {
+    const result = await require('./netlify/functions/livraison').handler({
+      httpMethod: req.method,
+      path: req.path,
+      headers: req.headers,
+      queryStringParameters: req.query,
+      body: req.body === undefined ? undefined : JSON.stringify(req.body)
+    });
+    res.status(result.statusCode || 200);
+    for (const [key, value] of Object.entries(result.headers || {})) res.setHeader(key, value);
+    res.send(result.body || '');
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Bot admin (troisième bot Telegram) : même principe, fonction netlify/functions/admin.js.
+async function runAdmin(req, res, next) {
+  try {
+    const result = await require('./netlify/functions/admin').handler({
+      httpMethod: req.method,
+      path: req.path,
+      headers: req.headers,
+      queryStringParameters: req.query,
+      body: req.body === undefined ? undefined : JSON.stringify(req.body)
+    });
+    res.status(result.statusCode || 200);
+    for (const [key, value] of Object.entries(result.headers || {})) res.setHeader(key, value);
+    res.send(result.body || '');
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Négociation de prix : routes client (/api/negociation) et équipe (/api/negociation-admin), même principe que Netlify.
+async function runNegociation(req, res, next) {
+  try {
+    const result = await require('./netlify/functions/negociation').handler({
+      httpMethod: req.method,
+      path: req.path,
+      headers: req.headers,
+      queryStringParameters: req.query,
+      body: req.body === undefined ? undefined : JSON.stringify(req.body)
+    });
+    res.status(result.statusCode || 200);
+    for (const [key, value] of Object.entries(result.headers || {})) res.setHeader(key, value);
+    res.send(result.body || '');
+  } catch (error) {
+    next(error);
+  }
+}
+
+app.get('/api/health', (_req, res) => {
+  res.json({
+    ok: true,
+    airtableConfigured: Boolean(process.env.AIRTABLE_TOKEN),
+    telegramConfigured: Boolean((process.env.TELEGRAM_BOT_TOKEN || (process.env.TELEGRAM_LIVRAISON_BOT_TOKEN && process.env.TELEGRAM_LIVRAISON_WEBHOOK_SECRET)) && process.env.TELEGRAM_CHAT_ID),
+    botUnique: Boolean(process.env.TELEGRAM_LIVRAISON_BOT_TOKEN && process.env.TELEGRAM_LIVRAISON_WEBHOOK_SECRET),
+    cacheAirtable: require('./lib/airtable-cache').snapshot(),
+    adminBotConfigured: Boolean(process.env.TELEGRAM_ADMIN_BOT_TOKEN && process.env.TELEGRAM_ADMIN_WEBHOOK_SECRET && process.env.TELEGRAM_CHAT_ID),
+    comptaBotConfigured: Boolean(process.env.TELEGRAM_COMPTA_BOT_TOKEN && process.env.TELEGRAM_COMPTA_WEBHOOK_SECRET && process.env.TELEGRAM_CHAT_ID),
+    livraisonBotConfigured: Boolean(process.env.TELEGRAM_LIVRAISON_BOT_TOKEN && process.env.TELEGRAM_LIVRAISON_WEBHOOK_SECRET && process.env.TELEGRAM_CHAT_ID),
+    mode: process.env.NODE_ENV === 'production' ? 'production' : 'test',
+    searchTrackingVersion: 'individual-first-2026-11-10',
+    message: process.env.AIRTABLE_TOKEN
+      ? 'Serveur prêt ; connexion Airtable configurée.'
+      : 'Serveur prêt ; ajoute AIRTABLE_TOKEN dans .env pour activer les commandes.'
+  });
+});
+app.get('/api/products', runFunction);
+app.get('/api/catalogue', runFunction);
+app.get('/api/negociation', runNegociation);
+app.post('/api/negociation', runNegociation);
+app.post('/api/negociation-admin', runNegociation);
+app.get('/negociations', (_req, res) => { res.setHeader('X-Robots-Tag', 'noindex'); res.sendFile(path.join(__dirname, 'public', 'negociations.html')); });
+app.get('/suivi', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'suivi.html')));
+app.get('/produit/:slug', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'produit', 'dynamique.html')));
+app.post('/api/orders', rateLimit, runFunction);
+app.post('/api/search', rateLimit, runFunction);
+app.post('/api/track', rateLimit, runFunction);
+app.post('/api/payment-proof', jsonProof, rateLimit, runFunction);
+app.post('/api/telegram', runFunction);
+app.post('/api/telegram-compta', runCompta);
+app.post('/api/telegram-admin', runAdmin);
+app.post('/api/telegram-livraison', runLivraison);
+app.all('/api/orders', runFunction);
+// Facture + fiche de livraison en PDF : POST (appelé par Make) et GET (liens signés de l'e-mail).
+app.post('/api/documents', runDocuments);
+app.get('/api/documents', rateLimit, runDocuments);
+
+// Ne pas exposer les sources serveur ni les fichiers de dépendances via le site statique.
+app.get(['/server.js', '/package.json', '/package-lock.json', '/README.md', '/README.txt', '/netlify.toml', '/netlify/functions/orders.js', '/netlify/functions/documents.js', '/netlify/functions/documents-logo.js', '/netlify/functions/compta.js', '/netlify/functions/admin.js', '/netlify/functions/livraison.js'], (_req, res) => res.status(404).send('Page introuvable.'));
+app.use(express.static(path.join(__dirname, 'public'), { index: 'index.html', dotfiles: 'ignore' }));
+app.use((req, res) => res.status(404).send('Page introuvable.'));
+app.use((error, _req, res, _next) => {
+  if (error.type === 'entity.too.large') return res.status(413).json({ error: 'Requête trop volumineuse.' });
+  if (error instanceof SyntaxError && 'body' in error) return res.status(400).json({ error: 'JSON invalide.' });
+  console.error('Erreur serveur:', error.message);
+  res.status(500).json({ error: 'Erreur interne du serveur.' });
+});
+
+app.listen(PORT, HOST, () => {
+  console.log(`Clear Skin Shop : http://localhost:${PORT}`);
+  console.log(`État du serveur : http://localhost:${PORT}/api/health`);
+  if (!process.env.AIRTABLE_TOKEN) console.log('Mode catalogue/commande désactivé : configure AIRTABLE_TOKEN dans .env.');
+});

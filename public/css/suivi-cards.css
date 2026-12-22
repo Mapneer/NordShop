@@ -1,0 +1,16 @@
+/* NordShop — page de suivi : le texte de chaque commande reste bien à l'intérieur de sa boîte. */
+html body .history-item{min-width:0;overflow:hidden}
+html body .history-copy{min-width:0}
+html body .history-copy strong,
+html body .history-copy span,
+html body .history-copy b{overflow-wrap:anywhere}
+/* Référence : peut passer à la ligne au lieu d'être coupée */
+html body .history-copy strong .ref-nw{display:block;white-space:normal!important;line-height:1.35;margin-top:2px}
+/* Date, articles, montant : une ligne propre chacun, interligne confortable */
+html body .history-copy>span{display:block;margin-top:4px;line-height:1.45}
+html body .history-copy .hist-total{margin-top:7px}
+/* Plusieurs images : alignées verticalement, les unes sous les autres */
+html body .history-thumbs{flex-direction:column;flex-wrap:nowrap;align-items:center;gap:6px;max-width:none}
+html body .history-thumbs:has(>:nth-child(2)){align-self:start}
+/* Pastille « +N » : chiffre bien lisible */
+html body .history-thumb-more{color:#fff!important;-webkit-text-fill-color:#fff!important;min-width:34px;height:34px}

@@ -1,0 +1,72 @@
+/* NordShop — barre d'onglets mobile (style application), v2.
+   Téléphone uniquement (≤ 767px). Le panier est en haut (en-tête) ET en bouton flottant (voir float-cart-mobile.css).
+   Couleurs : mêmes variables que l'en-tête (marine #ff624c, or #ff624c / #ff624c).
+   Corrige : « font:700 11px/1 inherit » était une déclaration invalide → les libellés passaient en 14 px et débordaient. */
+.ns-tabbar,.ns-sheet,.ns-sheet-bg{display:none}
+@media (max-width:767px){
+  :root{--ns-bar:66px;--ns-lift:10px;--ns-dock:calc(var(--ns-bar) + var(--ns-lift) + env(safe-area-inset-bottom,0px))}
+  body.ns-app{padding-bottom:calc(var(--ns-dock) + 12px)}
+  body.ns-app #root{padding-bottom:calc(var(--ns-dock) + 12px)}
+
+  /* Barre « flottante » : arrondie, détachée des bords, liseré or */
+  .ns-tabbar{position:fixed;left:10px;right:10px;bottom:calc(var(--ns-lift) + env(safe-area-inset-bottom,0px));z-index:90;
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:var(--ns-bar);padding:0 4px;border-radius:28px;
+    background:#ff624c;
+    box-shadow:0 0 0 1px rgba(255,98,76,.45),inset 0 1px 0 rgba(255,255,255,.07),0 18px 30px -10px rgba(255,98,76,.72),0 4px 10px -4px rgba(255,98,76,.5);
+    font-family:'Manrope','Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  body.cs-drawer-open .ns-tabbar{display:none}
+
+  .ns-tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-width:0;
+    width:auto;margin:0;padding:8px 0 0;border:0;border-radius:0;background:none;color:rgba(255,255,255,.7);
+    font-family:inherit;font-size:11px;font-weight:800;line-height:1.2;letter-spacing:0;
+    cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:color .2s}
+  .ns-lb{display:block;max-width:100%;padding:0 1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* « Suivre ma commande » passe sur 2 lignes (les autres libellés restent sur une ligne) */
+  .ns-tab[data-t="track"] .ns-lb{white-space:normal;text-align:center;line-height:1.15;overflow:visible}
+  .ns-ico{display:grid;place-items:center;width:46px;height:27px;border-radius:14px;transition:background .2s,transform .15s}
+  .ns-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .ns-tab:active .ns-ico{transform:scale(.92)}
+  .ns-tab:focus-visible{outline:2px solid #ff624c;outline-offset:-3px;border-radius:18px}
+
+  /* Onglet actif : capsule dorée derrière l'icône */
+  .ns-tab[aria-current="page"]{color:#ff624c}
+  .ns-tab[aria-current="page"] .ns-ico{background:rgba(25,28,31,.16)}
+
+  /* Négocier : médaillon doré qui dépasse de la barre, au centre */
+  .ns-tab--neg{color:#ff624c}
+  .ns-tab--neg .ns-ico{width:54px;height:54px;margin:-30px 0 3px;border-radius:50%;color:#ffffff;
+    background:linear-gradient(160deg,#ff624c 0%,#ff624c 58%,#ff624c 100%);
+    box-shadow:0 0 0 5px #191c1f,0 0 0 6.5px rgba(255,98,76,.5),0 10px 18px -4px rgba(0,0,0,.55)}
+  .ns-tab--neg .ns-ico svg{width:24px;height:24px}
+  .ns-tab--neg:active .ns-ico{transform:scale(.94)}
+
+  /* Petits écrans (≤ 360 px) : barre un peu plus large, médaillon un peu plus petit */
+  @media (max-width:360px){
+    .ns-tabbar{left:8px;right:8px;padding:0 2px}
+    .ns-ico{width:40px}
+    .ns-tab--neg .ns-ico{width:50px;height:50px;margin:-28px 0 5px}
+  }
+
+  /* Fenêtre « Négocier » (en attendant la messagerie intégrée) */
+  .ns-sheet-bg{position:fixed;inset:0;z-index:100;background:rgba(25,28,31,.55);opacity:0;pointer-events:none;transition:opacity .2s}
+  .ns-sheet{position:fixed;left:0;right:0;bottom:0;z-index:101;transform:translateY(105%);transition:transform .25s ease;
+    padding:20px 18px calc(22px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;background:#fff;color:#191c1f;
+    font-family:'Manrope','Plus Jakarta Sans',system-ui,sans-serif;box-shadow:0 -16px 40px -12px rgba(25,28,31,.5)}
+  body.ns-sheet-open .ns-sheet-bg{display:block;opacity:1;pointer-events:auto}
+  body.ns-sheet-open .ns-sheet{display:block;transform:none}
+  .ns-sheet h2{margin:0 0 8px;font-size:19px;font-weight:800}
+  .ns-sheet p{margin:0 0 16px;font-size:14.5px;line-height:1.5;color:#6c7278}
+  .ns-sheet a,.ns-sheet button{display:flex;align-items:center;justify-content:center;width:100%;height:48px;border-radius:12px;border:0;
+    font-family:inherit;font-size:15px;font-weight:800;line-height:1;text-decoration:none;cursor:pointer}
+  .ns-sheet a{background:#ff624c;color:#fff;box-shadow:inset 0 0 0 1.5px #ff624c}
+  .ns-sheet button{margin-top:8px;background:#fff1ef;color:#191c1f}
+}
+@media (prefers-reduced-motion:reduce){.ns-sheet,.ns-sheet-bg,.ns-tab,.ns-ico{transition:none}}
+#ns-tabbar{background:#fff!important;border:1px solid #eee!important;box-shadow:0 4px 18px #0001!important}
+#ns-tabbar .ns-tab,#ns-tabbar .ns-ico{color:#191c1f!important;background:transparent!important}
+#ns-tabbar .ns-tab.on,#ns-tabbar .ns-tab.on .ns-ico,#ns-tabbar .ns-tab.is-active,#ns-tabbar .ns-tab.is-active .ns-ico,#ns-tabbar .ns-tab[aria-current],#ns-tabbar .ns-tab[aria-current] .ns-ico{color:#ff624c!important}
+#ns-tabbar .ns-tab--neg .ns-ico{background:#ff624c!important;color:#fff!important}
+/* thème : texte lisible sur fond corail */
+.cs-cart-total,.cs-cart-total *,.cs-summary-total,.cs-summary-total *{color:#fff!important}
+#ns-tabbar .ns-lb{color:inherit!important}
+html body #ns-tabbar#ns-tabbar{grid-template-columns:repeat(3,1fr)!important}

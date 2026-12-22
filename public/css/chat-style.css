@@ -1,0 +1,95 @@
+/* NordShop — style de la messagerie de négociation (chargé après ux-polish.css).
+   Palette bleu marine d'origine. */
+.nm{
+  --cs-ink:#ff624c; --cs-cocoa:#ff624c; --cs-cocoa2:#ff624c; --cs-sand:#ffffff; --cs-cream:#FFFFFF; --cs-line:#fff1ef;
+  --cs-gold:#ff624c; --cs-gold2:#ff624c; --cs-gold-ink:#ff624c; --cs-green:#5BA84D; --cs-green-ink:#1F6B14;
+}
+
+/* ── En-tête ── */
+html body .nm-head{background:linear-gradient(180deg,var(--cs-cocoa),var(--cs-ink));box-shadow:0 3px 0 var(--cs-gold),0 10px 24px -8px rgba(25,28,31,.45)}
+html body .nm-ttl b{font-size:17px;letter-spacing:.01em}
+html body .nm-ttl small{opacity:.78}
+
+/* ── Fil de discussion : fond sable avec fin motif de points ── */
+html body .nm-list{
+  background:radial-gradient(rgba(25,28,31,.07) 1px,transparent 1.2px) 0 0/16px 16px,linear-gradient(180deg,#ffffff,var(--cs-sand));
+  padding:16px 14px;gap:4px;scrollbar-width:thin;scrollbar-color:rgba(255,98,76,.25) transparent}
+html body .nm-empty{margin:auto;max-width:260px;text-align:center;color:#6c7278;font-size:14px;line-height:1.5}
+html body .nm-empty::before{content:"💬";display:block;font-size:34px;margin-bottom:8px}
+
+/* ── Bulles ── */
+html body .nm-b{max-width:84%;padding:10px 14px 7px;border-radius:20px;font-size:15px;line-height:1.42;position:relative;overflow-wrap:anywhere}
+html body .nm-b small{display:block;margin-top:5px;font-size:12px;text-align:right;letter-spacing:.02em}
+/* moi */
+html body .nm-b--me{
+  background:linear-gradient(160deg,var(--cs-cocoa2),var(--cs-cocoa) 55%,var(--cs-ink));color:var(--cs-cream);
+  border-bottom-right-radius:6px;box-shadow:0 8px 16px -8px rgba(25,28,31,.55),inset 0 1px 0 rgba(255,255,255,.12);margin-top:8px}
+html body .nm-b--me + .nm-b--me{margin-top:2px;border-top-right-radius:8px}
+html body .nm-b--me small{color:rgba(255,255,255,.66)}
+/* équipe : étiquette sur la première bulle d'une série */
+html body .nm-b--them{
+  background:var(--cs-cream);color:var(--cs-ink);border:1px solid var(--cs-line);border-bottom-left-radius:6px;
+  box-shadow:0 6px 14px -8px rgba(25,28,31,.28);margin-top:8px}
+html body .nm-b--them::before{
+  content:"ÉQUIPE NORDSHOP";display:flex;align-items:center;gap:6px;margin-bottom:4px;
+  font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--cs-gold-ink)}
+html body .nm-b--them + .nm-b--them{margin-top:2px;border-top-left-radius:8px}
+html body .nm-b--them + .nm-b--them::before{display:none}
+html body .nm-b--them small{color:#6c7278}
+html body .nm-b--err{background:#FBE9E4;color:#8E2A12;border:1px solid #E9B5A6}
+
+/* ── Réponse rapide « D'accord pour … » ── */
+html body .nm-quick{
+  display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;width:fit-content;max-width:100%;min-height:42px;margin:10px 0 0 auto;padding:8px 22px;
+  white-space:normal;text-align:center;line-height:1.25;overflow-wrap:anywhere;
+  border:0;border-radius:999px;background:linear-gradient(180deg,var(--cs-gold2),var(--cs-gold));color:var(--cs-ink);
+  font-size:14.5px;box-shadow:0 3px 0 #ff624c,0 8px 14px -6px rgba(255,98,76,.6)}
+html body .nm-quick::before{content:"✓";font-weight:800}
+html body .nm-quick:active{transform:translateY(2px);box-shadow:0 1px 0 #ff624c}
+
+/* ── Offre acceptée : ticket « Négocié » ── */
+html body .nm-b--offer{
+  max-width:94%;background:linear-gradient(180deg,#F6FAEF,#EBF4DF);border:1.5px solid #9ACB8E;
+  box-shadow:0 10px 22px -12px rgba(31,107,20,.45)}
+html body .nm-b--offer::before{color:var(--cs-green-ink)}
+html body .nm-offer{
+  position:relative;margin-top:10px;padding:14px 14px 12px;gap:8px;border-radius:16px;
+  background:var(--cs-cream);border:1.5px dashed var(--cs-green);box-shadow:none}
+html body .nm-offer::before,html body .nm-offer::after{
+  content:"";position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:#EEF5E3;border:1.5px solid #9ACB8E;transform:translateY(-50%)}
+html body .nm-offer::before{left:-9px;border-left-color:transparent;border-bottom-color:transparent;transform:translateY(-50%) rotate(45deg)}
+html body .nm-offer::after{right:-9px;border-right-color:transparent;border-top-color:transparent;transform:translateY(-50%) rotate(45deg)}
+html body .nm-offer b{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:21px;line-height:1.2;color:var(--cs-green-ink)}
+html body .nm-offer span{font-size:13px;color:#6c7278;line-height:1.4}
+html body .nm-offer .ng-badge{
+  margin:0;padding:3px 10px 3px 8px;border-radius:999px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+  background:linear-gradient(180deg,var(--cs-gold2),var(--cs-gold));color:var(--cs-ink);box-shadow:0 1px 0 rgba(255,98,76,.4)}
+html body .nm-offer .ng-badge::before{content:"★ "}
+
+/* ── Boutons de l'offre ── */
+html body .nm-use{
+  min-height:48px;border:0;border-radius:999px;font-size:15px;
+  background:linear-gradient(180deg,var(--cs-gold2),var(--cs-gold));color:var(--cs-ink);
+  box-shadow:0 4px 0 #ff624c,0 10px 16px -8px rgba(255,98,76,.7);transition:transform .1s,box-shadow .1s,filter .15s}
+html body .nm-use:active{transform:translateY(3px);box-shadow:0 1px 0 #ff624c}
+html body .nm-use--sec{background:var(--cs-cream);box-shadow:inset 0 0 0 1.5px var(--cs-gold),0 3px 0 rgba(255,98,76,.35);font-size:14px}
+html body .nm-use--sec:active{box-shadow:inset 0 0 0 1.5px var(--cs-gold)}
+html body .nm-use--done{background:#EEF7E8;color:var(--cs-green-ink);box-shadow:inset 0 0 0 1.5px var(--cs-green),0 3px 0 rgba(91,168,77,.3)}
+
+/* ── Zone de saisie ── */
+html body .nm-bar{background:var(--cs-cream);border-top:1px solid var(--cs-line);box-shadow:0 -10px 24px -16px rgba(25,28,31,.3)}
+html body .nm-chip{border-radius:999px;background:var(--cs-sand);border:1px solid var(--cs-line);color:var(--cs-ink);min-height:38px;padding:0 14px}
+html body .nm-chip:active{background:var(--cs-gold2);border-color:var(--cs-gold)}
+html body .nm-in{border-radius:999px;background:#fff;border:1.5px solid var(--cs-line);box-shadow:inset 0 1px 2px rgba(25,28,31,.08);padding:0 16px;font-size:16px}
+html body .nm-in:focus{border-color:var(--cs-gold);box-shadow:0 0 0 4px rgba(255,98,76,.28)}
+html body .nm-send{width:48px;height:48px;border-radius:50%;background:linear-gradient(180deg,var(--cs-gold2),var(--cs-gold));color:var(--cs-ink);box-shadow:0 3px 0 #ff624c,0 8px 14px -6px rgba(255,98,76,.7)}
+html body .nm-send:active{transform:translateY(2px);box-shadow:0 1px 0 #ff624c}
+html body .nm-send:disabled{background:#fff1ef;box-shadow:none;color:#6c7278}
+
+/* ── Sélecteur de produits dans la messagerie ── */
+html body .nm-cat{border-radius:999px}
+html body .nm-cat.on{background:var(--cs-ink);color:var(--cs-cream);box-shadow:0 3px 8px -2px rgba(25,28,31,.4)}
+html body .nm-prod{border-radius:16px;background:var(--cs-cream);border:1px solid var(--cs-line);box-shadow:0 4px 12px -8px rgba(25,28,31,.3)}
+
+/* Boutons de l'offre : compacts, alignés à droite */
+html body .nm-offer .nm-use{width:auto!important;align-self:flex-end;padding:0 22px;min-height:42px}

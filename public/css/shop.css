@@ -1,0 +1,1096 @@
+.cs-header{flex-wrap:wrap}
+.cs-searchbar{position:relative;order:3;width:100%;display:flex;justify-content:flex-end}
+.cs-searchbar form{width:13rem;max-width:100%;transition:width .25s ease,box-shadow .25s ease}
+.cs-searchbar form:focus-within,.cs-searchbar.cs-has-text form{width:min(100%,20rem);box-shadow:0 0 0 3px rgba(25,28,31,.18)}
+.cs-searchbar input::-webkit-search-cancel-button{display:none}
+.cs-search-panel{position:absolute;left:auto;right:0;top:100%;z-index:30;margin-top:8px;width:min(22rem,calc(100vw - 2rem));display:flex;flex-direction:column;gap:8px}
+@media(min-width:1100px){.cs-header{flex-wrap:nowrap}.cs-searchbar{order:0;width:auto}.cs-searchbar form{width:11rem}.cs-searchbar form:focus-within,.cs-searchbar.cs-has-text form{width:15rem}.cs-search-panel{left:auto;right:0}}
+@media(max-width:1199px){.cs-header .cs-wa-btn{margin-left:auto}}
+@media(max-width:479px){.cs-header .cs-wa-label{display:none}}
+@media(min-width:768px) and (max-width:1199px){.cs-header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"name wa cart" "nav search search";align-items:center;column-gap:16px;row-gap:12px}.cs-header>span:first-child{grid-area:name}.cs-header nav{grid-area:nav;order:0}.cs-header .cs-wa-btn{grid-area:wa;order:0;margin-left:0;justify-self:end}.cs-header .cs-cart-slot{grid-area:cart;order:0;justify-self:end}.cs-header .cs-searchbar{grid-area:search;order:0;width:auto;margin:0;justify-self:end}}
+@media(min-width:1200px){.cs-header>span,.cs-header nav a,.cs-header .cs-wa-btn{white-space:nowrap}.cs-header nav{gap:1rem}.cs-header .cs-searchbar{width:10rem;flex:none;min-height:48px;align-items:center;justify-content:flex-end}.cs-header .cs-searchbar form{width:100%}.cs-header .cs-searchbar form:focus-within,.cs-header .cs-searchbar.cs-has-text form{position:absolute;right:0;top:0;width:15rem;z-index:31}}
+.cs-search-highlight{outline:3px solid rgba(255,98,76,.42);outline-offset:8px;border-radius:24px;transition:outline-color .25s ease}
+#cs-order-overlay{position:fixed;inset:0;z-index:99999;background:rgba(25,28,31,.66);display:none;align-items:center;justify-content:center;padding:14px;overflow:auto}
+#cs-order-overlay.cs-open{display:flex}
+#cs-order-dialog{width:min(100%,640px);max-height:94vh;max-height:94dvh;overflow:auto;background:#fff;border-radius:22px;padding:24px;box-shadow:0 24px 80px rgba(0,0,0,.28);font-family:inherit;color:#191c1f}
+#cs-order-dialog *{box-sizing:border-box}
+#cs-order-dialog h2{font-size:25px;line-height:1.2;font-weight:800;margin:0 42px 8px 0;color:#191c1f}
+#cs-order-dialog p{font-size:14px;line-height:1.5;margin:0 0 16px;color:#6c7278}
+#cs-order-dialog .cs-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#cs-order-dialog .cs-field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;min-width:0}
+#cs-order-dialog label{font-size:13px;font-weight:700;color:#191c1f}
+#cs-order-dialog input,#cs-order-dialog select,#cs-order-dialog textarea{width:100%;min-height:44px;border:1px solid #ff624c;border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;background:#fff;color:#191c1f}
+#cs-order-dialog textarea{min-height:76px;resize:vertical}
+#cs-order-dialog .cs-actions{display:flex;gap:10px;align-items:center;margin-top:8px}
+#cs-order-dialog button{border:0;border-radius:999px;min-height:44px;padding:11px 18px;font-weight:750;cursor:pointer}
+#cs-order-dialog #cs-submit{background:#ff624c;color:#fff;flex:1}
+#cs-order-dialog #cs-close{background:#fff1ef;color:#191c1f}
+#cs-order-dialog button:disabled{opacity:.55;cursor:wait}
+#cs-order-dialog .cs-notice{display:none;border-radius:10px;padding:12px;margin-top:12px;font-size:14px;line-height:1.45}
+#cs-order-dialog .cs-notice.cs-error{display:block;background:#fff0ef;color:#9d2424}
+#cs-order-dialog .cs-notice.cs-success{display:block;background:#eaf7ef;color:#185a34}
+#cs-order-dialog .cs-honey{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+#cs-order-dialog .cs-close-row{display:flex;justify-content:flex-end;margin-bottom:2px}
+#cs-order-dialog .cs-small{font-size:12px;color:#6c7278;margin-top:-4px}
+#cs-order-toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:100000;max-width:min(92vw,460px);background:#ff624c;color:#fff;padding:14px 20px;border-radius:14px;font-weight:700;font-size:15px;line-height:1.4;box-shadow:0 12px 32px rgba(25,28,31,.35);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+#cs-order-toast.cs-show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:540px){#cs-order-dialog{padding:18px;border-radius:18px}#cs-order-dialog .cs-grid{grid-template-columns:1fr;gap:0}#cs-order-dialog h2{font-size:22px}}
+#cs-cart-launch{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:44px;height:44px;padding:0;border:0;border-radius:9999px;background:#ff624c;color:#fff;box-shadow:0 2px 8px rgba(25,28,31,.28);cursor:pointer;transition:transform .15s ease,background .15s ease}
+#cs-cart-launch:hover{background:#ff624c;transform:translateY(-1px)}
+#cs-cart-launch:focus-visible{outline:3px solid #ff624c;outline-offset:2px}
+#cs-cart-launch svg{width:22px;height:22px;display:block}
+#cs-cart-launch .cs-cart-count{position:absolute;top:-5px;right:-5px;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:9999px;background:#ff624c;color:#ffffff;font:800 11px/1 Arial,sans-serif;box-shadow:0 0 0 2px #fff}
+#cs-cart-launch .cs-cart-indicative{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.cs-cart-slot{display:inline-flex;align-items:center;flex-shrink:0}
+#cs-cart-overlay{position:fixed;inset:0;z-index:99997;background:#ff624caa;display:none;align-items:center;justify-content:center;padding:14px}#cs-cart-overlay.open{display:flex}
+#cs-cart-panel{width:min(100%,620px);max-height:90vh;overflow:auto;background:#fff;border-radius:20px;padding:22px;color:#191c1f;font-family:inherit}
+#cs-cart-panel h2{font-size:24px;font-weight:800;margin:0 0 14px}#cs-cart-panel button{cursor:pointer;border:0;border-radius:20px;padding:8px 12px;font-weight:700}
+.cs-cart-row{display:grid;grid-template-columns:1fr auto;gap:10px;padding:13px 0;border-bottom:1px solid #fff1ef}.cs-cart-name{font-weight:750}.cs-cart-sub{font-size:13px;color:#6c7278;margin-top:4px}.cs-cart-controls{display:flex;align-items:center;gap:7px}.cs-cart-controls button{background:#fff1ef;color:#191c1f}.cs-cart-remove{background:#fff0ef!important;color:#a22!important}.cs-cart-total{display:flex;justify-content:space-between;font-size:19px;font-weight:800;padding:16px 0}.cs-cart-actions{display:flex;gap:9px;flex-wrap:wrap}.cs-cart-actions button.primary{background:#ff624c;color:#fff;flex:1}.cs-cart-actions button.secondary{background:#fff1ef;color:#191c1f}
+.cs-cart-row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #fff1ef}.cs-cart-thumb{width:64px;height:72px;object-fit:contain;background:#fff1ef;border-radius:10px;padding:5px}.cs-cart-info{min-width:0}.cs-cart-name{font-weight:750;line-height:1.3;overflow-wrap:anywhere}.cs-cart-sub{font-size:12px;color:#6c7278;margin-top:4px}.cs-cart-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}.cs-cart-controls button{min-width:30px;min-height:30px;border:0;border-radius:8px;background:#fff1ef}.cs-summary-product small{display:block;color:#6c7278;font-size:12px;margin-top:3px}@media(max-width:420px){.cs-cart-row{grid-template-columns:52px minmax(0,1fr)}.cs-cart-thumb{width:52px;height:60px}.cs-cart-controls{grid-column:2;justify-content:flex-start}}
+.cs-summary{background:#fff1ef;border-radius:12px;padding:12px;margin:6px 0 14px}.cs-summary-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:4px 0}.cs-summary-total{font-weight:800;border-top:1px solid #fff1ef;margin-top:7px;padding-top:9px}
+#cs-cart-float{position:fixed;right:18px;bottom:24px;z-index:9998;display:inline-flex;align-items:center;justify-content:center;width:58px;height:58px;padding:0;border:0;border-radius:9999px;background:#ff624c;color:#fff;box-shadow:0 8px 24px rgba(25,28,31,.35);cursor:pointer;transition:transform .15s ease,background .15s ease}
+#cs-cart-float:hover{background:#ff624c;transform:translateY(-2px)}
+#cs-cart-float:focus-visible{outline:3px solid #ff624c;outline-offset:3px}
+#cs-cart-float svg{width:26px;height:26px;display:block}
+#cs-cart-float .cs-float-count{position:absolute;top:-4px;right:-4px;display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:9999px;background:#ff624c;color:#ffffff;font:800 12px/1 Arial,sans-serif;box-shadow:0 0 0 2px #fff}
+@media(max-width:767px){#cs-cart-float{right:12px;bottom:18px}}
+@media(max-width:767px){footer#contact{padding-bottom:5.5rem}}
+#cs-cart-float{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}#cs-cart-float.cs-dragging{cursor:grabbing;transition:none;transform:scale(1.08);box-shadow:0 12px 32px rgba(25,28,31,.45)}
+#cs-cart-float{width:auto;min-width:172px;height:52px;padding:0 26px 0 22px;gap:10px;border-radius:9999px;font:700 15px/1 Arial,sans-serif;white-space:nowrap}#cs-cart-float svg{width:22px;height:22px;flex-shrink:0}#cs-cart-float .cs-float-count{top:-7px;right:-3px}
+main h1{font-weight:800;letter-spacing:-.025em}
+main h2{font-weight:800;letter-spacing:-.015em}
+.cs-header>span:first-child{font-weight:800;letter-spacing:-.02em}
+.cs-hero-deco{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.cs-hero-deco-d{display:none}
+@media(min-width:768px){.cs-hero-deco-d{display:block}.cs-hero-deco-m{display:none}}
+.cs-hero-deco ~ div:not(.cs-hero-deco){position:relative;z-index:1}
+.rounded-3xl.bg-white.shadow-sm{box-shadow:0 1px 2px rgba(25,28,31,.04),0 10px 28px rgba(25,28,31,.06)}
+main a[href="#commande"]{box-shadow:inset 0 0 0 1.5px #ff624c}
+.cs-info-icon{display:inline-flex;width:44px;height:44px;align-items:center;justify-content:center;border-radius:12px;background:#fff1ef;color:#191c1f;margin-bottom:14px}
+.cs-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;background:#ff624c;border-radius:28px;padding:36px 40px}
+.cs-cta h2{color:#fff;font-size:clamp(22px,3vw,30px);line-height:1.2;margin:0}
+.cs-footer-inner{padding:32px 0 0;border-top:1px solid rgba(255,98,76,.12)}
+.cs-foot-muted{color:#6c7278}
+@keyframes cs-shimmer{0%{background-position:-600px 0}100%{background-position:600px 0}}
+.cs-skel{background:#fff1ef linear-gradient(90deg,#fff1ef 0,#fff1ef 45%,#fff1ef 90%);background-size:1200px 100%;animation:cs-shimmer 1.4s linear infinite;border-radius:12px}
+.cs-skel-card{background:#fff;border-radius:16px;padding:12px;box-shadow:0 1px 2px rgba(25,28,31,.04),0 10px 28px rgba(25,28,31,.06)}
+.cs-skel-img{aspect-ratio:1/1;border-radius:12px}
+.cs-skel-line{height:14px;margin-top:12px}
+.cs-skel-btn{height:40px;border-radius:999px;margin-top:14px}
+.cs-skel-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:24px}
+@media(min-width:768px){.cs-skel-grid{grid-template-columns:repeat(3,1fr);gap:20px}}
+.cs-hero-skel{background:#fff;border-radius:22px;padding:12px}
+@media (prefers-reduced-motion:reduce){.cs-skel{animation-duration:3s}}
+
+#cs-fees{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(25,28,31,.58);overflow:auto}
+#cs-fees.cs-open{display:flex}
+.cs-fees-card{width:min(100%,480px);background:#fff;border-radius:24px;padding:26px 22px 20px;box-shadow:0 24px 60px rgba(25,28,31,.35);text-align:center;animation:cs-fees-in .28s ease-out}
+.cs-fees-icon{width:58px;height:58px;border-radius:50%;background:#E3F4EA;color:#1F8A5B;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.cs-fees-card h3{margin:0 0 8px;font-size:23px;font-weight:800;letter-spacing:-.015em;color:#191c1f;text-wrap:balance}
+.cs-fees-card p{margin:0;font-size:15px;line-height:1.55;color:#191c1f}
+.cs-fees-conds{list-style:none;margin:16px 0 14px;padding:0;display:grid;gap:10px;text-align:left}
+.cs-fees-conds li{display:flex;gap:12px;padding:14px;border-radius:16px;background:#ffffff}
+.cs-fees-conds li.cs-todo{background:#fff1ef;box-shadow:inset 0 0 0 1.5px #ff624c}
+.cs-cond-dot{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;background:#1F8A5B}
+.cs-todo .cs-cond-dot{background:#ff624c}
+.cs-fees-conds b{display:block;font-size:14.5px;color:#191c1f;margin-bottom:3px}
+.cs-fees-conds small{display:block;font-size:13.5px;line-height:1.5;color:#191c1f}
+.cs-fees-card p.cs-fees-foot{font-size:13.5px;color:#6c7278;margin-bottom:16px}
+.cs-fees-actions{display:flex;flex-direction:column}
+.cs-fees-ok{background:#ff624c;color:#fff;border:0;border-radius:999px;padding:14px 18px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;box-shadow:inset 0 0 0 1.5px #ff624c}
+#cs-order-toast{width:max-content;text-align:center}
+@keyframes cs-fees-in{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+
+.cs-pay{margin:0 0 16px;padding:14px;border-radius:16px;background:#ffffff;text-align:left}
+.cs-pay h4{margin:0 0 10px;font-size:14.5px;color:#191c1f}
+.cs-pay-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;margin-bottom:8px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px #E3E0D6}
+.cs-pay-info b{display:block;font-size:14px;color:#191c1f}
+.cs-pay-info span{font-size:13.5px;color:#191c1f;letter-spacing:.02em}
+.cs-pay-btns{display:flex;gap:6px;flex-wrap:wrap}
+.cs-pay-copy,.cs-pay-dial{border:0;border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;text-align:center}
+.cs-pay-copy{background:#fff;color:#191c1f;box-shadow:inset 0 0 0 1.5px #191c1f}
+.cs-pay-dial{background:#ff624c;color:#ffffff}
+.cs-om .cs-pay-info b{color:#C2570C}.cs-mtn .cs-pay-info b{color:#ff624c}
+.cs-pay-wa{display:block;margin-top:4px;padding:12px 14px;border-radius:999px;background:#ff624c;color:#fff;text-align:center;font-weight:700;font-size:14.5px;text-decoration:none}
+.cs-fees-card p.cs-pay-note{margin:10px 2px 0;font-size:12.5px;color:#6c7278}
+.cs-fees-card{max-height:calc(100dvh - 32px);overflow:auto}
+.cs-pay-now{display:block;margin:0 0 8px;padding:13px 14px;border-radius:999px;background:#ff624c;color:#ffffff;text-align:center;font-weight:800;font-size:15px;text-decoration:none}
+
+/* --- Carrousel : image cliquable --- */
+.cs-hero-imglink{cursor:pointer;border-radius:12px;overflow:hidden}
+.cs-hero-imglink img{transition:transform .35s ease}
+.cs-hero-imglink:hover img{transform:scale(1.03)}
+.cs-hero-imglink:focus-visible{outline:3px solid #ff624c;outline-offset:3px}
+
+/* --- Pied de page et bandeau CTA : bleu navy uniforme avec l'entête --- */
+.cs-cta{background:#ff624c}
+footer#contact{background:#ff624c;margin-top:56px;padding-top:44px;color:#fff1ef}
+footer#contact .cs-footer-inner{border-top:0;padding-top:0;color:#fff!important}
+footer#contact p.text-2xl{color:#fff}
+footer#contact .cs-foot-muted{color:#ff624c}
+footer#contact a{color:#ff624c;text-decoration:none}
+footer#contact a:hover{color:#fff}
+footer#contact a[target="_blank"]{color:#ff624c!important}
+
+/* --- En-tête commun : logo + nom --- */
+.cs-brand{display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none}
+.cs-brand-mark{display:inline-flex;width:36px;height:36px;flex-shrink:0}
+.cs-brand-mark svg{width:100%;height:100%;display:block}
+
+/* --- En-tête pleine largeur (bord à bord), bleu navy comme le pied de page --- */
+.cs-header{max-width:none!important;width:100%;margin-left:0!important;margin-right:0!important;background:#ff624c;padding-left:max(1rem,calc((100% - 68rem)/2))!important;padding-right:max(1rem,calc((100% - 68rem)/2))!important}
+@media(min-width:768px){.cs-header{padding-left:max(2rem,calc((100% - 68rem)/2))!important;padding-right:max(2rem,calc((100% - 68rem)/2))!important}}
+.cs-header>span:first-child,.cs-header .cs-brand{color:#fff!important}
+.cs-header nav,.cs-header nav a{color:#fff1ef!important}
+.cs-header nav a:hover{color:#ff624c!important}
+.cs-header .cs-brand-mark{border-radius:10px;box-shadow:0 0 0 1.5px rgba(255,255,255,.28)}
+.cs-header #cs-cart-launch{background:#fff;color:#191c1f;box-shadow:none}
+.cs-header #cs-cart-launch:hover{background:#fff1ef}
+.cs-header #cs-cart-launch .cs-cart-count{box-shadow:0 0 0 2px #191c1f}
+
+/* --- En-tête un peu plus large / plus haute --- */
+.cs-header{padding-top:1.5rem!important;padding-bottom:1.5rem!important;padding-left:max(1rem,calc((100% - 76rem)/2))!important;padding-right:max(1rem,calc((100% - 76rem)/2))!important}
+@media(min-width:768px){.cs-header{padding-left:max(2rem,calc((100% - 76rem)/2))!important;padding-right:max(2rem,calc((100% - 76rem)/2))!important}}
+.cs-header .cs-brand-mark{width:42px;height:42px}
+/* --- « Une question ? » intégré au pied de page --- */
+.cs-foot-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;padding-bottom:32px;margin-bottom:32px;border-bottom:1px solid rgba(255,255,255,.18)}
+.cs-foot-cta h2{color:#fff;font-size:clamp(22px,3vw,30px);line-height:1.2;margin:0}
+
+/* Pastilles de stock (cartes et fiche) */
+[data-stock-for][data-stock-level="low"]{background:#fff1ef!important;border-color:#ff624c!important;color:#ff624c!important}
+[data-stock-for][data-stock-level="out"]{background:#FBE9E7!important;border-color:#B3261E!important;color:#B3261E!important}
+.cs-new-badge{display:inline-flex;align-items:center;margin:8px 8px 0 0;padding:3px 10px;border-radius:999px;background:#ff624c;color:#ffffff;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+
+/* Bouton de suivi dans le panier */
+.cs-track-list{margin-top:18px}
+.cs-track-title{font-weight:800;color:#191c1f;margin-bottom:8px}
+.cs-track-btn{display:flex;flex-direction:column;gap:2px;width:100%;box-sizing:border-box;margin-top:10px;padding:13px 16px;border:2px solid #ff624c;border-radius:16px;background:#fff;color:#191c1f;text-decoration:none;text-align:center;font-weight:800;line-height:1.25}
+.cs-track-btn b{font-weight:600;font-size:.85em;color:#6c7278;word-break:break-all}
+.cs-track-btn:hover,.cs-track-btn:focus-visible{background:#fff1ef;outline:3px solid rgba(255,98,76,.45)}
+.cs-track-main{margin-top:14px}
+
+
+/* NordShop : menu indépendant + panier flottant */
+#cs-menu-launch{position:fixed;top:18px;left:18px;z-index:100003;display:grid;place-items:center;width:50px;height:50px;padding:0;border:0;border-radius:50%;background:#ff624c;color:#fff;box-shadow:none;cursor:pointer;transition:background .18s ease,transform .18s ease}
+#cs-menu-launch:hover{background:#ff624c;transform:translateY(-1px)}
+#cs-menu-launch svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#cs-menu-launch .cs-menu-launch-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+#cs-menu-launch:focus-visible,#cs-menu-close:focus-visible{outline:3px solid #ff624c;outline-offset:3px}
+#cs-menu-overlay{position:fixed;inset:0;z-index:100001;display:block;background:rgba(25,28,31,.56);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .24s ease,visibility .24s ease}
+#cs-menu-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
+#cs-menu-panel{position:absolute;inset:0 auto 0 0;width:min(420px,94vw);height:100%;height:100dvh;overflow-y:auto;background:#ffffff;color:#191c1f;padding:clamp(20px,4vw,30px);box-shadow:18px 0 50px rgba(25,28,31,.22);transform:translateX(-102%);transition:transform .28s ease;display:flex;flex-direction:column}
+#cs-menu-overlay.open #cs-menu-panel{transform:translateX(0)}
+.cs-menu-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:24px;border-bottom:1px solid rgba(255,98,76,.13)}
+.cs-menu-kicker{font-size:11px;font-weight:800;letter-spacing:.14em;color:#ff624c;margin:0 0 5px}
+#cs-menu-title{font-size:27px;font-weight:800;margin:0}
+#cs-menu-close{width:42px;height:42px;border:0;border-radius:50%;background:#E8E5DC;color:#191c1f;font-size:19px;cursor:pointer}
+.cs-menu-links{display:flex;flex-direction:column;gap:5px;padding:20px 0}
+.cs-menu-links a{display:block;padding:13px 14px;border-radius:13px;color:#191c1f;text-decoration:none;font-size:16px;font-weight:700}
+.cs-menu-links a:hover{background:#fff1ef}
+.cs-menu-label{padding:12px 14px 2px;color:#7B8292;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.cs-menu-foot{margin-top:auto;padding:17px 14px;border-radius:15px;background:#E9E4D7;color:#6c7278;font-size:13px;line-height:1.5}
+/* Le panier apparaît au centre, avec une marge visible autour : ce n'est plus un tiroir collé à droite. */
+#cs-cart-overlay{position:fixed;inset:0;z-index:100002;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(25,28,31,.56);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .24s ease,visibility .24s ease}
+#cs-cart-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
+#cs-cart-panel{box-sizing:border-box;width:min(560px,calc(100vw - 48px));max-height:min(86vh,860px);max-height:min(86dvh,860px);min-height:220px;height:auto;margin:0;overflow-y:auto;border-radius:24px;background:#ffffff;color:#191c1f;padding:clamp(20px,4vw,30px);box-shadow:0 24px 80px rgba(25,28,31,.28);transform:translateY(16px) scale(.98);transition:transform .24s ease;display:flex;flex-direction:column}
+#cs-cart-overlay.open #cs-cart-panel{transform:translateY(0) scale(1)}
+#cs-cart-panel h2{margin:0 0 16px}
+#cs-cart-panel .cs-cart-actions{margin-top:auto;padding-top:20px;display:grid;gap:10px}
+#cs-cart-panel .cs-cart-actions button{min-height:48px;border-radius:999px}
+#cs-cart-panel .cs-cart-actions .primary{background:#ff624c;color:#fff}
+#cs-cart-panel .cs-cart-actions .secondary{background:#fff1ef;color:#191c1f}
+body.cs-drawer-open{overflow:hidden}
+@media(max-width:767px){
+  #cs-menu-launch{top:12px;left:12px;width:44px;height:44px}
+  #cs-menu-panel{width:94vw}
+  #cs-cart-overlay{padding:12px}
+  #cs-cart-panel{width:calc(100vw - 24px);max-height:88vh;max-height:88dvh;border-radius:20px;padding:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  #cs-menu-overlay,#cs-menu-panel,#cs-cart-overlay,#cs-cart-panel{transition:none}
+}
+
+/* Historique des commandes dans le panier : une carte par commande, sans afficher la référence. */
+.cs-history-card{margin-top:12px;padding:14px;border:1px solid rgba(255,98,76,.14);border-radius:16px;background:#fff}
+.cs-history-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#191c1f;font-size:.92rem}
+.cs-history-head span{color:#6c7278;font-size:.82rem;font-weight:600}
+.cs-history-items{margin-top:9px;display:grid;gap:5px}
+.cs-history-product{display:flex;justify-content:space-between;gap:10px;color:#191c1f;font-size:.92rem}
+.cs-history-product span{color:#6c7278;font-weight:700;white-space:nowrap}
+.cs-history-total{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,98,76,.10);font-weight:800;color:#191c1f;font-size:.9rem}
+.cs-history-card .cs-track-btn{margin-top:10px}
+
+
+/* Accès rapide indépendant au suivi : distinct du panier et toujours visible. */
+#cs-track-shortcut{position:fixed;top:20px;right:24px;z-index:9996;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 15px;border:1px solid rgba(255,98,76,.16);border-radius:999px;background:#ffffff;color:#191c1f;text-decoration:none;font:700 13px/1 'Source Sans 3',sans-serif;box-shadow:0 4px 14px rgba(25,28,31,.10);transition:background .18s ease,transform .18s ease,border-color .18s ease}
+#cs-track-shortcut:hover{background:#E9E4D7;border-color:#ff624c;transform:translateY(-1px)}
+#cs-track-shortcut:focus-visible{outline:3px solid #ff624c;outline-offset:3px}
+.cs-track-shortcut-icon{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#ff624c;color:#fff;font-size:14px;font-weight:800}
+@media(max-width:767px){#cs-track-shortcut{top:66px;right:12px;min-height:34px;padding:0 11px;font-size:12px;box-shadow:0 3px 10px rgba(25,28,31,.12)}}
+@media(max-width:380px){#cs-track-shortcut{top:62px;right:10px;min-height:32px;padding:0 9px;font-size:11px}}
+
+
+/* Réorganisation de l’en-tête : menu intégré, WhatsApp, panier et suivi séparés de la recherche. */
+.cs-header{position:relative!important;display:flex!important;align-items:center!important;gap:clamp(10px,1.4vw,22px)!important;flex-wrap:nowrap!important;margin-bottom:74px!important;overflow:visible!important}
+#cs-menu-launch{position:static!important;order:-1!important;flex:0 0 42px!important;width:42px!important;height:42px!important;display:grid!important;place-items:center!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#fff!important;box-shadow:none!important;transform:none!important}
+#cs-menu-launch:hover{background:rgba(255,255,255,.09)!important}
+#cs-menu-launch svg{width:29px!important;height:29px!important;stroke-width:2.4!important}
+.cs-header .cs-brand{white-space:nowrap}
+.cs-header nav{flex:1 1 auto!important;justify-content:center!important;gap:clamp(10px,1.5vw,24px)!important}
+.cs-header .cs-searchbar{position:absolute!important;top:calc(100% + 10px)!important;left:auto!important;right:max(1rem,calc((100% - 76rem)/2))!important;z-index:40!important;order:10!important;width:min(18rem,calc(100vw - 2rem))!important;display:flex!important;justify-content:flex-end!important}
+.cs-header .cs-searchbar form{width:100%!important}
+.cs-header .cs-searchbar form:focus-within,.cs-header .cs-searchbar.cs-has-text form{width:100%!important}
+.cs-header .cs-wa-btn{order:20!important;flex:0 0 auto!important;margin-left:auto!important;white-space:nowrap!important}
+.cs-header .cs-cart-slot{order:30!important;flex:0 0 auto!important;margin-left:0!important}
+.cs-header #cs-cart-launch{width:44px!important;height:44px!important}
+.cs-header #cs-track-shortcut{position:static!important;order:40!important;flex:0 0 auto!important;white-space:nowrap!important;box-shadow:none!important;margin-left:0!important}
+@media(min-width:1200px){.cs-header{gap:clamp(12px,1.2vw,20px)!important}.cs-header nav{gap:clamp(10px,1.2vw,20px)!important}.cs-header .cs-searchbar{right:max(2rem,calc((100% - 76rem)/2))!important}}
+@media(max-width:1199px){.cs-header{flex-wrap:wrap!important;margin-bottom:72px!important}.cs-header nav{display:none!important}.cs-header .cs-wa-btn{margin-left:auto!important}.cs-header .cs-searchbar{right:1rem!important}}
+@media(max-width:767px){.cs-header{display:flex!important;gap:9px!important;padding-top:12px!important;padding-bottom:12px!important;margin-bottom:68px!important}.cs-header>span:first-child{min-width:0!important;flex:1 1 auto!important}.cs-header .cs-brand{font-size:15px!important}.cs-header .cs-wa-btn{padding:0 10px!important;height:38px!important}.cs-header .cs-wa-label{display:none!important}.cs-header #cs-cart-launch{width:40px!important;height:40px!important}.cs-header #cs-track-shortcut{min-height:34px!important;padding:0 9px!important;font-size:11px!important;gap:5px!important}.cs-track-shortcut-icon{width:18px!important;height:18px!important}.cs-header .cs-searchbar{top:calc(100% + 8px)!important;left:12px!important;right:12px!important;width:auto!important}.cs-header .cs-searchbar form{width:100%!important}}
+@media(max-width:390px){.cs-header{gap:5px!important}.cs-header .cs-brand{font-size:13px!important}.cs-header #cs-track-shortcut{padding:0 6px!important;font-size:10px!important}.cs-header .cs-wa-btn{padding:0 8px!important}}
+
+
+/* Historique indépendant : une carte par commande, accessible depuis Suivre ma commande. */
+#cs-orders-overlay{position:fixed;inset:0;z-index:100004;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(25,28,31,.58);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,visibility .22s ease}
+#cs-orders-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
+#cs-orders-panel{box-sizing:border-box;width:min(680px,calc(100vw - 48px));max-height:min(88vh,900px);max-height:min(88dvh,900px);overflow:auto;padding:clamp(20px,4vw,30px);border-radius:24px;background:#ffffff;color:#191c1f;box-shadow:0 24px 80px rgba(25,28,31,.30);transform:translateY(12px) scale(.985);transition:transform .22s ease}
+#cs-orders-overlay.open #cs-orders-panel{transform:translateY(0) scale(1)}
+.cs-orders-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding-bottom:18px;border-bottom:1px solid rgba(255,98,76,.13);margin-bottom:16px}
+.cs-orders-kicker{margin:0 0 5px;color:#ff624c;font-size:11px;font-weight:800;letter-spacing:.14em}
+#cs-orders-title{margin:0;font-size:clamp(23px,4vw,30px);font-weight:850}
+.cs-orders-intro{margin:6px 0 0;color:#6c7278;font-size:14px;line-height:1.45}
+#cs-orders-close{flex:0 0 40px;width:40px;height:40px;border:0;border-radius:50%;background:#E8E5DC;color:#191c1f;font-size:25px;line-height:1;cursor:pointer}
+.cs-orders-empty{padding:28px 16px;text-align:center;color:#6c7278;background:#fff;border:1px dashed rgba(255,98,76,.2);border-radius:16px}
+.cs-history-card{margin:14px 0 0;padding:17px;border:1px solid rgba(255,98,76,.13);border-radius:18px;background:#fff;box-shadow:0 5px 18px rgba(25,28,31,.045)}
+.cs-history-head{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#191c1f;font-size:14px}
+.cs-history-head strong{font-size:15px}
+.cs-history-head span{color:#6c7278;font-size:12px;font-weight:600;text-align:right}
+.cs-history-items{display:grid;gap:9px;margin-top:14px}
+.cs-history-product{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #fff1ef;color:#191c1f;font-size:13px}
+.cs-history-product img{width:48px;height:48px;object-fit:contain;border-radius:10px;background:#fff1ef;padding:3px}
+.cs-history-name{min-width:0;overflow-wrap:anywhere}
+.cs-history-product b{white-space:nowrap;color:#191c1f}
+.cs-history-total{margin-top:12px;padding-top:10px;border-top:1px solid #fff1ef;font-weight:800;color:#191c1f;font-size:14px}
+.cs-history-card .cs-track-btn{margin-top:13px;border-width:1px;padding:12px 14px;border-radius:13px}
+
+/* Panier plus aéré : il ne contient que les articles de l'achat en cours. */
+#cs-cart-content{display:flex;flex-direction:column;gap:5px;padding:2px 2px 8px}
+#cs-cart-panel h2{margin-bottom:22px;font-size:25px}
+#cs-cart-panel .cs-cart-row{gap:15px;padding:17px 2px;border-bottom:1px solid rgba(255,98,76,.10)}
+#cs-cart-panel .cs-cart-thumb{width:72px;height:78px;border-radius:13px}
+#cs-cart-panel .cs-cart-info{padding:3px 0}
+#cs-cart-panel .cs-cart-name{font-size:15px;margin-bottom:5px}
+#cs-cart-panel .cs-cart-sub{font-size:12px;line-height:1.55;margin-top:5px}
+#cs-cart-panel .cs-cart-controls{gap:7px;padding-left:4px}
+#cs-cart-panel .cs-cart-controls button{min-width:34px;min-height:34px;border-radius:10px}
+#cs-cart-panel .cs-cart-total{margin-top:12px;padding:18px 2px;font-size:20px;border-top:1px solid rgba(255,98,76,.12)}
+#cs-cart-panel .cs-cart-sub{line-height:1.6;padding:0 2px;margin:2px 0 8px}
+.cs-cart-empty{padding:28px 16px;text-align:center;background:#fff;border:1px dashed rgba(255,98,76,.18);border-radius:16px;color:#6c7278}
+.cs-cart-empty p{margin:0 0 6px;color:#191c1f;font-size:17px;font-weight:800}
+.cs-cart-empty span{font-size:13px;line-height:1.5}
+@media(max-width:767px){#cs-orders-overlay{padding:12px}#cs-orders-panel{width:calc(100vw - 24px);max-height:88dvh;padding:18px;border-radius:20px}.cs-history-card{padding:13px}#cs-cart-panel .cs-cart-row{grid-template-columns:56px minmax(0,1fr);gap:10px}#cs-cart-panel .cs-cart-thumb{width:56px;height:62px}#cs-cart-panel .cs-cart-controls{grid-column:2;justify-content:flex-start;padding-left:0}}
+@media(prefers-reduced-motion:reduce){#cs-orders-overlay,#cs-orders-panel{transition:none}}
+
+.cs-history-meta{display:block;margin-top:3px;color:#6c7278;font-size:11px;font-weight:500;line-height:1.4}
+
+/* Historique Airtable et formulaire de suivi partagé */
+.cs-history-auth{display:grid;gap:8px;margin:12px 0 4px;padding:15px;border:1px solid rgba(255,98,76,.14);border-radius:16px;background:#fff}
+.cs-history-auth label{font-size:13px;font-weight:700;color:#191c1f}
+.cs-history-auth input{width:100%;min-height:44px;padding:10px 12px;border:1px solid rgba(255,98,76,.2);border-radius:11px;background:#fff;font:inherit}
+.cs-history-auth button{min-height:46px;margin-top:8px;padding:11px 16px;border:0;border-radius:999px;background:#ff624c;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.cs-history-auth button:disabled{opacity:.6;cursor:wait}
+#cs-history-message{margin:4px 0 0;color:#B3261E;font-size:13px}
+.cs-history-status{margin-top:9px;color:#6c7278;font-size:12px;font-weight:700}
+.cs-history-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:13px 0 0;padding:0;list-style:none}
+.cs-history-steps li{padding:7px 6px;border-radius:9px;background:#fff1ef;color:#6c7278;font-size:10px;line-height:1.25;text-align:center}
+.cs-history-steps li.done{background:#E3F2EB;color:#176B4B;font-weight:800}
+.cs-history-steps li.now{background:#fff1ef;color:#ff624c;font-weight:800}
+.cs-history-card.is-selected{border-color:#ff624c;box-shadow:0 0 0 2px rgba(255,98,76,.18)}
+.cs-history-track-title{margin:20px 0 8px;padding-top:14px;border-top:1px solid rgba(255,98,76,.12)}
+.cs-history-track-title h3{margin:0;color:#191c1f;font-size:17px}
+.cs-history-track-title p{margin:4px 0 0;color:#6c7278;font-size:13px}
+
+/* Historique compact intégré au side panel : même source locale que la fenêtre pop-up. */
+.cs-menu-history{padding:0 0 18px;border-top:1px solid rgba(255,98,76,.13)}
+.cs-menu-history-heading{padding:12px 14px 2px;color:#7B8292;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+#cs-menu-history-content .cs-history-card{margin:0 0 10px;padding:12px;border:1px solid rgba(255,98,76,.12);border-radius:14px;background:#fff;box-shadow:0 3px 12px rgba(25,28,31,.05)}
+#cs-menu-history-content .cs-history-head{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+#cs-menu-history-content .cs-history-items{margin-top:8px}
+#cs-menu-history-content .cs-history-product{font-size:12px;gap:8px}
+#cs-menu-history-content .cs-history-product img{width:34px;height:38px}
+#cs-menu-history-content .cs-history-total{margin-top:8px;font-size:12px}
+#cs-menu-history-content .cs-track-btn{display:flex;margin-top:10px;padding:9px 11px;border-radius:10px;font-size:12px}
+#cs-menu-history-content .cs-track-btn b{font-size:11px}
+#cs-menu-history-content .cs-orders-empty{padding:16px 12px;font-size:13px}
+
+/* Logo NordShop : coins arrondis et fond couvrant toute la case. */
+.cs-header .cs-brand-mark{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;overflow:hidden!important;border-radius:10px!important;background:#ff624c!important;box-shadow:none!important;}
+.cs-header .cs-brand-mark svg{width:100%!important;height:100%!important;display:block!important;max-width:none!important;max-height:none!important;border-radius:inherit!important;}
+.cs-header .cs-brand-mark svg image{width:100%!important;height:100%!important;}
+
+/* NordShop — logo d’en-tête : remplit exactement son carré, coins arrondis sans bordure parasite. */
+.cs-header .cs-brand-mark{display:inline-flex!important;box-sizing:border-box!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;max-width:40px!important;max-height:40px!important;padding:0!important;margin:0!important;overflow:hidden!important;flex:0 0 40px!important;border:0!important;border-radius:10px!important;background:#ff624c!important;box-shadow:none!important;outline:0!important;}
+.cs-header .cs-brand-mark svg{display:block!important;box-sizing:border-box!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;max-width:none!important;max-height:none!important;padding:0!important;margin:0!important;border:0!important;border-radius:10px!important;overflow:hidden!important;clip-path:inset(0 round 10px)!important;}
+.cs-header .cs-brand-mark svg image{width:100%!important;height:100%!important;}
+
+
+/* CORRECTIF FINAL NORDSHOP : logo bien rempli et arrondi, barre sous le nom */
+.cs-boot{gap:12px!important;}
+.cs-boot-logo{width:112px!important;height:112px!important;flex:0 0 112px!important;margin:0!important;padding:0!important;overflow:hidden!important;border-radius:22px!important;background:#fff!important;box-shadow:none!important;}
+.cs-boot-logo svg{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;overflow:hidden!important;border-radius:inherit!important;clip-path:inset(0 round 22px)!important;animation:none!important;filter:none!important;}
+.cs-boot-logo svg image{width:100%!important;height:100%!important;}
+.cs-boot-name{margin:0!important;}
+.cs-boot-bar{position:relative!important;inset:auto!important;display:block!important;width:112px!important;height:5px!important;flex:0 0 5px!important;margin:0!important;border-radius:999px!important;background:rgba(25,28,31,.16)!important;overflow:hidden!important;}
+.cs-boot-bar i{display:block!important;width:42%!important;height:100%!important;border-radius:999px!important;background:#ff624c!important;animation:cs-bar 1.2s ease-in-out infinite!important;}
+.cs-boot-msg,.cs-boot-msg::before,.cs-boot-msg::after{display:none!important;content:none!important;visibility:hidden!important;animation:none!important;}
+.cs-header .cs-brand-mark{display:inline-flex!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex:0 0 42px!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;border-radius:11px!important;background:#ff624c!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:none!important;padding:0!important;}
+.cs-header .cs-brand-mark svg{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;overflow:hidden!important;border-radius:inherit!important;clip-path:inset(0 round 11px)!important;}
+.cs-header .cs-brand-mark svg image{width:100%!important;height:100%!important;}
+
+/* ===== Formulaire de commande : plus large sur ordinateur + section paiement déroulante ===== */
+.cs-paybox{margin:4px 0 14px;border-radius:14px;background:#ffffff;box-shadow:inset 0 0 0 1.5px #ff624c}
+.cs-paybox>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;cursor:pointer;font-weight:750;font-size:14.5px;color:#191c1f}
+.cs-paybox>summary::-webkit-details-marker{display:none}
+.cs-paybox>summary::after{content:"";flex:none;width:9px;height:9px;border-right:2.5px solid #ff624c;border-bottom:2.5px solid #ff624c;transform:rotate(45deg);margin:-4px 4px 0 2px;transition:transform .2s}
+.cs-paybox[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.cs-paybox-title{flex:1}
+.cs-paybox-tag{flex:none;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#fff;color:#6c7278;box-shadow:inset 0 0 0 1px #E3E0D6}
+.cs-paybox-body{padding:0 12px 12px;display:grid;gap:10px}
+.cs-paybox-body .cs-pay{margin:0;background:#fff}
+#cs-order-dialog .cs-paybox .cs-pay-note{font-size:12.5px;color:#6c7278;margin:10px 2px 0}
+#cs-order-dialog .cs-paybox button.cs-pay-copy{min-height:36px;padding:8px 12px;font-size:13px}
+#cs-order-dialog .cs-paybox a.cs-pay-dial{padding:9px 12px;font-size:13px}
+#cs-order-dialog .cs-paybox input[type=file]{min-height:0;padding:8px;border-style:dashed;background:#fff1ef}
+@media(min-width:900px){
+ #cs-order-overlay{padding:24px}
+ #cs-order-dialog{width:min(100%,920px);padding:30px 38px 28px;border-radius:26px}
+ #cs-order-dialog h2{font-size:28px}
+ #cs-order-dialog p{font-size:15px}
+ #cs-order-dialog .cs-grid{gap:18px}
+ #cs-order-dialog .cs-summary{padding:16px 18px}
+ .cs-paybox-body{grid-template-columns:1fr 1fr;align-items:start}
+ .cs-paybox-body .cs-pay-wa{grid-column:1/-1}
+ .cs-paybox a.cs-pay-dial{display:none}
+}
+@media(max-width:540px){
+ #cs-order-overlay{padding:8px}
+ #cs-order-dialog{padding:16px 14px;max-height:96dvh}
+ .cs-paybox>summary{font-size:13.5px;padding:12px}
+ .cs-paybox-tag{display:none}
+}
+
+/* Accueil v2 : produits à la une, catégories cliquables, boutique en grille */
+.cs-pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+@media(min-width:900px){.cs-pgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}}
+.cs-pcard{display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(25,28,31,.04),0 10px 28px rgba(25,28,31,.06);scroll-margin-top:16px}
+.cs-pcard-media{display:block;padding:10px}
+.cs-pcard-img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:14px}
+.cs-pcard-noimg{display:flex;align-items:center;justify-content:center;background:#fff1ef;color:#6c7278;font-size:13px;text-align:center;padding:8px}
+.cs-pcard-body{display:flex;flex:1;flex-direction:column;padding:4px 12px 14px}
+.cs-pcard-cat{margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ff624c}
+.cs-pcard-name{margin:4px 0 0;font-size:16px;font-weight:700;line-height:1.25;color:#191c1f}
+.cs-pcard-name a{color:inherit;text-decoration:none}
+.cs-pcard-price{margin:6px 0 0;font-size:17px;font-weight:800;color:#191c1f}
+.cs-pcard-stock{align-self:flex-start;margin-top:8px;padding:3px 10px;border-radius:999px;border:1.5px solid #ff624c;background:#fff1ef;color:#191c1f;font-size:12.5px;font-weight:700}
+.cs-pcard-actions{margin-top:auto;padding-top:12px}
+.cs-pcard-buy{display:flex;height:42px;align-items:center;justify-content:center;border-radius:999px;background:#ff624c;color:#fff;font-size:15px;font-weight:600;text-decoration:none}
+.cs-ctiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:24px}
+@media(min-width:768px){.cs-ctiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+.cs-ctile{display:flex;align-items:center;gap:12px;padding:12px;border-radius:20px;border:2px solid transparent;text-align:left;cursor:pointer;font:inherit;color:#191c1f;box-shadow:0 1px 2px rgba(25,28,31,.04),0 8px 22px rgba(25,28,31,.06);transition:transform .15s ease,border-color .15s ease}
+.cs-ctile:hover,.cs-ctile:focus-visible{transform:translateY(-2px);border-color:#ff624c}
+.cs-ctile-thumb{flex:none;width:56px;height:56px;border-radius:14px;object-fit:cover;background:#fff}
+.cs-ctile-text{min-width:0}
+.cs-ctile-name{display:block;font-size:16px;font-weight:700;line-height:1.2}
+.cs-ctile-count{display:block;margin-top:2px;font-size:13.5px;color:#6c7278}
+.cs-bgroup{margin-top:32px}
+.cs-bgroup-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.cs-bgroup-count{font-size:14px;color:#6c7278;white-space:nowrap}
+
+/* Entête : logo un peu réduit, nom de la boutique plus grand (v7) */
+html body .cs-header{padding-top:2.8rem!important;padding-bottom:2.8rem!important}
+html body .cs-header .cs-brand{gap:20px!important}
+html body .cs-header .cs-brand-mark{width:96px!important;height:96px!important;min-width:96px!important;min-height:96px!important;max-width:96px!important;max-height:96px!important;flex:0 0 96px!important;border-radius:23px!important}
+html body .cs-header .cs-brand-mark svg{border-radius:23px!important;clip-path:inset(0 round 23px)!important}
+html body .cs-header>span:first-child{font-size:4.5rem!important;line-height:1.05!important}
+@media(max-width:767px){
+ html body .cs-header{padding-top:20px!important;padding-bottom:20px!important}
+ html body .cs-header .cs-brand{gap:12px!important;font-size:38px!important}
+ html body .cs-header .cs-brand-mark{width:70px!important;height:70px!important;min-width:70px!important;min-height:70px!important;max-width:70px!important;max-height:70px!important;flex:0 0 70px!important;border-radius:17px!important}
+ html body .cs-header .cs-brand-mark svg{border-radius:17px!important;clip-path:inset(0 round 17px)!important}
+}
+@media(max-width:390px){
+ html body .cs-header .cs-brand{gap:8px!important;font-size:31px!important}
+ html body .cs-header .cs-brand-mark{width:60px!important;height:60px!important;min-width:60px!important;min-height:60px!important;max-width:60px!important;max-height:60px!important;flex:0 0 60px!important;border-radius:15px!important}
+ html body .cs-header .cs-brand-mark svg{border-radius:15px!important;clip-path:inset(0 round 15px)!important}
+}
+
+
+/* NORDSHOP — entête compact et mieux équilibré */
+html body .cs-header{
+  padding-top:16px!important;padding-bottom:16px!important;
+  margin-bottom:68px!important;min-height:88px;
+  position:relative!important;border-bottom:1px solid rgba(255,98,76,.38);
+  box-shadow:0 8px 22px rgba(25,28,31,.10);
+}
+html body .cs-header .cs-brand{
+  gap:12px!important;font-size:2.25rem!important;
+  line-height:1.05!important;letter-spacing:-.035em;
+}
+html body .cs-header .cs-brand-mark{
+  width:58px!important;height:58px!important;min-width:58px!important;
+  min-height:58px!important;max-width:58px!important;max-height:58px!important;
+  flex:0 0 58px!important;border-radius:14px!important;
+}
+html body .cs-header .cs-brand-mark svg{
+  border-radius:14px!important;clip-path:inset(0 round 14px)!important;
+}
+html body .cs-header nav{font-size:14px}
+html body .cs-header nav a{transition:color .18s ease,opacity .18s ease}
+html body .cs-header nav a:hover{opacity:.82}
+html body .cs-header::after{
+  content:"MODE  •  BEAUTÉ  •  MAISON  •  ACCESSOIRES";
+  position:absolute;left:max(2rem,calc((100% - 76rem)/2 + 70px));
+  bottom:5px;color:#ff624c;font-size:9px;font-weight:800;
+  letter-spacing:.19em;line-height:1;pointer-events:none;
+}
+@media(max-width:1199px){html body .cs-header::after{display:none}}
+@media(max-width:767px){
+  html body .cs-header{padding-top:12px!important;padding-bottom:12px!important;margin-bottom:66px!important;min-height:0}
+  html body .cs-header .cs-brand{gap:9px!important;font-size:clamp(1.55rem,6vw,2rem)!important}
+  html body .cs-header .cs-brand-mark{
+    width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;
+    max-width:48px!important;max-height:48px!important;flex:0 0 48px!important;border-radius:12px!important;
+  }
+  html body .cs-header .cs-brand-mark svg{border-radius:12px!important;clip-path:inset(0 round 12px)!important}
+}
+@media(max-width:390px){
+  html body .cs-header .cs-brand{font-size:1.42rem!important}
+  html body .cs-header .cs-brand-mark{
+    width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+    max-width:44px!important;max-height:44px!important;flex-basis:44px!important;
+  }
+}
+
+
+/* NORDSHOP 2.0.2 — en-tête réellement compact, sans vide superflu */
+html body .cs-header{
+  box-sizing:border-box!important;
+  min-height:0!important;
+  height:auto!important;
+  padding-top:7px!important;
+  padding-bottom:7px!important;
+  margin-top:0!important;
+  margin-bottom:12px!important;
+  gap:clamp(8px,1vw,16px)!important;
+  align-items:center!important;
+  border-bottom:1px solid rgba(255,98,76,.28)!important;
+  box-shadow:0 3px 10px rgba(25,28,31,.08)!important;
+}
+html body .cs-header .cs-brand{
+  position:relative!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:9px!important;
+  font-size:1.55rem!important;
+  line-height:1!important;
+  letter-spacing:-.035em!important;
+  padding-bottom:0!important;
+}
+html body .cs-header .cs-brand-mark{
+  width:40px!important;height:40px!important;
+  min-width:40px!important;min-height:40px!important;
+  max-width:40px!important;max-height:40px!important;
+  flex:0 0 40px!important;border-radius:10px!important;
+}
+html body .cs-header .cs-brand-mark svg{
+  border-radius:10px!important;clip-path:inset(0 round 10px)!important;
+}
+/* Slogan discret, placé sous le nom sans créer une deuxième rangée */
+html body .cs-header .cs-brand::after{
+  content:"Les essentiels qui vous ressemblent.";
+  position:absolute!important;
+  left:49px!important;
+  top:calc(100% + 2px)!important;
+  color:#ff624c!important;
+  font-size:8px!important;
+  font-weight:600!important;
+  line-height:1!important;
+  letter-spacing:.035em!important;
+  white-space:nowrap!important;
+  pointer-events:none!important;
+}
+html body .cs-header::after{content:none!important;display:none!important}
+@media(max-width:767px){
+  html body .cs-header{
+    padding-top:6px!important;padding-bottom:6px!important;
+    margin-bottom:10px!important;gap:8px!important;
+  }
+  html body .cs-header .cs-brand{font-size:1.35rem!important;gap:8px!important}
+  html body .cs-header .cs-brand-mark{
+    width:38px!important;height:38px!important;
+    min-width:38px!important;min-height:38px!important;
+    max-width:38px!important;max-height:38px!important;
+    flex:0 0 38px!important;
+  }
+  html body .cs-header .cs-brand::after{
+    left:46px!important;font-size:7px!important;top:calc(100% + 2px)!important;
+  }
+}
+@media(max-width:390px){
+  html body .cs-header .cs-brand{font-size:1.22rem!important}
+  html body .cs-header .cs-brand-mark{
+    width:36px!important;height:36px!important;
+    min-width:36px!important;min-height:36px!important;
+    max-width:36px!important;max-height:36px!important;flex-basis:36px!important;
+  }
+  html body .cs-header .cs-brand::after{left:44px!important;font-size:6.5px!important}
+}
+
+
+/* NORDSHOP 2.0.4 — en-tête légèrement agrandi et plus aéré */
+html body .cs-header{
+  padding-top:11px!important;
+  padding-bottom:11px!important;
+  margin-bottom:20px!important;
+  gap:clamp(10px,1.2vw,18px)!important;
+}
+html body .cs-header .cs-brand{
+  gap:11px!important;
+  font-size:1.8rem!important;
+  line-height:1.05!important;
+}
+html body .cs-header .cs-brand-mark{
+  width:48px!important;height:48px!important;
+  min-width:48px!important;min-height:48px!important;
+  max-width:48px!important;max-height:48px!important;
+  flex:0 0 48px!important;border-radius:12px!important;
+}
+html body .cs-header .cs-brand-mark svg{
+  border-radius:12px!important;clip-path:inset(0 round 12px)!important;
+}
+html body .cs-header .cs-brand::after{
+  left:59px!important;
+  top:calc(100% + 3px)!important;
+  font-size:8.5px!important;
+  letter-spacing:.045em!important;
+}
+@media(max-width:767px){
+  html body .cs-header{
+    padding-top:9px!important;padding-bottom:9px!important;
+    margin-bottom:16px!important;gap:9px!important;
+  }
+  html body .cs-header .cs-brand{
+    font-size:1.52rem!important;gap:9px!important;
+  }
+  html body .cs-header .cs-brand-mark{
+    width:44px!important;height:44px!important;
+    min-width:44px!important;min-height:44px!important;
+    max-width:44px!important;max-height:44px!important;
+    flex:0 0 44px!important;border-radius:11px!important;
+  }
+  html body .cs-header .cs-brand-mark svg{
+    border-radius:11px!important;clip-path:inset(0 round 11px)!important;
+  }
+  html body .cs-header .cs-brand::after{
+    left:53px!important;font-size:7.5px!important;
+    top:calc(100% + 3px)!important;
+  }
+}
+@media(max-width:390px){
+  html body .cs-header .cs-brand{font-size:1.38rem!important}
+  html body .cs-header .cs-brand-mark{
+    width:42px!important;height:42px!important;
+    min-width:42px!important;min-height:42px!important;
+    max-width:42px!important;max-height:42px!important;
+    flex-basis:42px!important;
+  }
+  html body .cs-header .cs-brand::after{
+    left:51px!important;font-size:7px!important;
+  }
+}
+
+/* NORDSHOP v2.0.2 — slogan aligné sur le bord gauche du logo + en-tête extra-large */
+html body .cs-header{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  padding-left:clamp(24px,3.8vw,76px)!important;
+  padding-right:clamp(24px,3.8vw,76px)!important;
+  padding-top:18px!important;
+  padding-bottom:18px!important;
+  min-height:94px!important;
+  margin-bottom:42px!important;
+  justify-content:space-between!important;
+  gap:clamp(16px,2vw,34px)!important;
+}
+html body .cs-header>div:first-child{
+  position:relative!important;
+  flex:0 0 auto!important;
+  padding-bottom:18px!important;
+  align-self:center!important;
+}
+html body .cs-header>div:first-child>span{
+  position:absolute!important;
+  left:0!important;
+  top:calc(100% - 14px)!important;
+  display:block!important;
+  width:max-content!important;
+  max-width:min(38rem,70vw)!important;
+  margin:0!important;
+  padding:0!important;
+  color:#ff624c!important;
+  font-size:clamp(9px,.78vw,12px)!important;
+  font-weight:700!important;
+  line-height:1.15!important;
+  letter-spacing:.045em!important;
+  white-space:nowrap!important;
+}
+html body .cs-header .cs-brand::after{content:none!important;display:none!important}
+html body .cs-header .cs-brand{
+  gap:13px!important;
+  font-size:clamp(1.8rem,2.25vw,2.55rem)!important;
+  line-height:1!important;
+}
+html body .cs-header .cs-brand-mark{
+  width:64px!important;height:64px!important;
+  min-width:64px!important;min-height:64px!important;
+  max-width:64px!important;max-height:64px!important;
+  flex:0 0 64px!important;border-radius:15px!important;
+}
+html body .cs-header .cs-brand-mark svg{
+  border-radius:15px!important;clip-path:inset(0 round 15px)!important;
+}
+html body .cs-header nav{flex:1 1 auto!important;justify-content:center!important;gap:clamp(16px,2vw,34px)!important}
+html body .cs-header .cs-searchbar{flex:0 1 13rem!important;width:13rem!important;max-width:16vw!important}
+@media(max-width:1199px){
+  html body .cs-header{padding-left:24px!important;padding-right:24px!important;margin-bottom:38px!important}
+  html body .cs-header>div:first-child>span{font-size:9px!important;max-width:65vw!important}
+}
+@media(max-width:767px){
+  html body .cs-header{
+    width:100%!important;max-width:none!important;
+    padding:12px 14px!important;
+    min-height:0!important;margin-bottom:34px!important;
+    gap:8px!important;
+  }
+  html body .cs-header>div:first-child{padding-bottom:15px!important;max-width:calc(100vw - 28px)!important}
+  html body .cs-header>div:first-child>span{
+    top:calc(100% - 12px)!important;
+    max-width:calc(100vw - 28px)!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;
+    font-size:7.5px!important;letter-spacing:.025em!important;
+  }
+  html body .cs-header .cs-brand{font-size:clamp(1.2rem,5vw,1.65rem)!important;gap:8px!important}
+  html body .cs-header .cs-brand-mark{
+    width:42px!important;height:42px!important;
+    min-width:42px!important;min-height:42px!important;
+    max-width:42px!important;max-height:42px!important;
+    flex:0 0 42px!important;border-radius:11px!important;
+  }
+  html body .cs-header .cs-brand-mark svg{border-radius:11px!important;clip-path:inset(0 round 11px)!important}
+}
+@media(max-width:390px){
+  html body .cs-header{padding-left:10px!important;padding-right:10px!important}
+  html body .cs-header>div:first-child>span{font-size:7px!important}
+  html body .cs-header .cs-brand{font-size:1.15rem!important}
+  html body .cs-header .cs-brand-mark{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;max-width:38px!important;max-height:38px!important;flex-basis:38px!important}
+}
+
+/* NORDSHOP v2.0.4 — typographie uniforme et en-tête centré */
+html body .cs-header,
+html body .cs-header *{
+  font-family:'Source Sans 3',ui-sans-serif,system-ui,sans-serif!important;
+  box-sizing:border-box;
+}
+html body .cs-header{
+  width:calc(100% - 48px)!important;
+  max-width:1360px!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  padding:16px 28px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:clamp(16px,1.8vw,28px)!important;
+}
+html body .cs-header>div:first-child{
+  flex:0 1 310px!important;
+  min-width:220px!important;
+  align-self:center!important;
+}
+html body .cs-header .cs-brand{
+  font-family:'Source Sans 3',ui-sans-serif,system-ui,sans-serif!important;
+  font-size:clamp(1.65rem,2vw,2.15rem)!important;
+  font-weight:800!important;
+  letter-spacing:-.025em!important;
+  line-height:1!important;
+}
+html body .cs-header>div:first-child>span{
+  font-family:'Source Sans 3',ui-sans-serif,system-ui,sans-serif!important;
+  font-size:clamp(9px,.78vw,11px)!important;
+  font-weight:600!important;
+  letter-spacing:.025em!important;
+}
+html body .cs-header nav{
+  flex:0 1 auto!important;
+  justify-content:center!important;
+  gap:clamp(14px,1.5vw,24px)!important;
+  white-space:nowrap!important;
+  font-family:'Source Sans 3',ui-sans-serif,system-ui,sans-serif!important;
+}
+html body .cs-header .cs-searchbar{
+  flex:0 1 205px!important;
+  width:205px!important;
+  max-width:205px!important;
+  min-width:150px!important;
+}
+html body .cs-header .cs-wa-btn,
+html body .cs-header #cs-cart-launch,
+html body .cs-header input,
+html body .cs-header button{
+  font-family:'Source Sans 3',ui-sans-serif,system-ui,sans-serif!important;
+}
+@media(max-width:1199px){
+  html body .cs-header{
+    width:calc(100% - 36px)!important;
+    max-width:1000px!important;
+    justify-content:center!important;
+    flex-wrap:wrap!important;
+    row-gap:12px!important;
+  }
+  html body .cs-header>div:first-child{flex:0 1 42%!important}
+  html body .cs-header nav{order:5!important;flex:1 0 100%!important}
+  html body .cs-header .cs-searchbar{max-width:230px!important}
+}
+@media(max-width:767px){
+  html body .cs-header{
+    width:calc(100% - 20px)!important;
+    max-width:560px!important;
+    padding:10px 10px!important;
+    justify-content:center!important;
+    gap:9px!important;
+  }
+  html body .cs-header>div:first-child{
+    flex:1 1 100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    padding-bottom:15px!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+  }
+  html body .cs-header .cs-brand{font-size:1.5rem!important}
+  html body .cs-header>div:first-child>span{
+    left:0!important;
+    top:calc(100% - 12px)!important;
+    width:100%!important;
+    max-width:100%!important;
+    text-align:center!important;
+    font-size:8px!important;
+  }
+  html body .cs-header .cs-searchbar{flex:1 1 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;order:10!important}
+  html body .cs-header .cs-wa-btn{margin-left:0!important}
+}
+
+/* NORDSHOP — correction de l'en-tête : bande pleine largeur, contenu sur une ligne.
+   Palette, police, boutons et identité visuelle existants conservés. */
+html body .cs-header{
+  width:100%!important;
+  max-width:none!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  border-radius:0!important;
+  background:#ff624c!important;
+}
+@media(min-width:1200px){
+  html body .cs-header{
+    box-sizing:border-box!important;
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:clamp(9px,1.05vw,16px)!important;
+    padding:12px clamp(18px,2vw,34px)!important;
+    min-height:94px!important;
+    margin-bottom:42px!important;
+  }
+  html body .cs-header>div:first-child{
+    position:relative!important;
+    flex:0 0 clamp(205px,18vw,245px)!important;
+    min-width:0!important;
+    padding-bottom:14px!important;
+    align-self:center!important;
+  }
+  html body .cs-header .cs-brand{
+    display:inline-flex!important;
+    align-items:center!important;
+    gap:10px!important;
+    white-space:nowrap!important;
+    font-size:clamp(1.85rem,2.2vw,2.35rem)!important;
+    line-height:1!important;
+  }
+  html body .cs-header .cs-brand-mark{
+    width:58px!important;height:58px!important;
+    min-width:58px!important;min-height:58px!important;
+    max-width:58px!important;max-height:58px!important;
+    flex:0 0 58px!important;border-radius:13px!important;
+  }
+  html body .cs-header .cs-brand-mark svg{
+    border-radius:13px!important;clip-path:inset(0 round 13px)!important;
+  }
+  html body .cs-header>div:first-child>span{
+    position:absolute!important;
+    left:0!important;
+    top:calc(100% - 12px)!important;
+    display:block!important;
+    width:max-content!important;
+    max-width:245px!important;
+    white-space:nowrap!important;
+    font-size:9px!important;
+    line-height:1.1!important;
+  }
+  html body .cs-header nav{
+    display:flex!important;
+    flex:0 1 auto!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:clamp(10px,1.15vw,17px)!important;
+    white-space:nowrap!important;
+    font-size:clamp(12px,.98vw,14px)!important;
+  }
+  html body .cs-header nav a{white-space:nowrap!important}
+  html body .cs-header .cs-searchbar{
+    position:relative!important;
+    top:auto!important;right:auto!important;left:auto!important;
+    order:0!important;
+    flex:0 1 150px!important;
+    width:150px!important;max-width:150px!important;min-width:125px!important;
+    margin:0!important;
+  }
+  html body .cs-header .cs-searchbar form{width:100%!important}
+  html body .cs-header .cs-wa-btn{
+    flex:0 0 auto!important;
+    margin:0!important;
+    white-space:nowrap!important;
+    padding-left:12px!important;padding-right:12px!important;
+  }
+  html body .cs-header .cs-cart-slot{flex:0 0 44px!important;min-width:44px!important}
+  html body .cs-header #cs-cart-launch{width:44px!important;height:44px!important}
+  html body .cs-header #cs-track-shortcut{
+    position:static!important;
+    top:auto!important;right:auto!important;
+    order:0!important;
+    flex:0 0 auto!important;
+    margin:0!important;
+    white-space:nowrap!important;
+    padding-left:11px!important;padding-right:11px!important;
+    font-size:12px!important;
+  }
+}
+
+
+/* NORDSHOP 2.9 — en-tête large, sans trait : logo + nom imposants à gauche ; à droite, en haut, une grille de boutons de même taille :
+   [Mon panier | Suivre ma commande] / [WhatsApp] ; dessous : liens + dernière livraison ;
+   « Toutes les catégories » est sorti de l'en-tête, sur la même ligne que la recherche. Un seul bleu : #ff624c. */
+html body .cs-strip{background:#ff624c!important;border:0!important}
+html body header.cs-header{display:block!important;box-sizing:border-box!important;width:100%!important;max-width:none!important;min-height:0!important;height:auto!important;margin:0 0 4px!important;padding:0!important;gap:0!important;position:relative!important;z-index:36;background:#ff624c!important;border:0!important;box-shadow:none!important}
+html body header.cs-header .cs-brand::after{content:none!important;display:none!important}
+
+/* Rangée 1 : logo à gauche, grille de boutons à droite */
+html body header.cs-header>.cs-hrow{box-sizing:border-box!important;position:static!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:14px 20px!important;flex:none!important;width:auto!important;max-width:none!important;min-width:0!important;align-self:auto!important;padding:clamp(16px,2vw,30px) clamp(12px,2vw,28px) clamp(8px,1vw,14px)!important}
+html body header.cs-header .cs-hrow>div:first-child{flex:0 1 auto;min-width:0;position:static!important;padding:0!important;max-width:none!important}
+html body header.cs-header .cs-hrow>div:first-child>span{display:none!important}
+html body header.cs-header .cs-hrow .cs-brand{--mk:clamp(60px,6.4vw,104px);gap:clamp(12px,1.5vw,22px)!important;font-size:clamp(2rem,3.9vw,3.9rem)!important;font-weight:800;line-height:1!important;letter-spacing:-.02em}
+html body header.cs-header .cs-hrow .cs-brand-mark{width:var(--mk)!important;height:var(--mk)!important;min-width:var(--mk)!important;min-height:var(--mk)!important;max-width:var(--mk)!important;max-height:var(--mk)!important;flex:0 0 var(--mk)!important;border-radius:calc(var(--mk)*.24)!important}
+html body header.cs-header .cs-hrow .cs-brand-mark svg{border-radius:calc(var(--mk)*.24)!important;clip-path:inset(0 round calc(var(--mk)*.24))!important}
+
+html body header.cs-header .cs-hright{display:grid!important;grid-template-columns:repeat(2,minmax(12.5rem,1fr));grid-auto-rows:46px;gap:10px;align-items:stretch;flex:0 0 auto;width:min(27rem,100%);margin-left:auto}
+html body header.cs-header .cs-hright .cs-cart-slot{display:block!important;width:100%!important;height:100%!important;margin:0!important;flex:none!important}
+/* boutons de la grille : même gabarit */
+html body header.cs-header .cs-hright #cs-track-shortcut,
+html body header.cs-header .cs-hright .cs-cart-slot #cs-cart-launch,
+html body header.cs-header .cs-hright .cs-wa-btn{box-sizing:border-box!important;position:static!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0 16px!important;border:0!important;border-radius:999px!important;font-size:15px!important;font-weight:700!important;line-height:1!important;white-space:nowrap!important;box-shadow:none!important;transform:none!important;order:0!important;transition:background .18s ease,color .18s ease}
+html body header.cs-header .cs-hright #cs-track-shortcut,
+html body header.cs-header .cs-hright .cs-cart-slot #cs-cart-launch{background:#fff!important;color:#191c1f!important}
+html body header.cs-header .cs-hright #cs-track-shortcut:hover,
+html body header.cs-header .cs-hright .cs-cart-slot #cs-cart-launch:hover{background:#fff1ef!important;color:#191c1f!important}
+html body header.cs-header .cs-hright #cs-track-shortcut .cs-track-shortcut-icon{background:#ff624c;color:#ffffff}
+html body header.cs-header .cs-hright .cs-cart-slot #cs-cart-launch svg{order:0;width:22px;height:22px}
+html body header.cs-header .cs-hright .cs-cart-slot #cs-cart-launch::after{content:"Mon panier";order:1;font-size:15px;font-weight:700}
+html body header.cs-header .cs-hright .cs-cart-slot #cs-cart-launch .cs-cart-count{position:static!important;order:2;box-shadow:none!important}
+html body header.cs-header .cs-hright .cs-wa-btn{grid-column:1/-1;background:#ff624c!important;color:#fff!important}
+html body header.cs-header .cs-hright .cs-wa-btn:hover{background:#1FB85A!important}
+
+/* Rangée 2 : liens + dernière livraison (sans trait) */
+html body header.cs-header>.cs-navbar{box-sizing:border-box;display:flex;flex-wrap:nowrap;align-items:center;gap:8px 24px;padding:0 clamp(12px,2vw,28px) clamp(10px,1.2vw,16px);background:#ff624c;border:0;overflow-x:auto;scrollbar-width:none}
+html body header.cs-header>.cs-navbar::-webkit-scrollbar{display:none}
+html body header.cs-header .cs-navbar nav{display:flex!important;align-items:center!important;justify-content:flex-start!important;flex:0 0 auto!important;min-width:0!important;gap:24px!important;white-space:nowrap!important;font-size:16px!important}
+html body header.cs-header .cs-navbar nav a{padding:10px 2px!important;border:0!important;transition:color .18s ease}
+html body header.cs-header .cs-navbar nav a:hover{color:#ff624c!important;opacity:1}
+html body header.cs-header .cs-navbar nav a:focus-visible{outline:2px solid #ff624c;outline-offset:2px;border-radius:4px}
+.cs-navbar .cs-deliv{display:flex;flex-direction:row;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto;color:#fff1ef;font-size:15px;white-space:nowrap}
+.cs-navbar .cs-deliv-k{color:#ff624c}
+.cs-navbar .cs-deliv-k::after{content:" :"}
+.cs-navbar .cs-deliv-v{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:#fff;max-width:14rem}
+.cs-navbar .cs-deliv-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-navbar .cs-flag{width:22px;height:15px;border-radius:2px;flex:0 0 auto}
+
+/* Ligne « Toutes les catégories + recherche » : hors de l'en-tête */
+html body .cs-searchwrap{position:relative;z-index:35;box-sizing:border-box;display:flex;align-items:center;gap:12px;max-width:66rem;margin:0 auto;padding:12px clamp(12px,2vw,28px) 0}
+html body .cs-searchwrap .cs-searchbar{position:relative!important;display:block!important;order:0!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:none!important;min-height:0!important;margin:0!important;top:auto!important;left:auto!important;right:auto!important}
+html body .cs-searchwrap .cs-searchbar form,html body .cs-searchwrap .cs-searchbar form:focus-within,html body .cs-searchwrap .cs-searchbar.cs-has-text form{width:100%!important;min-height:52px}
+html body .cs-searchwrap .cs-search-panel{left:0!important;right:0!important;width:auto!important}
+html body .cs-searchwrap #cs-menu-launch{position:static!important;order:-1!important;flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:auto!important;height:52px!important;min-height:0!important;margin:0!important;padding:0 22px!important;border:0!important;border-radius:999px!important;background:#ff624c!important;color:#fff!important;font-size:15px!important;font-weight:700!important;line-height:1!important;white-space:nowrap!important;box-shadow:none!important;transform:none!important;cursor:pointer;transition:background .18s ease}
+html body .cs-searchwrap #cs-menu-launch:hover{background:#ff624c!important;color:#fff!important;transform:none!important}
+html body .cs-searchwrap #cs-menu-launch svg{width:20px!important;height:20px!important}
+html body .cs-searchwrap #cs-menu-launch .cs-menu-launch-label{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;white-space:nowrap!important}
+
+/* Téléphone : boutons en une rangée de 3 icônes sous le logo ; le menu devient une icône à côté de la recherche */
+@media(max-width:767px){
+  html body header.cs-header .cs-hrow .cs-brand{--mk:56px;font-size:2.1rem!important}
+  html body header.cs-header .cs-hright{width:100%;margin-left:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:44px;gap:8px}
+  html body header.cs-header .cs-hright .cs-wa-btn{grid-column:auto}
+  html body header.cs-header .cs-hright #cs-track-shortcut>span:last-child,
+  html body header.cs-header .cs-hright .cs-wa-btn .cs-wa-label{display:none!important}
+  html body header.cs-header .cs-hright .cs-cart-slot #cs-cart-launch::after{content:none}
+  html body header.cs-header .cs-hright #cs-track-shortcut,
+  html body header.cs-header .cs-hright .cs-cart-slot #cs-cart-launch,
+  html body header.cs-header .cs-hright .cs-wa-btn{padding:0 8px!important;gap:6px!important}
+  html body .cs-searchwrap #cs-menu-launch{width:52px!important;padding:0!important}
+  html body .cs-searchwrap #cs-menu-launch .cs-menu-launch-label{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important}
+}
+@media(max-width:480px){
+  html body header.cs-header .cs-hrow .cs-brand{--mk:46px;font-size:1.55rem!important;gap:10px!important}
+  html body header.cs-header .cs-hright{grid-auto-rows:40px;gap:6px}
+}
+
+/* NORDSHOP 2.2 — hero : conteneur bleu sur toute la largeur de la page (bords arrondis, marge latérale),
+   fond travaillé, contenu aligné sur la grille du site (72rem) et carte du carrousel mise en valeur. */
+html body section:has(>.cs-hero){padding-left:clamp(12px,2vw,28px)!important;padding-right:clamp(12px,2vw,28px)!important;padding-top:16px!important}
+html body section>.cs-hero{
+  box-sizing:border-box;width:100%!important;max-width:none!important;margin:0!important;
+  border-radius:24px!important;
+  padding:clamp(28px,5vw,64px) max(clamp(20px,4vw,56px),calc((100% - 72rem)/2))!important;
+  gap:clamp(28px,5vw,80px)!important;
+  background:#ff624c!important;
+  box-shadow:inset 0 0 0 1px rgba(255,98,76,.30),0 34px 60px -34px rgba(25,28,31,.60);
+}
+@media(min-width:768px){
+  html body section>.cs-hero{border-radius:36px!important;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)!important;min-height:clamp(480px,62vh,640px)}
+}
+html body .cs-hero-copy>p:first-child{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid rgba(255,98,76,.45);border-radius:999px;background:rgba(25,28,31,.10)}
+html body .cs-hero-copy>p:first-child::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff624c}
+html body .cs-hero-copy h1{font-size:clamp(2.35rem,4.7vw,4.35rem)!important;line-height:1.02!important;letter-spacing:-.03em;max-width:15ch}
+html body .cs-hero-copy>p:nth-of-type(2){max-width:34rem;font-size:clamp(1.05rem,1.4vw,1.25rem)}
+html body .cs-hero-copy a[href="#boutique"]{box-shadow:0 12px 26px -10px rgba(255,98,76,.65);transition:transform .18s ease,box-shadow .18s ease}
+html body .cs-hero-copy a[href="#boutique"]:hover{transform:translateY(-2px);box-shadow:0 16px 30px -10px rgba(255,98,76,.75)}
+html body section>.cs-hero>div:last-child{border-radius:28px!important;box-shadow:0 0 0 1px rgba(255,98,76,.35),0 34px 60px -24px rgba(0,0,0,.60)}
+@media(min-width:768px){html body section>.cs-hero>div:last-child{width:100%;max-width:32rem;justify-self:end}}
+
+/* NORDSHOP 2.4 — boutique : disposition d'origine (largeur 72rem, 4 colonnes), alignée à gauche, sur le bord du hero. */
+html body section#boutique{max-width:72rem!important;margin-left:0!important;margin-right:auto!important;padding-left:clamp(12px,2vw,28px)!important}
+
+/* NORDSHOP 3.0 — en-tête : groupe de boutons à droite en grille 2 × 2, livraison intégrée au groupe.
+   Rangée du haut (secondaire, plus fine) : [Livraison] [Suivre ma commande]
+   Rangée du bas (principale, plus grande) : [Mon panier (or)] [WhatsApp (vert)]
+   Dessous : liens de navigation. Aucun déplacement de DOM : display:contents + grille sur l'en-tête.
+   Un seul bleu : #ff624c. */
+html body header.cs-header.cs-header{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) repeat(2,minmax(10rem,14.5rem));
+  grid-template-areas:"brand deliv track" "brand cart wa" "nav nav nav";
+  grid-template-rows:auto auto auto;
+  column-gap:12px;row-gap:10px;align-items:center;justify-content:stretch;
+  width:100%!important;max-width:none!important;margin:0 0 4px!important;
+  padding:clamp(16px,2vw,28px) clamp(12px,2vw,28px) clamp(6px,1vw,12px)!important;
+  gap:10px 12px!important;
+}
+html body header.cs-header.cs-header>.cs-hrow,
+html body header.cs-header.cs-header>.cs-navbar,
+html body header.cs-header.cs-header .cs-hright{display:contents!important}
+html body header.cs-header.cs-header .cs-cart-slot{display:none!important}
+html body header.cs-header.cs-header .cs-hrow>div:first-child{grid-area:brand;align-self:center;justify-self:start;min-width:0!important}
+
+/* Placement */
+html body header.cs-header.cs-header .cs-deliv{grid-area:deliv}
+html body header.cs-header.cs-header #cs-track-shortcut{grid-area:track}
+html body header.cs-header.cs-header #cs-cart-launch{grid-area:cart}
+html body header.cs-header.cs-header a.cs-wa-btn{grid-area:wa}
+html body header.cs-header.cs-header .cs-navbar nav{grid-area:nav;justify-self:start;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:0!important;gap:clamp(16px,2vw,28px)!important}
+html body header.cs-header.cs-header .cs-navbar nav::-webkit-scrollbar{display:none}
+
+/* Boutons : même moule, hauteurs différentes */
+html body header.cs-header.cs-header #cs-track-shortcut,
+html body header.cs-header.cs-header #cs-cart-launch,
+html body header.cs-header.cs-header a.cs-wa-btn{
+  box-sizing:border-box!important;position:static!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:9px!important;width:100%!important;min-width:0!important;margin:0!important;padding:0 14px!important;border:0!important;border-radius:999px!important;
+  font-size:15px!important;font-weight:700!important;line-height:1!important;white-space:nowrap!important;text-decoration:none!important;box-shadow:none!important;
+  transform:none!important;transition:background .18s ease,transform .18s ease!important;
+}
+/* secondaire : plus fin */
+html body header.cs-header.cs-header #cs-track-shortcut{height:46px!important;min-height:0!important;background:#fff!important;color:#191c1f!important;font-size:14px!important}
+html body header.cs-header.cs-header #cs-track-shortcut:hover{background:#fff1ef!important}
+html body header.cs-header.cs-header #cs-track-shortcut>span:last-child{display:inline!important}
+html body header.cs-header.cs-header #cs-track-shortcut .cs-track-shortcut-icon{display:grid!important;width:22px;height:22px;flex:0 0 22px;background:#ff624c;color:#ffffff;font-size:13px}
+/* principal : plus grand */
+html body header.cs-header.cs-header #cs-cart-launch,
+html body header.cs-header.cs-header a.cs-wa-btn{height:54px!important;min-height:0!important;font-size:16px!important}
+html body header.cs-header.cs-header #cs-cart-launch{background:#ff624c!important;color:#ffffff!important}
+html body header.cs-header.cs-header #cs-cart-launch:hover{background:#ff624c!important;transform:translateY(-1px)!important}
+html body header.cs-header.cs-header #cs-cart-launch svg{width:24px;height:24px;flex:0 0 24px}
+html body header.cs-header.cs-header #cs-cart-launch::after{content:"Mon panier";font-size:16px;font-weight:800}
+html body header.cs-header.cs-header #cs-cart-launch .cs-cart-count{position:static!important;order:2;min-width:24px;height:24px;background:#ff624c!important;color:#fff!important;box-shadow:none!important}
+html body header.cs-header.cs-header a.cs-wa-btn{background:#ff624c!important;color:#fff!important}
+html body header.cs-header.cs-header a.cs-wa-btn:hover{background:#1FB85A!important;transform:translateY(-1px)!important}
+html body header.cs-header.cs-header a.cs-wa-btn .cs-wa-label{display:inline!important}
+html body header.cs-header.cs-header a.cs-wa-btn svg{width:22px;height:22px;flex:0 0 22px}
+
+/* Livraison : pastille discrète à deux lignes (drapeau | « Livraison » / lieu) */
+html body header.cs-header.cs-header .cs-deliv{
+  box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:2px;align-content:center;align-items:center;
+  width:100%;height:46px;margin:0;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.24);
+}
+html body header.cs-header.cs-header .cs-deliv-v{display:contents}
+html body header.cs-header.cs-header .cs-deliv .cs-flag{grid-column:1;grid-row:1/span 2;width:26px;height:18px;border-radius:3px}
+html body header.cs-header.cs-header .cs-deliv-k{grid-column:2;grid-row:1;font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:#ff624c;line-height:1}
+html body header.cs-header.cs-header .cs-deliv-k::after{content:none!important}
+html body header.cs-header.cs-header .cs-deliv-text{grid-column:2;grid-row:2;min-width:0;font-size:14px;font-weight:700;color:#fff;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Téléphone : même grille 2 × 2 compacte, textes visibles, liens en défilement horizontal */
+@media(max-width:767px){
+  html body header.cs-header.cs-header{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-areas:"brand brand" "deliv track" "cart wa" "nav nav";
+    column-gap:8px;row-gap:8px;gap:8px!important;padding:14px 12px 6px!important;
+  }
+  html body header.cs-header.cs-header .cs-hrow>div:first-child{margin-bottom:4px}
+  html body header.cs-header.cs-header .cs-deliv{height:44px;padding:0 12px;column-gap:8px}
+  html body header.cs-header.cs-header .cs-deliv .cs-flag{width:22px;height:15px}
+  html body header.cs-header.cs-header .cs-deliv-text{font-size:13px}
+  html body header.cs-header.cs-header #cs-track-shortcut{height:44px!important;padding:0 10px!important;font-size:13px!important;gap:6px!important}
+  html body header.cs-header.cs-header #cs-track-shortcut .cs-track-shortcut-icon{width:20px;height:20px;flex-basis:20px}
+  html body header.cs-header.cs-header #cs-cart-launch,
+  html body header.cs-header.cs-header a.cs-wa-btn{height:50px!important;font-size:15px!important;padding:0 10px!important;gap:7px!important}
+  html body header.cs-header.cs-header #cs-cart-launch::after{font-size:15px}
+  html body header.cs-header.cs-header .cs-navbar nav{width:100%;gap:20px!important;font-size:15px!important;padding:2px 2px 4px!important}
+  /* panier flottant : simple pastille ronde, le panier complet est déjà dans l'en-tête */
+  #cs-cart-float{min-width:0!important;width:54px!important;height:54px!important;padding:0!important;gap:0!important}
+  #cs-cart-float .cs-float-label{display:none!important}
+}
+@media(max-width:360px){
+  html body header.cs-header.cs-header #cs-track-shortcut{font-size:12px!important}
+  html body header.cs-header.cs-header .cs-deliv-text{font-size:12px}
+}
+
+/* NORDSHOP 2.5 — hero : la hauteur du bloc suit celle du carrousel (image + carte), sans grand vide autour.
+   Le texte est réduit pour rester dans la hauteur du carrousel et les deux colonnes sont centrées l'une par rapport à l'autre. */
+@media(min-width:768px){
+  html body section>.cs-hero{min-height:0!important;align-items:center!important;padding-top:clamp(20px,2.6vw,36px)!important;padding-bottom:clamp(20px,2.6vw,36px)!important}
+  html body .cs-hero-copy{align-self:center}
+  html body .cs-hero-copy h1{font-size:clamp(1.9rem,3.4vw,3.1rem)!important;line-height:1.06!important;max-width:16ch}
+  html body .cs-hero-copy>p:nth-of-type(2){font-size:clamp(1rem,1.25vw,1.15rem);margin-top:14px!important}
+}

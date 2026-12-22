@@ -1,0 +1,106 @@
+/* NordShop — mode sombre (gris doux). Le choix est mémorisé sur toutes les pages.
+   Les règles claires des feuilles de style sont recopiées en version sombre sous html.ns-dark. */
+(function () {
+  'use strict';
+  var root = document.documentElement, KEY = 'ns_theme';
+  var BG = '#121316', CARD = '#1c1e22', RAISED = '#272a30', LINE = '#373b43', TEXT = '#f2f2f3', MUTED = '#a9a9b1';
+  function dark() { return root.classList.contains('ns-dark'); }
+  try { if (localStorage.getItem(KEY) === 'dark') root.classList.add('ns-dark'); } catch (e) {}
+
+  function map(value, kind) {
+    return value.replace(/rgba?\(([^)]+)\)|#[0-9a-f]{3,8}\b|\bwhite\b|\bblack\b/gi, function (tok) {
+      var c = rgb(tok); if (!c || c[3] < 0.05) return tok;
+      var max = Math.max(c[0], c[1], c[2]), min = Math.min(c[0], c[1], c[2]);
+      var l = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255, grey = max - min < 45;
+      if (kind === 'bg') return l > 0.97 ? CARD : l > 0.8 ? RAISED : tok;
+      if (kind === 'line') return l > 0.7 || grey ? LINE : tok;
+      return grey && l < 0.35 ? TEXT : grey && l < 0.65 ? MUTED : tok;
+    });
+  }
+  function rgb(t) {
+    if (/^white$/i.test(t)) return [255, 255, 255, 1];
+    if (/^black$/i.test(t)) return [0, 0, 0, 1];
+    if (t[0] === '#') {
+      var h = t.slice(1); if (h.length < 6) h = h.replace(/./g, '$&$&');
+      return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }).concat(h.length === 8 ? parseInt(h.substr(6), 16) / 255 : 1);
+    }
+    var p = t.replace(/^rgba?\(|\)$/g, '').split(/[\s,\/]+/).map(parseFloat);
+    return isNaN(p[2]) ? null : [p[0], p[1], p[2], isNaN(p[3]) ? 1 : p[3]];
+  }
+  var PROPS = [['background-color', 'bg'], ['background-image', 'bg'], ['color', 'text'], ['border-top-color', 'line'], ['border-right-color', 'line'], ['border-bottom-color', 'line'], ['border-left-color', 'line']];
+  function convert(rules) {
+    var out = '';
+    Array.prototype.forEach.call(rules, function (r) {
+      if (r.media && r.cssRules) { out += '@media ' + r.media.mediaText + '{' + convert(r.cssRules) + '}'; return; }
+      if (!r.selectorText) return;
+      var body = '';
+      PROPS.forEach(function (p) {
+        var v = r.style.getPropertyValue(p[0]);
+        if (v) body += p[0] + ':' + map(v, p[1]) + (r.style.getPropertyPriority(p[0]) ? '!important' : '') + ';';
+      });
+      var sh = r.style.getPropertyValue('background'); /* raccourci avec var() */
+      if (sh && sh.indexOf('var(') > -1) body += 'background:' + map(sh, 'bg') + (r.style.getPropertyPriority('background') ? '!important' : '') + ';';
+      if (!body) return;
+      var sel = r.selectorText.split(/,(?![^(]*\))/).map(function (s) {
+        s = s.trim();
+        return /^(html|:root)/.test(s) ? s.replace(/^(html|:root)/, 'html.ns-dark') : 'html.ns-dark ' + s;
+      }).join(',');
+      out += sel + '{' + body + '}';
+    });
+    return out;
+  }
+  var auto = document.createElement('style'), fixed = document.createElement('style'), timer;
+  auto.id = 'ns-dark-auto'; fixed.id = 'ns-dark-fixed';
+  fixed.textContent =
+    'html.ns-dark{color-scheme:dark}' +
+    'html.ns-dark:root{--muted:' + MUTED + ';--line:' + LINE + '}' +
+    'html.ns-dark,html.ns-dark body,html.ns-dark #root,html.ns-dark #es{background:' + BG + '!important;color:' + TEXT + '}' +
+    'html.ns-dark #es{--t:' + TEXT + ';--m:' + MUTED + ';--g:' + CARD + '}' +
+    'html.ns-dark #es article.es-card,html.ns-dark #es .es-hero,html.ns-dark #es .es-banners>div{background:' + CARD + '!important;border:1px solid ' + LINE + '!important}' +
+    'html.ns-dark #es article.es-card h3,html.ns-dark #es article.es-card .es-price{color:' + TEXT + '!important}' +
+    'html.ns-dark #es article.es-card .cs-pcard-cat{color:' + MUTED + '!important}' +
+    'html.ns-dark #es .es-img img{border-radius:6px}' +
+    'html.ns-dark #es .es-top{box-shadow:inset 0 -1px 0 ' + LINE + '}' +
+    'html.ns-dark #es .es-dd ul{background:' + RAISED + ';border:1px solid ' + LINE + '}' +
+    'html.ns-dark #es .es-search,html.ns-dark input,html.ns-dark select,html.ns-dark textarea{border-color:' + LINE + '!important;color:' + TEXT + '!important}' +
+    'html.ns-dark #ns-tabbar{background:' + CARD + '!important;border:1px solid ' + LINE + '!important}' +
+    '.ns-theme-btn{display:flex!important;align-items:center;justify-content:space-between;width:100%}' +
+    '.ns-theme-btn::after{content:"";width:46px;height:26px;border-radius:13px;background:radial-gradient(circle at 13px 13px,#fff 10px,transparent 11px),#c9ccd1;transition:background .2s}' +
+    '.ns-theme-btn[aria-pressed="true"]::after{background:radial-gradient(circle at 33px 13px,#fff 10px,transparent 11px),#ff624c}';
+
+  function build() {
+    if (!dark()) return;
+    var css = '';
+    Array.prototype.forEach.call(document.styleSheets, function (s) {
+      if (s.ownerNode === auto || s.ownerNode === fixed) return;
+      try { css += convert(s.cssRules); } catch (e) {} /* polices externes */
+    });
+    if (auto.textContent !== css) auto.textContent = css;
+    if (document.head.lastChild !== fixed) document.head.append(auto, fixed);
+  }
+  function later() { clearTimeout(timer); timer = setTimeout(build, 60); }
+  document.head.append(auto, fixed);
+  build();
+  new MutationObserver(function (list) {
+    if (list.some(function (m) { return Array.prototype.some.call(m.addedNodes, function (n) { return n !== auto && n !== fixed && /^(STYLE|LINK)$/.test(n.nodeName); }); })) later();
+  }).observe(root, { childList: true, subtree: true });
+  document.addEventListener('load', function (e) { if (e.target.nodeName === 'LINK') later(); }, true);
+  window.addEventListener('load', later);
+
+  function labels() {
+    Array.prototype.forEach.call(document.querySelectorAll('.ns-theme-btn,[data-theme-toggle]'), function (b) {
+      b.textContent = b.classList.contains('ns-theme-btn') ? '🌙 Mode sombre' : dark() ? '☀️ Mode clair' : '🌙 Mode sombre'; b.setAttribute('aria-pressed', String(dark()));
+    });
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('.ns-theme-btn,[data-theme-toggle]')) return;
+    root.classList.toggle('ns-dark');
+    try { localStorage.setItem(KEY, dark() ? 'dark' : 'light'); } catch (err) {}
+    build(); labels();
+  });
+  document.addEventListener('DOMContentLoaded', function () {
+    var links = document.querySelector('#cs-menu-panel .cs-menu-links');
+    if (links) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ns-theme-btn'; links.appendChild(b); }
+    build(); labels();
+  });
+})();

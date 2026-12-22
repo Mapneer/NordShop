@@ -1,0 +1,24 @@
+/* NordShop — panier flottant, version mobile (≤ 767px).
+   Ce fichier était déjà appelé par index.html, suivi.html et produit/dynamique.html (il manquait dans l'archive).
+   Le bouton réapparaît dès que le panier contient au moins un article (règle « hp-cart-empty » de header-pro.css),
+   se pose juste au-dessus de la barre du bas et reste déplaçable au doigt (cart.js). */
+@media (max-width:767px){
+  html body.ns-app #cs-cart-float#cs-cart-float{
+    right:14px;
+    bottom:calc(var(--ns-dock,0px) + 32px)!important;
+    z-index:95}
+}
+
+/* Bande blanche + corail pour que le panier flottant reste visible sur tous les fonds */
+html body #cs-cart-float#cs-cart-float{border-radius:50%!important;box-shadow:0 0 0 3px #fff,0 0 0 6px #ff624c,0 8px 20px rgba(0,0,0,.3)!important}
+
+/* Panier flottant identique à l'accueil sur toutes les pages */
+html body #cs-cart-float#cs-cart-float#cs-cart-float{display:flex!important;visibility:visible!important;opacity:1!important;align-items:center;justify-content:center;position:fixed!important;right:12px!important;width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;padding:0!important;border:0!important;background:#ff624c!important;color:#fff!important;z-index:95}
+html body #cs-cart-float#cs-cart-float#cs-cart-float svg{width:22px!important;height:22px!important;stroke:#fff!important}
+html body #cs-cart-float#cs-cart-float#cs-cart-float .cs-float-label{display:none!important}
+html body #cs-cart-float#cs-cart-float#cs-cart-float .cs-float-count{display:grid!important;place-items:center;position:absolute!important;top:-7px!important;right:-3px!important;min-width:22px!important;height:22px!important;padding:0 6px!important;border-radius:999px!important;background:#fff!important;color:#ff624c!important;border:1px solid #ff624c!important;font-size:12px!important;font-weight:800!important;line-height:12px!important}
+@media (min-width:768px){html body #cs-cart-float#cs-cart-float{bottom:24px}}
+html body #cs-cart-float#cs-cart-float#cs-cart-float .cs-float-count{box-shadow:0 0 0 2px #fff!important}
+
+/* Sans cercle : la visibilité vient de l'ombre */
+html body #cs-cart-float#cs-cart-float#cs-cart-float{box-shadow:0 8px 18px rgba(0,0,0,.42),0 2px 5px rgba(0,0,0,.3)!important;outline:0!important}

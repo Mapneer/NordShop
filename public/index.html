@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ff624c" />
+    <title>NordShop — Boutique en ligne</title>
+    <!-- artifact-input-sha256:3d3cf22cb6322aa53c9687c26611b247cf3ff078a3414046ca13f3b753924896 -->
+    <meta name="turnstile-site-key" content="" />
+    <script>window.__csCssLeft=2;window.csCssOk=function(){if(--window.__csCssLeft<=0){window.__csCss=true;try{window.dispatchEvent(new Event("cs-net"))}catch(e){}}}</script>
+    <link rel="stylesheet" href="/css/app.css?v=cod5-nv" media="print" onload="this.media='all';csCssOk()">
+    <link rel="stylesheet" href="/css/shop.css?v=cod33-nv" media="print" onload="this.media='all';csCssOk()">
+    <noscript><link rel="stylesheet" href="/css/app.css?v=cod5-nv"><link rel="stylesheet" href="/css/shop.css?v=cod33-nv"></noscript>
+        <link rel="stylesheet" href="/css/mobile.css?v=m14-nv">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23ffffff%22%2F%3E%3Cpath%20d%3D%22M16%2011h9v35h-9zM39%2011h9v35h-9z%22%20fill%3D%22%23ee5540%22%2F%3E%3Cpath%20d%3D%22M16%2011h9l23%2035h-9z%22%20fill%3D%22%23ff624c%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2251%22%20width%3D%2232%22%20height%3D%223.5%22%20rx%3D%221.75%22%20fill%3D%22%23ff624c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADGUlEQVR4nM2Xz2sTURDHP/OyyW6SNk0sSMX6A/HqoVCxIFIQROtBRAqCIBQET/pnePImCkVQrAdBQUE8eNBTPUgt2AoWkR6UgoIiorZJsz+fh5c0bW02yVqpA4+F3dmd75vvvO/MitZas4WmtjL4fwHAaukRhbCaJBFQTXDrCKJ1jKZSsZ+XRDWgtQGyCbZxBmoBtOfC8yeI55qdeC7s2Q+Dh9eCiCJQCn9ulmB2CpwsBCFi29gjZxDbaQo6lgLtVqneu0nOXQbLgjAC24Yr47B730pgakn0Z6dYHr+KlHqh6iKFHuyjJ8F2msaILUJRCtfO4eW6oFCCUq8JdueaqQ0Ds+FvZ5HiNqSnhBRLSE+xJVXxp0CDRBGVcgUd+BD4kMvD3Aw8fWR2H0Wr/CMIw7WrhbU+hgJRFLHsumY3YQhdBXg4AZ8WQKVM4ITWlg6ICFXPx/d9s2uVArcKE9dW+P+nAAAEqLge2vMM//kueDMNzx6Dlf73ABBF6Pu4xd4aFRHku+HBbfi8YDKxXoQ2FYBSUFlCD5+Ag0dg6SdkMlApw8R1AyqBNnWQARp8n7toCtFzzfX1S5h+AYViW5WfDACYLCxXoLsHzl6ActkAy+bh/i2Yf2dEpwMqOu+GqZTJxLFTMDAEi7/AceD7N6zpSSPDHRzLBO1YauomMHbJCFMQgFKkMxmcdBqtddv1kHweCHzo64fRMSgvrvSErGOTUqpteUgOoC7Dx0/DgUEoL4FSiAg5x2btEPE3AETWrsaD2kXB2OVa8Rnu0+k0dibTFoTWAMLAcFxfqwtMKaOK/XvhzHn49cMUaBiQsyyU1rSad+JHMhEk392YA6IQyazr7XUqRkbh7Qx8eA92FgkD8rbTsh3Hj2Raoxd/Nlqu1uA4f4IAw0gQQGWp1iG1AddViAWRbCbcRGtOQR3Xq0nTbKx0e8No3SfwYccuODRs7jd5L3YoxXPh7g34ON+ZxCoB1zVz48CQebcJ+BgKNCDw5RN8+wopi3bPNog5Pb3boW9n41sbef6/NVA3rZOPXX+I1wYuW52BLf85/Q2S7kFoEJoSdAAAAABJRU5ErkJggg==">
+<link rel="alternate icon" href="/favicon.ico?v=2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/site.webmanifest?v=2">
+<script>
+(function(){var W=window,of=W.fetch,pend=0,t=null;W.__csBusy=true;
+function fire(){try{W.dispatchEvent(new Event('cs-net'))}catch(e){}}
+function done(){if(!W.__csFirst){W.__csFirst=true;fire()}pend=Math.max(0,pend-1);if(pend===0){clearTimeout(t);t=setTimeout(function(){if(pend===0&&W.__csBusy){W.__csBusy=false;fire()}},350)}}
+var inflight={};
+if(of){W.fetch=function(u,o){var url=typeof u==='string'?u:(u&&u.url)||'';
+if(/\/api\/(catalogue|products)/.test(url)){pend++;clearTimeout(t);if(!W.__csBusy){W.__csBusy=true;fire()}
+var get=!o||!o.method||String(o.method).toUpperCase()==='GET',p;
+if(get&&inflight[url]){p=inflight[url].then(function(r){return r.clone()})}
+else{var raw=of.apply(this,arguments);if(get){inflight[url]=raw;var clr=function(){delete inflight[url]};raw.then(clr,clr);p=raw.then(function(r){return r.clone()})}else{p=raw}}
+p.then(done,done);return p}
+return of.apply(this,arguments)}}
+setTimeout(function(){if(W.__csBusy&&pend===0){W.__csBusy=false;fire()}},12000);
+setTimeout(function(){if(W.__csBusy){W.__csBusy=false;fire()}},20000);
+setTimeout(function(){var b=document.getElementById('cs-boot');if(b)b.classList.add('cs-boot-hide')},16000);
+})();
+</script>
+<style id="cs-boot-css">
+@keyframes cs-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes cs-bar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+.cs-boot{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#ffffff!important;color:#191c1f;font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif;opacity:1;transition:opacity .45s ease,visibility 0s}
+.cs-boot-hide{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility 0s .45s}
+.cs-boot-logo{position:relative;width:84px;height:84px;margin-bottom:6px}
+.cs-boot-logo svg{width:84px;height:84px;display:block;animation:cs-pulse 1.8s ease-in-out infinite;filter:drop-shadow(0 8px 18px rgba(255,98,76,.25))}
+.cs-boot-name{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.cs-boot-bar{position:fixed;left:0;right:0;bottom:0;width:100%;height:4px;border-radius:0;background:rgba(255,98,76,.10);overflow:hidden}
+.cs-boot-bar i{display:block;width:40%;height:100%;border-radius:0;background:#ff624c;animation:cs-bar 1.2s ease-in-out infinite}
+.cs-boot-msg{font-size:13px;font-weight:500;color:#6c7278;display:flex;align-items:center}
+@media (prefers-reduced-motion:reduce){.cs-boot-logo svg,.cs-boot-bar i{animation-duration:3s}}
+
+/* Correctif écran de chargement : aucun point animé, barre horizontale conservée. */
+.cs-boot-msg::before,.cs-boot-msg::after,.cs-boot .loading-dot,.cs-boot .boot-dot,.cs-boot .loader-dot,.cs-boot .bounce-dot{content:none!important;display:none!important;animation:none!important}
+.cs-boot-bar{display:block!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:4px!important;overflow:hidden!important}
+.cs-boot-bar i{display:block!important;width:40%!important;height:100%!important;background:#ff624c!important;animation:cs-bar 1.2s ease-in-out infinite!important}
+/* Logo de chargement : carré à coins arrondis, image ajustée au cadre. */
+.cs-boot-logo{width:84px!important;height:84px!important;overflow:hidden!important;border-radius:16px!important;flex:0 0 84px!important;background:#fff!important}
+.cs-boot-logo svg{width:100%!important;height:100%!important;display:block!important;animation:cs-pulse 1.8s ease-in-out infinite;filter:none!important;border-radius:inherit!important}
+
+/* NordShop — écran de chargement final : logo carré arrondi, barre juste dessous, aucun point. */
+.cs-boot{gap:10px!important;}
+.cs-boot-logo{width:84px!important;height:84px!important;margin:0!important;flex:0 0 84px!important;overflow:hidden!important;border-radius:16px!important;background:#fff!important;box-shadow:none!important;}
+.cs-boot-logo svg{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;overflow:hidden!important;border-radius:16px!important;clip-path:inset(0 round 16px)!important;animation:none!important;filter:none!important;}
+.cs-boot-logo svg image{width:100%!important;height:100%!important;}
+.cs-boot-bar{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;width:84px!important;height:4px!important;flex:0 0 4px!important;margin:0!important;border-radius:8px!important;background:rgba(255,98,76,.16)!important;overflow:hidden!important;display:block!important;}
+.cs-boot-bar i{display:block!important;width:42%!important;height:100%!important;border-radius:8px!important;background:#ff624c!important;animation:cs-bar 1.2s ease-in-out infinite!important;}
+.cs-boot-msg,.cs-boot-msg::before,.cs-boot-msg::after{display:none!important;content:none!important;visibility:hidden!important;animation:none!important;}
+
+
+/* CORRECTIF FINAL NORDSHOP : logo bien rempli et arrondi, barre sous le nom */
+.cs-boot{gap:12px!important;}
+.cs-boot-logo{width:112px!important;height:112px!important;flex:0 0 112px!important;margin:0!important;padding:0!important;overflow:hidden!important;border-radius:22px!important;background:#fff!important;box-shadow:none!important;}
+.cs-boot-logo svg{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;overflow:hidden!important;border-radius:inherit!important;clip-path:inset(0 round 22px)!important;animation:none!important;filter:none!important;}
+.cs-boot-logo svg image{width:100%!important;height:100%!important;}
+.cs-boot-name{margin:0!important;}
+.cs-boot-bar{position:relative!important;inset:auto!important;display:block!important;width:112px!important;height:5px!important;flex:0 0 5px!important;margin:0!important;border-radius:999px!important;background:rgba(255,98,76,.16)!important;overflow:hidden!important;}
+.cs-boot-bar i{display:block!important;width:42%!important;height:100%!important;border-radius:999px!important;background:#ff624c!important;animation:cs-bar 1.2s ease-in-out infinite!important;}
+.cs-boot-msg,.cs-boot-msg::before,.cs-boot-msg::after{display:none!important;content:none!important;visibility:hidden!important;animation:none!important;}
+.cs-header .cs-brand-mark{display:inline-flex!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex:0 0 42px!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;border-radius:11px!important;background:#ff624c!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:none!important;padding:0!important;}
+.cs-header .cs-brand-mark svg{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;overflow:hidden!important;border-radius:inherit!important;clip-path:inset(0 round 11px)!important;}
+.cs-header .cs-brand-mark svg image{width:100%!important;height:100%!important;}
+</style>
+<script src="/js/api-cache.js?v=2-nv"></script>
+<script src="/brand.js?v=cod4-nv"></script>
+<script>
+(function(){var B=window.BRAND||{};
+function put(type,href){var l=document.querySelector('link[rel="icon"][type="'+type+'"]');if(!l){l=document.createElement('link');l.rel='icon';l.type=type;document.head.appendChild(l)}l.href=href}
+if(B.logoSvg){var uri='data:image/svg+xml,'+encodeURIComponent(B.logoSvg);put('image/svg+xml',uri);
+var img=new Image();img.onload=function(){try{var c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d').drawImage(img,0,0,64,64);put('image/png',c.toDataURL('image/png'))}catch(e){}};img.src=uri}
+if(B.name){document.title=B.name+' \u2014 Boutique en ligne'}
+})();
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
+<script src="/js/theme.js?v=3"></script>
+<style>
+/* Mon espace : panneau à droite */
+html body #cs-menu-panel{inset:0 0 0 auto!important;transform:translateX(100%)}
+html body #cs-menu-overlay.open #cs-menu-panel{transform:translateX(0)}
+#cs-menu-panel .cs-menu-links button{display:block;width:100%;text-align:left;background:none;border:0;padding:13px 14px;border-radius:13px;font-size:16px;font-weight:700;font-family:inherit;color:inherit;cursor:pointer}
+#es .es-head .es-act[data-go="menu"] span{display:block}
+</style>
+<style>
+/* Bouton Mon espace */
+#es .es-head .es-act[data-go="menu"]{gap:6px;background:#ff624c;color:#fff;border:0;border-radius:999px;padding:9px 12px 9px 15px;white-space:nowrap;cursor:pointer}
+#es .es-act[data-go="menu"] b{font-size:13px;font-weight:700}
+#es .es-act[data-go="menu"] i{font-style:normal;font-size:20px;line-height:14px;animation:es-nudge 1.6s ease-in-out 3}
+@keyframes es-nudge{50%{transform:translateX(-4px)}}
+</style>
+<style>
+/* Mon espace : panneau latéral compact, même style que le petit menu */
+html body #cs-menu-overlay #cs-menu-panel{inset:var(--me-top,10px) 10px auto auto!important;width:250px!important;height:auto!important;max-height:calc(100vh - var(--me-top,10px) - 10px)!important;max-height:calc(100dvh - var(--me-top,10px) - 10px)!important;overflow-y:auto;padding:8px!important;border-radius:10px;box-shadow:0 8px 24px #0003!important;transform:translateX(115%)}
+html body #cs-menu-overlay.open #cs-menu-panel{transform:translateX(0)}
+html body #cs-menu-overlay #cs-menu-panel *,html body #hp#hp#hp#hp#hp,html body #hp#hp#hp#hp#hp *{font-family:Poppins,system-ui,sans-serif!important}
+html body #cs-menu-overlay .cs-menu-head{padding:2px 4px 6px 10px!important}
+html body #cs-menu-overlay .cs-menu-kicker{display:none}
+html body #cs-menu-overlay #cs-menu-title{font-size:12px!important;font-weight:600!important}
+html body #cs-menu-overlay #cs-menu-close{width:28px!important;height:28px!important;min-height:0!important;font-size:12px!important}
+html body #cs-menu-overlay .cs-menu-links{gap:0!important;padding:4px 0!important}
+html body #cs-menu-overlay .cs-menu-links :is(a,button){font-size:12px!important;font-weight:600!important;line-height:18px!important;letter-spacing:normal!important;padding:8px 10px!important;min-height:0!important;margin:0!important;border-radius:6px!important}
+html body #cs-menu-overlay .cs-menu-label{font-size:10px!important;padding:6px 10px 2px!important;margin:0!important}
+html body #cs-menu-overlay #cs-menu-panel [class*="recent"],html body #cs-menu-overlay #cs-menu-panel [class*="recent"] *{font-size:11px!important}
+html body #cs-menu-overlay #cs-menu-panel > :not(.cs-menu-head):not(.cs-menu-links) :is(p,div,span){font-size:11px!important}
+html body #cs-menu-overlay #cs-menu-panel > :last-child{display:none!important}
+html body #cs-menu-overlay #cs-menu-panel{padding-top:0!important}
+html body #cs-menu-overlay #cs-menu-panel .cs-menu-head{height:var(--me-h,38px);padding-top:0!important;padding-bottom:0!important;align-items:center}
+html body #cs-menu-overlay #cs-menu-panel .cs-menu-links :is(a,button){font-weight:400!important}
+html body #cs-menu-overlay #cs-menu-panel :is(.cs-menu-label,.cs-menu-history-heading,#cs-menu-title){font-weight:700!important}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<style>:where(#es) svg{width:20px;height:20px}</style>
+<link rel="stylesheet" href="/css/home-eshop.css?v=12">
+</head>
+  <body>
+    <div id="cs-boot" class="cs-boot" role="status" aria-live="polite"><div class="cs-boot-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#ffffff"/><path d="M16 11h9v35h-9zM39 11h9v35h-9z" fill="#ee5540"/><path d="M16 11h9l23 35h-9z" fill="#ff624c"/><rect x="16" y="51" width="32" height="3.5" rx="1.75" fill="#ff624c"/></svg></div><div class="cs-boot-name">NordShop</div><div class="cs-boot-bar"><i></i></div></div>
+<script>(function(){var B=window.BRAND||{};var b=document.getElementById('cs-boot');if(!b)return;if(B.name){var n=b.querySelector('.cs-boot-name');if(n)n.textContent=B.name}if(B.logoSvg){var l=b.querySelector('.cs-boot-logo');if(l)l.innerHTML=''+B.logoSvg}})();</script>
+<div id="root"></div>
+    
+      
+
+<div id="cs-order-overlay" aria-hidden="true">
+ <section id="cs-order-dialog" role="dialog" aria-modal="true" aria-labelledby="cs-order-title">
+  <div class="cs-close-row"><button id="cs-close" type="button" aria-label="Fermer le formulaire">Fermer ✕</button></div>
+  <h2 id="cs-order-title">Passer une commande</h2>
+  <p>Renseigne les informations ci-dessous. Nous confirmerons la disponibilité, le prix et les frais avant validation définitive. Aucun paiement n’est prélevé depuis ce formulaire.</p>
+  <form id="cs-order-form" novalidate>
+   <div class="cs-grid">
+    <div class="cs-field"><label for="cs-name">Nom complet *</label><input id="cs-name" name="name" autocomplete="name" maxlength="100" required></div>
+    <div class="cs-field"><label for="cs-phone">Téléphone / WhatsApp *</label><input id="cs-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="Ex. 6XXXXXXXX" required></div>
+   </div>
+   <div class="cs-grid">
+    <div class="cs-field"><label for="cs-city">Ville / quartier *</label><input id="cs-city" name="city" autocomplete="address-level2" maxlength="120" required></div>
+    <div class="cs-field"><label for="cs-source">Vous nous avez trouvés via…</label><select id="cs-source" name="source"><option>Autre</option><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>WhatsApp</option></select></div>
+   </div>
+   <div id="cs-checkout-summary" class="cs-summary" aria-live="polite"></div>
+   <div class="cs-grid">
+    <div class="cs-field"><label for="cs-reception">Mode de réception *</label><select id="cs-reception" name="reception" required><option value="">Choisir…</option><option>Rencontre avec le vendeur</option><option>Retrait du colis</option><option>Livraison à domicile</option></select></div>
+    <div class="cs-field"><label for="cs-payment">Mode de paiement *</label><select id="cs-payment" name="payment" required><option value="">Choisir…</option><option>Paiement à la livraison</option><option>Paiement en ligne</option></select></div>
+   </div>
+   <div class="cs-field"><label for="cs-address">Adresse ou point de rencontre / retrait *</label><div class="cs-addr-row"><textarea id="cs-address" name="address" maxlength="380" placeholder="Quartier, repère, lieu de rencontre…" required></textarea><button type="button" id="cs-geo" class="cs-geo-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span>Utiliser ma position</span></button></div><input type="hidden" id="cs-gps" name="gps" value=""><div id="cs-geo-status" class="cs-geo-status" role="status" aria-live="polite"></div></div>
+   <div id="cs-turnstile" class="cs-field"></div>
+   <div class="cs-honey" aria-hidden="true"><label for="cs-website">Ne pas remplir</label><input id="cs-website" name="website" tabindex="-1" autocomplete="off"></div>
+   <div class="cs-small">Le prix et les frais de livraison seront confirmés avant préparation. Le choix « Paiement en ligne » enregistre une demande ; le paiement automatisé sera activé après configuration du prestataire.</div>
+   <details id="cs-pay-details" class="cs-paybox">
+    <summary><span class="cs-paybox-title">Régler maintenant et envoyer la preuve de paiement</span></summary>
+    <div id="cs-pay-body" class="cs-paybox-body"></div>
+   </details>
+   <div class="cs-actions"><button id="cs-submit" type="submit">Envoyer ma commande</button></div>
+   <div id="cs-order-notice" class="cs-notice" role="status" aria-live="polite"></div>
+  </form>
+ </section>
+</div>
+
+<button id="cs-cart-launch" type="button" aria-label="Mon panier" title="Mon panier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L21 8H6"/></svg><span id="cs-cart-count" class="cs-cart-count">0</span><span id="cs-cart-indicative" class="cs-cart-indicative">Total indicatif : 0 FCFA</span></button>
+
+<a id="cs-track-shortcut" href="#mes-commandes" aria-label="Suivre ma commande"><span class="cs-track-shortcut-icon" aria-hidden="true">↗</span><span>Suivre ma commande</span></a>
+
+<button id="cs-cart-float" type="button" aria-label="Ouvrir mon panier" title="Mon panier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L21 8H6"/></svg><span class="cs-float-label">Mon panier</span><span id="cs-float-count" class="cs-float-count">0</span></button>
+<script src="/js/home-eshop.js?v=14"></script>
+<script src="/js/favorites.js?v=1" defer></script>
+<script src="/js/cart.js?v=dragfix2026121-nv" charset="utf-8"></script>
+
+
+<div id="cs-cart-overlay" aria-hidden="true"><section id="cs-cart-panel" role="dialog" aria-modal="true" aria-labelledby="cs-cart-title"><h2 id="cs-cart-title">Mon panier</h2><div id="cs-cart-content"></div><div class="cs-cart-actions"><button class="secondary" id="cs-cart-close">Continuer mes achats</button><button class="primary" id="cs-cart-checkout">Valider ma commande</button></div></section></div>
+<div id="cs-orders-overlay" aria-hidden="true"><section id="cs-orders-panel" role="dialog" aria-modal="true" aria-labelledby="cs-orders-title"><div class="cs-orders-heading"><div><p class="cs-orders-kicker">NORDSHOP</p><h2 id="cs-orders-title">Mes commandes</h2><p class="cs-orders-intro">Retrouve chaque commande séparément et consulte son avancement.</p></div><button id="cs-orders-close" type="button" aria-label="Fermer mes commandes">×</button></div><div id="cs-orders-content"></div></section></div>
+<script src="/js/basket-offer.js?v=1-nv" charset="utf-8"></script>
+<script src="/js/order.js?v=cod21-nv" charset="utf-8"></script>
+<script src="/js/geo-position.js?v=1-nv" charset="utf-8" defer></script>
+
+<script src="/js/search-tracking.js?v=bc14a8d2-nv" charset="utf-8"></script>
+
+
+<!-- Navigation drawer: separate from the cart drawer -->
+<div id="cs-menu-overlay" aria-hidden="true">
+  <aside id="cs-menu-panel" role="dialog" aria-modal="true" aria-labelledby="cs-menu-title">
+    <div class="cs-menu-head">
+      <div>
+        <p class="cs-menu-kicker">NORDSHOP</p>
+        <h2 id="cs-menu-title">Mon espace</h2>
+      </div>
+      <button id="cs-menu-close" type="button" aria-label="Fermer le menu">✕</button>
+    </div>
+    <nav class="cs-menu-links" aria-label="Mon espace">
+      <a href="/">Accueil</a>
+      <a href="#boutique">Toute la boutique</a>
+      <div class="cs-menu-label">Catégories</div>
+      <div id="cs-menu-cats"></div>
+      <div class="cs-menu-label">Mes achats</div>
+      <button type="button" data-my="cart">Mon panier</button>
+      <button type="button" data-my="nego">Mes négociations</button>
+      <a href="/suivi" id="cs-menu-track">Suivre une commande</a>
+      <div class="cs-menu-label">Aide et réglages</div>
+      <a href="#contact">Nous contacter</a>
+    </nav>
+    <section id="cs-menu-history" class="cs-menu-history" aria-label="Historique des commandes récentes">
+      <div class="cs-menu-history-heading">Commandes récentes</div>
+      <div id="cs-menu-history-content"><div class="cs-orders-empty">Chargement de l’historique…</div></div>
+    </section>
+    <div class="cs-menu-foot">Retrouvez vos produits préférés chez NordShop.</div>
+  </aside>
+</div>
+<script>
+(function(){
+  const overlay=document.getElementById('cs-menu-overlay');
+  const panel=document.getElementById('cs-menu-panel');
+  const close=document.getElementById('cs-menu-close');
+  const cartOverlay=document.getElementById('cs-cart-overlay');
+  const cartPanel=document.getElementById('cs-cart-panel');
+  if(!overlay||!panel||!cartOverlay||!cartPanel)return;
+
+  function syncDrawerLock(){
+    const ordersOverlay=document.getElementById('cs-orders-overlay');
+    document.body.classList.toggle('cs-drawer-open',overlay.classList.contains('open')||cartOverlay.classList.contains('open')||(ordersOverlay&&ordersOverlay.classList.contains('open')));
+  }
+  function setMenu(open){
+    if(open){ closeCart(); if(window.csCloseOrders)window.csCloseOrders(); refreshMenuHistory(); }
+    if(open){ const c=document.getElementById('cs-menu-cats'); if(c) c.innerHTML=Array.from(document.querySelectorAll('#categories [data-cat]')).map(x=>x.outerHTML).join(''); }
+    if(open){ const t=document.querySelector('#es [data-go="menu"]'); if(t) panel.style.setProperty('--me-top',Math.max(10,Math.round(t.getBoundingClientRect().top))+'px'); if(t) panel.style.setProperty('--me-h',Math.round(t.getBoundingClientRect().height)+'px'); }
+    overlay.classList.toggle('open',open);
+    overlay.setAttribute('aria-hidden',String(!open));
+    syncDrawerLock();
+    if(open) close.focus();
+  }
+  function refreshMenuHistory(){
+    const target=document.getElementById('cs-menu-history-content');
+    if(target){target.innerHTML=typeof window.csRenderOrderHistory==='function'?window.csRenderOrderHistory(3):'<div class="cs-orders-empty">Historique indisponible.</div>';}
+  }
+  function closeCart(){
+    cartOverlay.classList.remove('open');
+    cartOverlay.setAttribute('aria-hidden','true');
+    syncDrawerLock();
+  }
+  function openCart(){
+    setMenu(false);
+    if(window.csCloseOrders)window.csCloseOrders();
+    cartOverlay.classList.add('open');
+    cartOverlay.setAttribute('aria-hidden','false');
+    document.body.classList.add('cs-drawer-open');
+  }
+  function installMenuButton(){
+    let b=document.getElementById('cs-menu-launch');
+    if(!b){
+      b=document.createElement('button');
+      b.id='cs-menu-launch'; b.type='button'; b.setAttribute('aria-label','Ouvrir le menu'); b.setAttribute('title','Ouvrir le menu');
+      b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="cs-menu-launch-label">Menu</span>';
+      b.addEventListener('click',()=>setMenu(!overlay.classList.contains('open')));
+    }
+    // Le bouton Menu vit dans la bande blanche (liens + recherche), sur ordinateur comme sur téléphone.
+    const host=document.querySelector('.cs-searchwrap')||document.querySelector('.cs-hright')||document.querySelector('.cs-header');
+    if(host&&b.parentElement!==host)host.insertBefore(b,host.firstChild);
+    else if(!host&&b.parentElement!==document.body)document.body.appendChild(b);
+    const track=document.getElementById('cs-track-shortcut');
+    const right=document.querySelector('.cs-hright')||host;
+    if(right&&track&&track.parentElement!==right)right.insertBefore(track,right.querySelector('.cs-wa-btn')||null);
+  }
+  installMenuButton();
+  new MutationObserver(installMenuButton).observe(document.body,{childList:true,subtree:true});
+  window.addEventListener('resize',installMenuButton,{passive:true});
+
+  close.addEventListener('click',()=>setMenu(false));
+  panel.addEventListener('click',e=>{
+    const b=e.target.closest('.cs-menu-links button:not(.ns-theme-btn)');
+    if(!b)return;
+    setMenu(false);
+    if(b.dataset.my==='cart')setTimeout(()=>document.getElementById('cs-cart-launch').click(),0);
+    if(b.dataset.my==='nego'&&window.nsNegocier)setTimeout(window.nsNegocier,0);
+  });
+  overlay.addEventListener('click',e=>{if(e.target===overlay)setMenu(false)});
+  overlay.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+  document.getElementById('cs-cart-launch').addEventListener('click',()=>setMenu(false));
+  const menuTrack=document.getElementById('cs-menu-track');
+  if(menuTrack)menuTrack.addEventListener('click',()=>setMenu(false));
+  const trackShortcut=document.getElementById('cs-track-shortcut');
+  if(trackShortcut)trackShortcut.addEventListener('click',e=>{e.preventDefault();setMenu(false);if(window.csOpenOrders)window.csOpenOrders()});
+  const ordersClose=document.getElementById('cs-orders-close');
+  if(ordersClose)ordersClose.addEventListener('click',()=>window.csCloseOrders&&window.csCloseOrders());
+  const ordersOverlay=document.getElementById('cs-orders-overlay');
+  if(ordersOverlay)ordersOverlay.addEventListener('click',e=>{if(e.target===ordersOverlay)window.csCloseOrders&&window.csCloseOrders()});
+  const float=document.getElementById('cs-cart-float');
+  if(float)float.addEventListener('click',()=>setMenu(false));
+  const cartClose=document.getElementById('cs-cart-close');
+  if(cartClose)cartClose.addEventListener('click',()=>{document.body.classList.toggle('cs-drawer-open',overlay.classList.contains('open'))});
+  cartOverlay.addEventListener('click',e=>{if(e.target===cartOverlay)document.body.classList.toggle('cs-drawer-open',overlay.classList.contains('open'))});
+  const cartCheckout=document.getElementById('cs-cart-checkout');
+  if(cartCheckout)cartCheckout.addEventListener('click',()=>{document.body.classList.toggle('cs-drawer-open',overlay.classList.contains('open'))});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('open'))setMenu(false)});
+
+  // Keep the page scroll locked in sync, including when Escape closes the cart.
+  new MutationObserver(syncDrawerLock).observe(cartOverlay,{attributes:true,attributeFilter:['class']});
+  const ordersOverlayForLock=document.getElementById('cs-orders-overlay');
+  if(ordersOverlayForLock)new MutationObserver(syncDrawerLock).observe(ordersOverlayForLock,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(syncDrawerLock).observe(overlay,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+
+<script src="/js/drawer-actions.js?v=2-nv"></script>
+
+<link rel="stylesheet" href="/css/mobile-app.css?v=4">
+<link rel="stylesheet" href="/css/float-cart-mobile.css?v=12">
+<script src="/js/mobile-app.js?v=4" charset="utf-8"></script>
+<link rel="stylesheet" href="/css/negociation.css?v=10-nv">
+<script src="/js/negociation.js?v=14-nv" charset="utf-8"></script>
+<link rel="stylesheet" href="/css/cart-panel.css?v=1-nv">
+<link rel="stylesheet" href="/css/ux-polish.css?v=4-nv">
+<link rel="stylesheet" href="/css/chat-style.css?v=4-nv">
+<link rel="stylesheet" href="/css/cart-negociation.css?v=4-nv">
+<link rel="stylesheet" href="/css/negociation-align.css?v=1-nv">
+<script src="/js/cart-negociation.js?v=3-nv" charset="utf-8" defer></script>
+<link rel="stylesheet" href="/css/favorites.css?v=2">
+<link rel="stylesheet" href="/css/home-eshop.css?v=12">
+<style>/* Une seule police partout : celle du petit menu */
+html body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g),html body *:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g),html body *:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g)::before,html body *:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g)::after{font-family:Poppins,system-ui,sans-serif!important}</style>
+<style>/* Commandes récentes : rien ne dépasse du panneau */
+html body #cs-menu-overlay #cs-menu-panel{overflow-x:hidden!important}
+#cs-menu-panel *{box-sizing:border-box;max-width:100%}
+html body .cs-history-card .cs-history-items{grid-template-columns:minmax(0,1fr)}
+html body .cs-history-card .cs-history-product{display:flex;align-items:flex-start;gap:8px;min-width:0}
+html body .cs-history-card .cs-history-product img{flex:none}
+html body .cs-history-card .cs-history-name{flex:1 1 0;min-width:0;white-space:normal!important;overflow-wrap:anywhere}
+html body .cs-history-card .cs-history-meta{white-space:normal!important}
+html body .cs-history-card .cs-history-product b{flex:none}
+html body #cs-menu-panel .cs-history-card{padding:9px!important;min-width:0}
+html body #cs-menu-panel .cs-history-head{flex-wrap:wrap;gap:2px 8px}
+html body #cs-menu-panel .cs-track-btn{flex-direction:column;white-space:normal;text-align:center}
+</style>
+<style>@media(max-width:420px){#es .es-head{gap:12px 8px!important}#es .es-head .es-logo{font-size:20px;gap:4px}#es .es-head .es-logo img{width:30px;height:30px}#es .es-head .es-act[data-go="menu"]{padding:8px 10px 8px 12px}}</style>
+</body>
+</html>

@@ -1,0 +1,87 @@
+/* NordShop — finition UI/UX (chargée EN DERNIER sur chaque page).
+   Principes : une seule palette (marine + or), des états visibles (focus, survol, appui),
+   des cibles tactiles confortables, du texte lisible (≥ 12 px), mouvement réduit respecté.
+   Aucune couleur de fond/texte existante n'est remplacée sauf là où le contraste était insuffisant. */
+:root{
+  --ux-navy:#ff624c; --ux-gold:#ff624c; --ux-gold-ink:#ff624c; --ux-muted:#44506A; --ux-line:#fff1ef;
+  --ux-r-card:18px; --ux-r-btn:999px;
+  --ux-shadow-1:0 1px 2px rgba(255,98,76,.06),0 4px 14px rgba(255,98,76,.07);
+  --ux-shadow-2:0 2px 4px rgba(255,98,76,.08),0 12px 26px rgba(255,98,76,.14);
+  --ux-ease:cubic-bezier(.2,.7,.2,1);
+}
+
+/* ── Base ── */
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:rgba(255,98,76,.28);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html body img,html body video{max-width:100%}
+html body :is(a,button,[role="button"],input[type="button"],input[type="submit"],summary,label[for]){touch-action:manipulation}
+html body :is(button,[role="button"]):not(:disabled){cursor:pointer}
+html body :is(button,input,select,textarea):disabled{cursor:not-allowed}
+html body [hidden]{display:none!important}
+::selection{background:var(--ux-gold);color:var(--ux-navy)}
+
+/* ── Focus clavier : visible partout (plusieurs feuilles le supprimaient) ── */
+html body :is(a,button,input,select,textarea,summary,[role="button"],[tabindex]):focus{outline-color:transparent}
+html body :is(a,button,input,select,textarea,summary,[role="button"],[tabindex]):focus-visible{outline:3px solid var(--ux-gold)!important;outline-offset:2px!important}
+html body :is(input,select,textarea):focus-visible{outline-offset:0!important;box-shadow:0 0 0 4px rgba(255,98,76,.25)}
+
+/* ── Cartes produit : un seul rendu (6 feuilles se contredisaient) ── */
+html body #root .cs-pcard{
+  border-radius:var(--ux-r-card)!important;border:1px solid var(--ux-line)!important;background:#fff!important;
+  box-shadow:var(--ux-shadow-1)!important;transition:transform .2s var(--ux-ease),box-shadow .2s var(--ux-ease)}
+@media (hover:hover){
+  html body #root .cs-pcard:hover{transform:translateY(-3px);box-shadow:var(--ux-shadow-2)!important}
+  html body #root .cs-pcard:hover .cs-pcard-img{transform:scale(1.04)}
+}
+html body #root .cs-pcard-img{transition:transform .35s var(--ux-ease)}
+html body #root .cs-pcard-media{overflow:hidden;border-radius:calc(var(--ux-r-card) - 2px) calc(var(--ux-r-card) - 2px) 0 0}
+html body #root .cs-pcard-cat{font-size:12px!important;letter-spacing:.04em!important;color:var(--ux-muted)!important}
+html body #root .cs-pcard-name{font-size:15px!important;line-height:1.3!important;color:var(--ux-navy)}
+html body #root .cs-pcard-name a{color:inherit;text-decoration:none}
+html body #root .cs-pcard-stock{font-size:12px!important}
+html body #root .cs-pcard-pill{font-size:13px;box-shadow:0 2px 8px rgba(25,28,31,.25)}
+html body #root .cs-pcard-actions .cs-pcard-buy{
+  width:auto!important;min-width:0!important;flex:0 0 auto!important;margin-left:auto!important;padding:0 22px!important;
+  min-height:40px!important;height:40px!important;border-radius:var(--ux-r-btn)!important;font-size:14px!important;
+  transition:transform .12s var(--ux-ease),filter .15s,box-shadow .15s}
+@media (hover:hover){html body #root .cs-pcard-actions .cs-pcard-buy:hover{filter:brightness(1.07);box-shadow:0 4px 12px rgba(25,28,31,.18)}}
+html body #root .cs-pcard-actions .cs-pcard-buy:active{transform:scale(.97)}
+html body #root .cs-pcard-noimg{font-size:12px!important}
+
+/* ── Négociation : messagerie plus lisible et plus « finie » ── */
+.nm-b{box-shadow:0 1px 2px rgba(25,28,31,.06)}
+.nm-b small{font-size:12px;opacity:.75}
+.nm-b--me{background:linear-gradient(180deg,#ff624c,#ff624c)}
+.nm-list{scroll-behavior:smooth;overscroll-behavior:contain;gap:10px}
+.nm-head{box-shadow:0 2px 0 var(--ux-gold),0 6px 18px rgba(25,28,31,.25)}
+.nm-x{transition:background .15s}.nm-x:hover{background:rgba(255,255,255,.2)}
+.nm-in:focus{border-color:var(--ux-gold);box-shadow:0 0 0 3px rgba(255,98,76,.3);outline:none}
+.nm-send{transition:transform .12s,filter .15s}.nm-send:not(:disabled):active{transform:scale(.92)}
+.nm-chip,.nm-cat,.nm-quick{transition:background .15s,transform .12s,border-color .15s}
+.nm-chip:active,.nm-cat:active,.nm-quick:active{transform:scale(.97)}
+.nm-chip{min-height:36px}
+.nm-quick{min-height:44px}
+.nm-offer{box-shadow:0 2px 10px rgba(91,168,77,.18);gap:6px}
+.nm-offer b{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:16px}
+.nm-offer span{font-size:13px}
+.nm-use{box-shadow:0 2px 0 rgba(25,28,31,.14);transition:transform .12s,filter .15s}
+.nm-use:hover{filter:brightness(1.06)}
+.nm-use--done{background:#fff;box-shadow:inset 0 0 0 1.5px #5BA84D;color:#1F6B14}
+.nm-use--sec{box-shadow:inset 0 0 0 1.5px var(--ux-gold);font-size:14px}
+.nm-prod{transition:border-color .15s,box-shadow .15s}
+@media (hover:hover){.nm-prod:hover{border-color:var(--ux-gold);box-shadow:0 4px 14px rgba(25,28,31,.1)}}
+.ng-badge{font-size:12px;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+
+/* ── Mouvement réduit : respecte le réglage du téléphone ── */
+@media (prefers-reduced-motion:reduce){
+  html body *,html body *::before,html body *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+/* Boutons arrondis (forme « pilule ») : accueil, bannière, fiches */
+html body .cs-hero-copy a,html body .cs-hero-copy button{border-radius:999px!important}
+
+/* Adresse de livraison : ne s'étire plus sur toute la largeur, alignée à droite */
+html body header.cs-header.cs-header.cs-header.cs-header .cs-deliv,
+html body header.ns-header .ns-deliv{justify-self:end!important;align-self:center!important;width:fit-content!important;max-width:100%!important;margin-left:auto!important}
+
+/* Petits boutons alignés à droite : « Acheter » ne prend plus toute la largeur de la carte */
+html body #root .cs-pcard-actions{justify-content:flex-end!important}

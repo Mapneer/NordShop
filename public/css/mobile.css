@@ -1,0 +1,253 @@
+/* NordShop v11 — échelle mobile compacte (chargé en dernier). Cibles : 360 / 390 / 768 px. */
+html,body{max-width:100%}
+/* ---------- Carte « carrousel » du héros (une pastille par CATÉGORIE) ---------- */
+.cs-hc-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 0 10px}
+.cs-hc-tabs::-webkit-scrollbar{display:none}
+.cs-hc-tab{flex:0 0 auto;white-space:nowrap;border:0;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;line-height:1.2;background:#fff1ef;color:#191c1f;cursor:pointer}
+.cs-hc-tab.on{background:#ff624c;color:#fff}
+.cs-hc-track{display:block}
+.cs-hc-card:not(.is-active){display:none}
+.cs-hc-media{display:block;padding:10px;border-radius:16px}
+.cs-hc-img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:12px;background:#fff}
+.cs-hc-noimg{display:flex;align-items:center;justify-content:center;background:#fff1ef;color:#6c7278;font-size:13px;text-align:center}
+.cs-hc-body{padding:14px 8px 8px}
+.cs-hc-tag{margin:0;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#191c1f}
+.cs-hc-name{margin:4px 0 0;font-size:1.25rem;font-weight:700;line-height:1.3;color:#191c1f}
+.cs-hc-desc{margin:6px 0 0;font-size:1rem;line-height:1.45;color:#191c1f;opacity:.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cs-hc-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.cs-hc-price{font-size:1.125rem;font-weight:700;color:#191c1f}
+
+@media(max-width:767px){
+  html body main{font-size:15px!important;line-height:1.45}
+  html body main .text-3xl{font-size:clamp(1.25rem,5.6vw,1.5rem)!important;line-height:1.3!important}
+  html body main .text-2xl{font-size:1.125rem!important;line-height:1.3!important}
+  html body main .text-xl{font-size:1.0625rem!important}
+  html body main .text-lg{font-size:.9375rem!important;line-height:1.45!important}
+  html body main .text-base{font-size:.9375rem!important}
+  /* espacements verticaux entre sections */
+  html body main .pt-14,html body main .pt-10{padding-top:24px!important}
+  html body main .mt-14{margin-top:24px!important}
+  html body main .mt-16,html body footer.mt-16{margin-top:24px!important}
+
+  /* En-tête */
+  html body header.cs-header.cs-header.cs-header{padding-top:10px!important;padding-bottom:10px!important;gap:6px!important}
+  html body header.cs-header.cs-header.cs-header #cs-help-btn{display:inline-grid!important;place-items:center!important;width:var(--bs)!important;min-width:var(--bs)!important;height:var(--bs)!important}
+  html body header.cs-header.cs-header.cs-header #cs-help-btn>span{display:none!important}
+  html body header.cs-header.cs-header.cs-header #cs-help-btn svg{width:var(--bs)!important;height:var(--bs)!important;flex:0 0 var(--bs)!important}
+  html body header.cs-header.cs-header.cs-header .cs-hrow .cs-brand{font-size:1.2rem!important}
+  html body header.cs-header.cs-header.cs-header .cs-deliv{height:22px!important;padding:0 9px 0 7px!important;margin:0!important;background:rgba(255,255,255,.06)!important}
+  html body header.cs-header.cs-header.cs-header .cs-deliv-k,html body header.cs-header.cs-header.cs-header .cs-deliv-text{font-size:11px!important}
+  html body header.cs-header.cs-header.cs-header .cs-deliv .cs-flag{width:16px!important;height:11px!important}
+  /* Bande menu / recherche / navigation */
+  html body .cs-searchwrap{padding:10px 12px 6px!important;gap:6px 8px!important}
+  html body #cs-menu-launch{width:44px!important;height:44px!important;min-width:44px!important}
+  html body .cs-searchwrap .cs-searchbar form{height:44px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important}
+  html body .cs-searchwrap .cs-searchbar form input{font-size:15px!important;padding-top:0!important;padding-bottom:0!important}
+  html body .cs-searchwrap .cs-searchbar form button{width:34px!important;height:34px!important}
+  html body .cs-searchwrap>nav{flex-wrap:nowrap!important;justify-content:flex-start!important;white-space:nowrap!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;gap:16px!important;font-size:14px!important;padding:0 4px!important;max-width:100%!important;min-width:0}
+  html body .cs-searchwrap>nav a{flex:0 0 auto;white-space:nowrap!important;padding:6px 2px!important}
+
+  /* Héros : tient dans un écran avec ses 2 boutons */
+  html body section:has(>.cs-hero){padding-top:8px!important}
+  html body section>.cs-hero{grid-template-columns:minmax(0,1fr)!important;padding:16px!important;gap:16px!important;border-radius:20px!important}
+  html body .cs-hero-copy>p:first-child{font-size:11px!important;padding:4px 12px!important}
+  html body .cs-hero-copy h1{font-size:clamp(1.5rem,6vw,2rem)!important;line-height:1.2!important;margin-top:10px!important;max-width:none!important;letter-spacing:-.02em}
+  html body .cs-hero-copy>p:nth-of-type(2){font-size:.9375rem!important;line-height:1.45!important;margin-top:8px!important}
+  /* Carte du héros : carrousel horizontal, cartes ~168 px */
+  html body .cs-hero>*{min-width:0}
+  html body section>.cs-hero>div:last-child.cs-hc{min-width:0;max-width:100%;padding:8px!important;border-radius:18px!important}
+  .cs-hc-tab{padding:8px 14px;font-size:13px}
+  .cs-hc-track{display:block}
+  .cs-hc-card:not(.is-active){display:none}
+  .cs-hc-card{display:grid;grid-template-columns:120px minmax(0,1fr);column-gap:12px;align-items:start;border-radius:14px;box-shadow:0 0 0 1px rgba(25,28,31,.1);overflow:hidden}
+  .cs-hc-media{grid-column:1;grid-row:1/4;padding:6px;border-radius:0;align-self:stretch;display:flex;align-items:center}
+  .cs-hc-body{display:contents}
+  .cs-hc-tag{grid-column:2;grid-row:1;align-self:end;margin:10px 10px 0 0;font-size:11px;letter-spacing:.06em}
+  .cs-hc-name{grid-column:2;grid-row:2;margin:4px 10px 0 0;font-size:.9375rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .cs-hc-foot{grid-column:2;grid-row:3;flex-direction:column;align-items:stretch;gap:6px;margin:8px 10px 10px 0}
+  .cs-hc-desc{grid-column:1/-1;grid-row:4;margin:12px 14px 14px;padding:0;font-size:13.5px;line-height:1.45;opacity:.75;-webkit-line-clamp:3}
+  .cs-hc-price{font-size:1rem}
+  html body .cs-hc-buy{height:40px!important;padding:0 12px!important;font-size:14px!important}
+
+  /* Catégories (tuiles) et filtres de la boutique */
+  html body .cs-ctiles{gap:12px!important;margin-top:12px!important}
+  html body .cs-ctile{padding:10px!important}
+  html body .cs-ctile-thumb{width:44px!important;height:44px!important}
+  html body .cs-ctile-name{font-size:14px!important}
+  html body .cs-ctile-count{font-size:12px!important}
+  html body #boutique [role=group][aria-label="Filtrer par catégorie"]{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin-top:12px!important;padding-bottom:2px}
+  html body #boutique [role=group][aria-label="Filtrer par catégorie"]::-webkit-scrollbar{display:none}
+  html body #boutique [role=group][aria-label="Filtrer par catégorie"]>button{padding:8px 14px!important;font-size:13px!important;line-height:1.2!important;border-width:1.5px!important}
+  html body .cs-bgroup{margin-top:20px!important}
+  html body .cs-bgroup-count{font-size:12px!important}
+
+  /* Cartes produits */
+  html body .cs-pgrid{gap:12px!important;margin-top:12px!important}
+  html body .cs-pcard{border-radius:16px!important}
+  html body .cs-pcard-media{padding:6px!important}
+  html body .cs-pcard-img{object-fit:contain!important;border-radius:10px!important;background:#fff}
+  html body .cs-pcard-body{padding:4px 12px 12px!important}
+  html body .cs-pcard-cat{font-size:11px!important;letter-spacing:.05em!important}
+  html body .cs-pcard-name{font-size:15px!important;line-height:1.3!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  html body .cs-pcard-price{font-size:15px!important;margin-top:4px!important}
+  html body .cs-pcard-stock{font-size:11.5px!important;padding:2px 8px!important;margin-top:6px!important}
+  html body .cs-pcard-actions{padding-top:8px!important}
+  html body .cs-pcard-buy{height:40px!important;font-size:14px!important}
+
+  /* Bas de page */
+  html body footer#contact{padding-bottom:88px}
+  html body main .rounded-3xl.p-6{padding:16px!important}
+  html body main .grid.gap-4{gap:12px!important}
+
+  /* Panier flottant : taille raisonnable, reste dans l'écran */
+  #cs-cart-float{width:52px!important;height:52px!important;right:12px!important;bottom:max(18px,env(safe-area-inset-bottom))!important;max-width:calc(100vw - 16px)}
+}
+@media(min-width:768px){
+  .cs-hc-name{font-size:1.25rem}
+}
+
+
+/* NordShop v2.0.3 — carrousel du héros : mêmes cartes défilantes sur téléphone, tablette et ordinateur (168 px, 200 px dès 768 px). */
+@media all {
+  html body .cs-hc-track {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    gap: 10px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 2px 8px !important;
+  }
+  html body .cs-hc-track::-webkit-scrollbar { display: none !important; }
+  html body .cs-hc-card,
+  html body .cs-hc-card:not(.is-active) {
+    display: flex !important;
+    flex: 0 0 168px !important;
+    flex-direction: column !important;
+    width: 168px !important;
+    min-width: 168px !important;
+    max-width: 168px !important;
+    scroll-snap-align: start;
+    overflow: hidden !important;
+    border-radius: 14px !important;
+    box-shadow: 0 0 0 1px rgba(25,28,31,.10) !important;
+    background: #fff !important;
+  }
+  html body .cs-hc-media {
+    display: block !important;
+    width: 100% !important;
+    padding: 6px !important;
+    background: transparent !important;
+  }
+  html body .cs-hc-img {
+    display: block !important;
+    width: 100% !important;
+    aspect-ratio: 1 / 1 !important;
+    height: auto !important;
+    object-fit: contain !important;
+    border-radius: 10px !important;
+    background: #fff !important;
+  }
+  html body .cs-hc-body {
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    padding: 4px 10px 10px !important;
+  }
+  html body .cs-hc-tag {
+    margin: 0 !important;
+    font-size: 10px !important;
+    line-height: 1.25 !important;
+  }
+  html body .cs-hc-name {
+    margin: 4px 0 0 !important;
+    min-height: 2.6em;
+    font-size: 14px !important;
+    line-height: 1.3 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+  html body .cs-hc-desc { display: none !important; }
+  html body .cs-hc-foot {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 7px !important;
+    margin: 8px 0 0 !important;
+  }
+  html body .cs-hc-price { font-size: 14px !important; }
+  html body .cs-hc-buy {
+    display: flex !important;
+    min-height: 38px !important;
+    height: 38px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 13px !important;
+  }
+}
+
+/* v13 — pastille de prix sur la photo, pastilles de stock, adresse de livraison à droite */
+.cs-pcard-media,.cs-hc-media{position:relative}
+.cs-pcard-pill{position:absolute;left:10px;bottom:10px;z-index:2;max-width:calc(100% - 20px);padding:4px 11px;border-radius:999px;background:#ff624c;color:#fff;font-size:13px;font-weight:800;line-height:1.2;box-shadow:0 2px 8px rgba(25,28,31,.28);white-space:nowrap}
+html body .cs-pcard-price{display:none!important}
+html body .cs-pcard-stock{display:inline-flex!important;font-size:11.5px;padding:2px 9px;margin-top:6px}
+.cs-pcard-stock[data-stock-level="low"]{background:#fff1ef;border-color:#ff624c;color:#ff624c}
+.cs-pcard-stock[data-stock-level="out"]{background:#FBE9E7;border-color:#B3261E;color:#B3261E}
+@media(max-width:767px){
+  html body header.cs-header.cs-header.cs-header .cs-deliv{justify-self:end!important;margin-left:auto!important}
+  .cs-pcard-pill{left:6px;bottom:6px;font-size:12px;padding:3px 9px}
+}
+
+/* v2.0.3 — carrousel du héros identique sur tous les écrans : cartes plus larges dès la tablette, boutons précédent / suivant. */
+html body .cs-hc{position:relative;display:flex;flex-direction:column}
+html body .cs-hc>*{min-width:0}
+html body .cs-hc-tabs{order:0}
+html body .cs-hc-track{order:1}
+html body .cs-hc-nav{order:2}
+html body .cs-hc-track:focus-visible{outline:3px solid #ff624c;outline-offset:2px;border-radius:14px}
+.cs-hc-nav{display:flex;justify-content:flex-end;gap:8px;padding:2px 2px 0}
+.cs-hc-arrow{width:36px;height:36px;border:1px solid rgba(255,98,76,.18);border-radius:50%;background:#fff;color:#191c1f;font:700 20px/1 Arial,sans-serif;display:inline-grid;place-items:center;padding:0 0 3px;cursor:pointer;transition:background .15s,transform .15s}
+.cs-hc-arrow:hover{background:#fff1ef}
+.cs-hc-arrow:active{transform:scale(.94)}
+.cs-hc-arrow:focus-visible{outline:3px solid #ff624c;outline-offset:2px}
+@media(min-width:768px){
+  html body .cs-hc-card,
+  html body .cs-hc-card:not(.is-active){flex:0 0 200px !important;width:200px !important;min-width:200px !important;max-width:200px !important}
+  html body .cs-hc-name{font-size:15px !important}
+  html body .cs-hc-price{font-size:15px !important}
+}
+@media(prefers-reduced-motion:reduce){html body .cs-hc-track{scroll-behavior:auto}}
+
+/* NordShop — carrousel du héros non défilable par le visiteur : il avance seul (voir /js/hero-carousel.js).
+   Le défilement vertical de la page reste possible au toucher (touch-action: pan-y). */
+html body .cs-hc-track {
+  overflow: hidden !important;
+  scroll-snap-type: none !important;
+  overscroll-behavior: auto !important;
+  touch-action: pan-y !important;
+  -webkit-overflow-scrolling: auto !important;
+}
+html body .cs-hc-card,
+html body .cs-hc-card:not(.is-active) { scroll-snap-align: none !important; }
+html body .cs-hc-nav { display: none !important; }
+
+/* NordShop — carrousel du héros : UN SEUL produit visible à la fois (téléphone, tablette, ordinateur). */
+html body .cs-hc-track { gap: 0 !important; padding: 2px 0 8px !important; }
+html body .cs-hc-card,
+html body .cs-hc-card:not(.is-active) {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: 100% !important;
+}
+html body .cs-hc-img { aspect-ratio: auto !important; height: 200px !important; object-fit: contain !important; }
+html body .cs-hc-noimg { min-height: 200px; }
+html body .cs-hc-name { font-size: 16px !important; min-height: 0 !important; }
+html body .cs-hc-price { font-size: 16px !important; }

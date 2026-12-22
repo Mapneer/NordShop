@@ -1,0 +1,19 @@
+{
+  "name": "nordshop",
+  "version": "12.1.1",
+  "private": true,
+  "description": "NordShop : boutique en ligne avec commande, suivi, documents PDF et connexion Airtable",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --check server.js && node --check lib/negociation.js && node --check netlify/functions/negociation.js && node --check netlify/functions/orders.js && node --check netlify/functions/documents.js && node --check netlify/functions/compta.js && node --check bots/NordShop_Compta/bot-comptable.js && node --check netlify/functions/admin.js && node --check bots/NordShop_Admin/bot-admin.js && node --check netlify/functions/livraison.js && node --check bots/NordShop_Livraison/bot-livraison.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "pdf-lib": "^1.17.1"
+  }
+}

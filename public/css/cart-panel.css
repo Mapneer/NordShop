@@ -1,0 +1,178 @@
+/* NordShop — refonte visuelle du panier (fenêtre centrée).
+   Couleurs du site : marine #ff624c, or #ff624c, crème #ffffff. Boutons en pilule, cartes arrondies.
+   Chargé en dernier : il prend le dessus sur shop.css, redesign.css et mobile-fit.css. */
+
+html body #cs-cart-overlay{background:rgba(25,28,31,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+
+html body #cs-cart-panel{
+  background:#ffffff;color:#191c1f;border-radius:26px;
+  padding:clamp(18px,4vw,28px);width:min(560px,calc(100vw - 24px));
+  border-top:5px solid #ff624c;box-shadow:0 28px 80px rgba(25,28,31,.35)}
+
+html body #cs-cart-panel h2{
+  display:flex;align-items:center;gap:10px;margin:0 0 18px;
+  font-size:24px;font-weight:800;letter-spacing:-.01em;color:#191c1f}
+
+/* ---------- Lignes produits : une carte blanche par article ---------- */
+html body #cs-cart-panel .cs-cart-row{
+  display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:14px;row-gap:6px;align-items:start;
+  position:relative;background:#fff;border:1px solid #E6E1D4;border-radius:20px;padding:12px;margin:0 0 10px;box-shadow:0 1px 0 rgba(25,28,31,.03)}
+html body #cs-cart-panel .cs-cart-thumb{
+  grid-row:1 / span 2;width:76px;height:84px;object-fit:contain;padding:6px;box-sizing:border-box;
+  background:#fff1ef;border-radius:16px}
+html body #cs-cart-panel .cs-cart-info{padding:2px 0;min-width:0}
+html body #cs-cart-panel .cs-cart-name{font-size:15px;font-weight:800;line-height:1.3;margin:0 0 6px;padding-right:34px;color:#191c1f}
+html body #cs-cart-panel .cs-cart-sub{font-size:12.5px;line-height:1.5;margin:2px 0;padding:0;color:#6c7278;font-weight:500}
+html body #cs-cart-panel .cs-cart-limit{display:inline-block;margin-top:6px;padding:5px 10px!important;border-radius:999px;
+  background:#fff1ef;color:#ff624c!important;font-weight:700}
+
+/* ---------- Quantité (pilule) + retirer ---------- */
+html body #cs-cart-panel .cs-cart-controls{
+  grid-column:2;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:0;flex-wrap:nowrap}
+html body #cs-cart-panel .cs-qty{display:inline-flex;align-items:center;gap:0;background:#ffffff;border:1px solid #D9D3C3;border-radius:999px;padding:2px}
+html body #cs-cart-panel .cs-qty strong{min-width:24px;text-align:center;font-size:14px;font-weight:800;color:#191c1f}
+html body #cs-cart-panel .cs-cart-controls button{
+  width:26px;height:26px;min-width:26px;min-height:26px!important;padding:0!important;border-radius:50%!important;
+  display:inline-flex;align-items:center;justify-content:center;font-size:15px!important;line-height:1;font-weight:800;
+  margin:0!important;background:#ff624c;color:#fff;border:0;transition:transform .12s ease,background .12s ease}
+html body #cs-cart-panel .cs-cart-controls button:active{transform:scale(.92)}
+html body #cs-cart-panel .cs-cart-controls button.cs-plus-off{background:#CBD2DF;color:#fff;opacity:1}
+html body #cs-cart-panel .cs-cart-controls button.cs-cart-remove{
+  position:absolute;top:10px;right:10px;margin:0!important;background:#fff!important;color:#B3261E!important;border:1px solid #F0C9C5!important;font-size:16px!important;width:28px;height:28px;min-width:28px;min-height:28px!important}
+
+/* ---------- Total : bandeau marine, montant en or ---------- */
+html body #cs-cart-panel .cs-cart-total{
+  display:flex;justify-content:space-between;align-items:center;margin:14px 0 10px;padding:16px 18px;
+  background:#ff624c;color:#fff;border:0;border-radius:18px;font-size:15px;font-weight:700}
+html body #cs-cart-panel .cs-cart-total span:last-child{font-size:20px;font-weight:800;color:#ff624c}
+html body #cs-cart-panel > #cs-cart-content > p.cs-cart-sub{
+  background:#fff;border:1px dashed #D9D3C3;border-radius:14px;padding:10px 12px;margin:0 0 6px;font-size:12px;line-height:1.55}
+
+/* ---------- Panier vide ---------- */
+html body #cs-cart-panel .cs-cart-empty{
+  text-align:center;background:#fff;border:1.5px dashed #D9D3C3;border-radius:20px;padding:30px 18px;margin-bottom:10px}
+html body #cs-cart-panel .cs-cart-empty p{margin:0 0 6px;font-size:17px;font-weight:800;color:#191c1f}
+html body #cs-cart-panel .cs-cart-empty span{color:#6c7278;font-size:13px;line-height:1.5}
+
+/* ---------- Boutons d'action : pilules ---------- */
+html body #cs-cart-panel .cs-cart-actions{display:grid;gap:10px;margin-top:auto;padding-top:14px}
+html body #cs-cart-panel .cs-cart-actions button{
+  min-height:52px!important;border-radius:999px!important;font-size:15px!important;font-weight:800!important;width:100%;transition:transform .12s ease}
+html body #cs-cart-panel .cs-cart-actions button:active{transform:scale(.98)}
+html body #cs-cart-panel .cs-cart-actions .primary{background:#ff624c!important;color:#fff!important;border:2px solid #ff624c!important}
+html body #cs-cart-panel .cs-cart-actions .secondary{background:#fff!important;color:#191c1f!important;border:2px solid #CBD2DF!important}
+html body #cs-cart-panel .ns-cart-wa{min-height:52px;border-radius:999px;font-weight:800}
+
+@media(max-width:420px){
+  html body #cs-cart-panel{border-radius:22px;padding:16px}
+  html body #cs-cart-panel h2{font-size:21px}
+  html body #cs-cart-panel .cs-cart-row{grid-template-columns:64px minmax(0,1fr);column-gap:12px;padding:10px}
+  html body #cs-cart-panel .cs-cart-thumb{width:64px;height:72px}
+}
+
+
+/* =====================================================================
+   Volet « Valider ma commande » (formulaire de commande)
+   ===================================================================== */
+html body #cs-order-overlay{background:rgba(25,28,31,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+html body #cs-order-dialog{
+  background:#ffffff;color:#191c1f;border-radius:26px;border-top:5px solid #ff624c;
+  padding:clamp(18px,4vw,28px)!important;box-shadow:0 28px 80px rgba(25,28,31,.35)}
+html body #cs-order-dialog .cs-close-row{position:sticky;top:0;z-index:2;height:0;margin:0;overflow:visible}
+html body #cs-order-dialog .cs-close-row #cs-close{position:absolute;top:0;right:0}
+html body #cs-order-dialog #cs-close{
+  background:#fff;color:#191c1f;border:1.5px solid #D9D3C3;border-radius:999px;
+  min-height:34px!important;padding:6px 14px!important;font-size:13px!important;font-weight:800}
+html body #cs-order-dialog h2{
+  font-size:24px!important;font-weight:800;letter-spacing:-.01em;color:#191c1f;margin:0 96px 6px 0;line-height:1.2}
+html body #cs-order-dialog h2::after{content:"";display:block;width:44px;height:4px;border-radius:4px;background:#ff624c;margin-top:8px}
+html body #cs-order-dialog > p{font-size:13.5px!important;line-height:1.55;color:#6c7278;margin:12px 0 18px!important}
+
+html body #cs-order-dialog .cs-grid{gap:0 14px}
+html body #cs-order-dialog .cs-field{margin-bottom:14px;gap:6px}
+html body #cs-order-dialog label{font-size:12.5px!important;font-weight:800;color:#191c1f;letter-spacing:.01em}
+html body #cs-order-dialog input:not([type=file]),html body #cs-order-dialog select,html body #cs-order-dialog textarea{
+  background:#fff;color:#191c1f;border:1.5px solid #D9D3C3;border-radius:14px;
+  min-height:48px!important;padding:11px 14px!important;font-size:15px!important;font-weight:600;
+  transition:border-color .15s ease,box-shadow .15s ease}
+html body #cs-order-dialog textarea{min-height:84px!important;border-radius:16px}
+html body #cs-order-dialog select{
+  -webkit-appearance:none;appearance:none;padding-right:40px!important;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none' stroke='%230D1F3F' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M1.5 1.5l5.5 5.5 5.5-5.5'/></svg>");
+  background-repeat:no-repeat;background-position:right 16px center}
+html body #cs-order-dialog input::placeholder,html body #cs-order-dialog textarea::placeholder{color:#6c7278;font-weight:500}
+html body #cs-order-dialog input:focus,html body #cs-order-dialog select:focus,html body #cs-order-dialog textarea:focus{
+  outline:0;border-color:#ff624c;box-shadow:0 0 0 4px rgba(255,98,76,.22)}
+
+/* Résumé de la commande */
+html body #cs-order-dialog .cs-summary{
+  background:#fff;border:1px solid #E6E1D4;border-radius:20px;padding:6px 14px 14px;margin:2px 0 18px;overflow:hidden}
+/* Résumé vide : simple ligne fine, sans cadre ni espace en trop */
+html body #cs-order-dialog .cs-summary:empty{display:block;height:0;padding:0;margin:2px 0 16px;background:none;border:0;border-top:1px solid #D9D3C3;border-radius:0}
+html body #cs-order-dialog .cs-summary-row{font-size:13.5px;padding:10px 0;border-bottom:1px solid #fff1ef;align-items:center;color:#191c1f}
+html body #cs-order-dialog .cs-summary-product small{display:block;margin-top:3px;font-size:12px;color:#6c7278}
+html body #cs-order-dialog .cs-summary-row strong{font-weight:800;white-space:nowrap}
+html body #cs-order-dialog .cs-summary-total{
+  background:#ff624c;color:#fff;border:0;border-radius:16px;padding:14px 16px;margin-top:12px;font-size:15px;font-weight:700}
+html body #cs-order-dialog .cs-summary-total strong{font-size:19px;color:#ff624c}
+html body #cs-order-dialog .cs-summary > small{display:block;margin-top:10px;font-size:11.5px;line-height:1.5;color:#6c7278}
+html body #cs-order-dialog .cs-small{font-size:12px;line-height:1.55;color:#6c7278;margin:2px 2px 14px}
+
+/* Bloc « Régler maintenant » */
+html body #cs-order-dialog .cs-paybox{background:#fff;border-radius:20px;box-shadow:none;border:1.5px solid #ff624c;margin:4px 0 18px;overflow:hidden}
+html body #cs-order-dialog .cs-paybox>summary{padding:15px 16px;font-size:14.5px;font-weight:800;color:#191c1f}
+html body #cs-order-dialog .cs-paybox[open]>summary{border-bottom:1px solid #fff1ef;background:#ffffff}
+html body #cs-order-dialog .cs-paybox-body{padding:14px;gap:12px}
+html body #cs-order-dialog .cs-pay{background:#ffffff;border-radius:16px;padding:14px;margin:0}
+html body #cs-order-dialog .cs-pay h4{font-size:14px;font-weight:800;margin:0 0 10px;color:#191c1f}
+html body #cs-order-dialog .cs-pay-row{background:#fff;border:1px solid #E6E1D4;border-radius:14px;padding:10px 12px;margin-bottom:8px;gap:10px}
+html body #cs-order-dialog .cs-pay-info b{font-size:13.5px;font-weight:800}
+html body #cs-order-dialog .cs-pay-info span{font-size:13px;color:#6c7278}
+html body #cs-order-dialog .cs-paybox button.cs-pay-copy{
+  background:#fff;color:#191c1f;box-shadow:inset 0 0 0 1.5px #191c1f;border-radius:999px;min-height:36px!important;padding:7px 14px!important;font-size:12.5px!important;font-weight:800}
+html body #cs-order-dialog .cs-paybox a.cs-pay-dial,html body #cs-order-dialog .cs-paybox button.cs-pay-dial{
+  display:inline-flex;align-items:center;justify-content:center;min-height:36px;background:#ff624c;color:#ffffff;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+html body #cs-order-dialog .cs-pay-btns{align-items:center}
+html body #cs-order-dialog .cs-paybox input[type=file]{
+  background:#fff;border:1.5px dashed #BFB8A5;border-radius:14px;padding:12px!important;min-height:0!important;font-size:13px!important}
+html body #cs-order-dialog .cs-pay-note{font-size:12.5px;color:#6c7278;margin:8px 2px 0}
+
+/* Boutons d'action */
+html body #cs-order-dialog .cs-actions{margin-top:6px;display:grid}
+html body #cs-order-dialog #cs-submit{
+  min-height:54px!important;border-radius:999px!important;background:#ff624c;color:#fff;border:2px solid #ff624c!important;
+  font-size:15.5px!important;font-weight:800;width:100%;transition:transform .12s ease}
+html body #cs-order-dialog #cs-submit:active{transform:scale(.98)}
+html body #cs-order-dialog .cs-notice{border-radius:14px}
+
+@media(min-width:900px){
+  html body #cs-order-dialog{width:min(100%,760px);padding:30px 34px 28px!important;border-radius:28px}
+  html body #cs-order-dialog h2{font-size:27px!important}
+  html body #cs-order-dialog .cs-grid{gap:0 18px}
+}
+@media(max-width:540px){
+  html body #cs-order-dialog{border-radius:22px}
+  html body #cs-order-dialog h2{font-size:21px!important;margin-right:90px}
+}
+
+/* ---------- Adresse + bouton « Utiliser ma position » (secondaire) ---------- */
+html body #cs-order-dialog .cs-addr-row{display:flex;gap:10px;align-items:stretch}
+html body #cs-order-dialog .cs-addr-row textarea{flex:1 1 auto;min-width:0}
+html body #cs-order-dialog .cs-geo-btn{
+  flex:0 0 auto;width:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  background:#fff;color:#191c1f;border:1.5px solid #ff624c!important;border-radius:16px;
+  padding:8px 6px!important;min-height:84px!important;font-size:12px!important;font-weight:800;line-height:1.2;text-align:center;
+  transition:background .15s ease,color .15s ease,transform .12s ease}
+html body #cs-order-dialog .cs-geo-btn svg{width:22px;height:22px;flex:none;stroke:#ff624c}
+html body #cs-order-dialog .cs-geo-btn:hover{background:#ff624c;color:#fff}
+html body #cs-order-dialog .cs-geo-btn:active{transform:scale(.97)}
+html body #cs-order-dialog .cs-geo-btn.cs-geo-on{background:#EAF7EF;border-color:#1E7A46!important;color:#185A34}
+html body #cs-order-dialog .cs-geo-btn.cs-geo-on svg{stroke:#1E7A46}
+html body #cs-order-dialog .cs-geo-btn:disabled{opacity:.7;cursor:wait}
+html body #cs-order-dialog .cs-geo-status{font-size:12.5px;line-height:1.5;color:#6c7278;margin-top:2px}
+html body #cs-order-dialog .cs-geo-status:empty{display:none}
+html body #cs-order-dialog .cs-geo-ok{color:#185A34;font-weight:700}
+html body #cs-order-dialog .cs-geo-err{color:#9D2424;font-weight:700}
+html body #cs-order-dialog .cs-geo-status a{color:#191c1f;font-weight:800;text-decoration:underline}
+html body #cs-order-dialog .cs-geo-clear{display:inline;margin:0!important;line-height:inherit;background:none;border:0;padding:0!important;min-height:0!important;font-size:12.5px!important;font-weight:800;color:#9D2424;text-decoration:underline;cursor:pointer}
+@media(max-width:380px){html body #cs-order-dialog .cs-geo-btn{width:88px;font-size:11.5px!important}}
