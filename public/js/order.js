@@ -74,6 +74,26 @@
  }
  new MutationObserver(()=>{applyStock();applyLimits()}).observe(document.body,{childList:true,subtree:true});
  let lastRefresh=0;
+ // Prix en cours de chargement : le récapitulatif affiche « calcul... » et la commande reste bloquée tant qu'un prix manque.
+ let priceLoads=0;
+ const CALC='calcul...';
+ function hasPrice(i){return Number(indicative[i.name])>0}
+ function pricesMissing(){return cart.some(i=>!hasPrice(i))}
+ function trackPrices(load){priceLoads++;return Promise.race([load,new Promise(r=>setTimeout(r,15000))]).then(()=>{priceLoads--;refreshSummary()})}
+ function retryPrices(){trackPrices(loadShop(true).then(refreshCatalog));refreshSummary()}
+ function syncSubmit(){submitBtn.disabled=submitting||pricesMissing()}
+ function renderSummary(){
+  const missing=pricesMissing();
+  summary.innerHTML=cart.map(i=>{const ok=hasPrice(i);return `<div class="cs-summary-row cs-summary-product"><span><b>${escapeHtml(i.name)}${i.size?' — taille '+escapeHtml(i.size):''}</b><small>${!ok?'Quantité : '+i.quantity:offerOn(i)?'Prix négocié '+money(i.offerPrice)+(i.quantity>1?' + '+money(indicative[i.name])+' × '+(i.quantity-1):''):money(indicative[i.name])+' × '+i.quantity}</small></span><strong>${ok?money(lineTotal(i)):CALC}</strong></div>`}).join('')
+   +(missing?'':basketSummaryRow()+offerRows('cs-summary-row'))
+   +`<div class="cs-summary-row"><span>Frais de livraison</span><strong${missing||fee()?'':' class="of-win"'}>${missing?CALC:fee()?money(fee()):'Offerte'}</strong></div><div class="cs-summary-row cs-summary-total"><span>Total indicatif</span><strong>${missing?CALC:money(total()+fee())}</strong></div>`
+   +(missing&&!priceLoads?'<p class="cs-cart-sub cs-cart-limit" role="alert">Le prix d’un article n’a pas pu être chargé. Réessayez, ou retirez cet article du panier. <button type="button" class="ng-link" data-retry-prices>Réessayer</button></p>':'');
+  if(payDetails)payDetails.style.display=missing||fee()?'':'none';
+  syncSubmit();
+ }
+ // Ne touche qu'au récapitulatif : les champs déjà remplis par le client sont conservés.
+ function refreshSummary(){if(cart.length&&!submitting&&overlay.classList.contains('cs-open'))renderSummary()}
+ summary.addEventListener('click',e=>{if(e.target.closest('[data-retry-prices]'))retryPrices()});
  function refreshCatalog(){
   lastRefresh=Date.now();return fetch('/api/products',{headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status))).then(d=>{
    (d.products||[]).forEach(p=>{
@@ -88,7 +108,7 @@
    renderCart();
   }).catch(err=>{console.warn('Stock Airtable non chargé :',err);renderCart()});
  }
- refreshCatalog();
+ trackPrices(refreshCatalog());
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastRefresh>300000)refreshCatalog()});
  // ---- Limite de stock : impossible de commander plus que le stock disponible ----
  (function(){const st=document.createElement('style');st.textContent='.cs-limit{background:#B8BEC8!important;color:#fff!important;border-color:#B8BEC8!important;box-shadow:none!important;cursor:not-allowed!important}.cs-limit-note{display:block;margin-top:6px;font:600 12.5px/1.4 Arial,sans-serif;color:#ff624c;background:#fff1ef;border:1px solid #ff624c;border-radius:10px;padding:6px 10px;text-align:center}.cs-cart-limit{color:#ff624c!important;background:#fff1ef;border-radius:8px;padding:5px 8px!important}.cs-cart-controls button.cs-plus-off{opacity:.4;cursor:not-allowed}#cs-limit-toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);z-index:100001;max-width:min(92vw,460px);background:#ff624c;color:#fff;border:1px solid #ff624c;padding:12px 18px;border-radius:14px;font:600 14px/1.45 Arial,sans-serif;text-align:center;opacity:0;pointer-events:none;transition:.2s}#cs-limit-toast.cs-show{opacity:1;transform:translate(-50%,0)}';document.head.appendChild(st)})();
@@ -131,7 +151,7 @@
  window.csSetCart=function(items){cart=Array.isArray(items)?items:[];save()}
  const productImages={};
  function loadShop(fresh){return fetch('/api/catalogue',{headers:{Accept:'application/json'},cache:fresh?'reload':'default'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{shopOffers=d.offers||[];(d.products||[]).forEach(p=>{if(p.sku)skuByName[p.name]=p.sku;if(!products.includes(p.name))products.push(p.name);indicative[p.name]=Number(p.price)||0;promoInfo[p.name]=p;if(p.imageUrl)productImages[p.name]=p.imageUrl});renderCart()}).catch(()=>{})}
- loadShop();
+ trackPrices(loadShop());
  // ---- Prix négocié dans le panier : badge, compte à rebours, lien vers la discussion, « Offre expirée » + Renégocier ----
  function leftTxt(ts){const m=Math.max(1,Math.round((ts-Date.now())/60000));return m>=60?Math.floor(m/60)+' h '+('0'+(m%60)).slice(-2):m+' min'}
  function negoLink(i,label){return '<button type="button" class="ng-link" data-nego-pid="'+escapeHtml(i.offerPid||'')+'" data-nego-name="'+escapeHtml(i.name)+'">'+label+'</button>'}
@@ -179,7 +199,7 @@
   return '';
  }
  function renderCart(){
-  syncCount();applyLimits();
+  syncCount();applyLimits();refreshSummary();
   cartIndicative.textContent='Total : '+money(total()+fee());
   if(!cart.length){cartContent.innerHTML='<div class="cs-cart-empty"><p>Votre panier est vide.</p><span>Ajoutez des produits depuis la boutique pour commencer.</span></div><div class="cs-cart-total"><span>Total indicatif</span><span>0 FCFA</span></div>';return}
   cartContent.innerHTML=cart.map((i,n)=>`<div class="cs-cart-row"><img class="cs-cart-thumb" loading="lazy" decoding="async" src="${productImages[i.name]||''}" alt="${escapeHtml(i.name)}"><div class="cs-cart-info"><div class="cs-cart-name">${escapeHtml(i.name)}</div>${i.size?`<div class="cs-cart-sub">Taille : ${escapeHtml(i.size)}</div>`:''}${offerLines(i)}<div class="cs-cart-sub">Quantité : ${i.quantity} · Sous-total : ${money(lineTotal(i))}</div>${limitLine(i.name)}</div><div class="cs-cart-controls"><span class="cs-qty"><button data-action="minus" data-index="${n}" aria-label="Diminuer">−</button><strong>${i.quantity}</strong><button data-action="plus" data-index="${n}" aria-label="Augmenter"${canAdd(i.name)?'':' disabled aria-disabled="true" class="cs-plus-off"'}>+</button></span><button class="cs-cart-remove" data-action="remove" data-index="${n}" aria-label="Retirer du panier">×</button></div></div>`).join('')+basketNotice()+offerRows('cs-cart-sub of-row')+`${duoHtml()}<div class="ux-sum"><div><span>Articles</span><span>${money(total())}</span></div><div><span>Livraison</span><span>${fee()?money(fee()):'Offerte'}</span></div></div><div class="cs-cart-total"><span>Total</span><span>${money(total()+fee())}</span></div><p class="cs-cart-sub">${shipNote()}</p>`;
@@ -187,7 +207,7 @@
  function showCart(){renderCart();cartOverlay.classList.add('open');cartOverlay.setAttribute('aria-hidden','false');startCd()}
  window.csOpenCart=showCart;
  function closeCart(){stopCd();cartOverlay.classList.remove('open');cartOverlay.setAttribute('aria-hidden','true');document.body.classList.remove('cs-drawer-open')}
- function openCheckout(){if(!cart.length){showCart();return}const over=cart.find(i=>{const s=stockOf(i.name);return s!==null&&i.quantity>s});if(over){showCart();showLimitToast('Stock insuffisant pour « '+over.name+' ». Diminuez la quantité pour continuer.');return}refreshCatalog();closeCart();notice.className='cs-notice';notice.textContent='';summary.innerHTML=cart.map(i=>`<div class="cs-summary-row cs-summary-product"><span><b>${escapeHtml(i.name)}${i.size?' — taille '+escapeHtml(i.size):''}</b><small>${offerOn(i)?'Prix négocié '+money(i.offerPrice)+(i.quantity>1?' + '+money(indicative[i.name])+' × '+(i.quantity-1):''):money(indicative[i.name])+' × '+i.quantity}</small></span><strong>${money(lineTotal(i))}</strong></div>`).join('')+basketSummaryRow()+offerRows('cs-summary-row')+`<div class="cs-summary-row"><span>Frais de livraison</span><strong${fee()?'':' class="of-win"'}>${fee()?money(fee()):'Offerte'}</strong></div><div class="cs-summary-row cs-summary-total"><span>Total indicatif</span><strong>${money(total()+fee())}</strong></div>`;refreshPayBody();overlay.classList.add('cs-open');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';setTimeout(()=>document.getElementById('cs-name').focus(),40)}
+ function openCheckout(){if(!cart.length){showCart();return}const over=cart.find(i=>{const s=stockOf(i.name);return s!==null&&i.quantity>s});if(over){showCart();showLimitToast('Stock insuffisant pour « '+over.name+' ». Diminuez la quantité pour continuer.');return}trackPrices(pricesMissing()?loadShop(true).then(refreshCatalog):refreshCatalog());closeCart();notice.className='cs-notice';notice.textContent='';refreshPayBody();renderSummary();overlay.classList.add('cs-open');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';setTimeout(()=>document.getElementById('cs-name').focus(),40)}
  function showOrderToast(msg,ms){let t=document.getElementById('cs-order-toast');if(!t){t=document.createElement('div');t.id='cs-order-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.body.appendChild(t)}t.textContent='✓ '+msg;t.classList.add('cs-show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('cs-show'),ms||5000)}
  function closeForm(){overlay.classList.remove('cs-open');overlay.setAttribute('aria-hidden','true');document.body.style.overflow='';document.getElementById('cs-cart-launch').focus()}
  function addFromAnchor(a){let found=null,el=a;for(let i=0;el&&i<10;i++,el=el.parentElement){const context=(el.innerText||'').toLowerCase();const matches=products.filter(p=>context.includes(p.toLowerCase()));if(matches.length){found=matches.sort((x,y)=>x.length-y.length)[0];break}}if(!found){alert('Produit non reconnu. Contactez la boutique pour cette référence.');return}if(!canAdd(found)){showLimitToast(limitMsg(found));return}const item=cart.find(i=>i.name===found);if(item){if(item.quantity>=99)return alert('Quantité maximale atteinte.');item.quantity++}else cart.push({name:found,sku:skuByName[found]||'',quantity:1});save();const old=a.textContent;a.textContent='Ajouté au panier ✓';setTimeout(()=>{a.textContent=old},1300)}
@@ -247,12 +267,20 @@
    if(!res.ok||data.ok!==true)throw new Error(data.error||'Envoi impossible. Réessayez dans un instant.');
    setStatus(data.message||'Preuve reçue, merci !',true);input.disabled=true;btn.style.display='none';feesOrder=null}
   catch(err){setStatus(err.message||'Erreur de connexion. Réessayez.',false);btn.disabled=false}}
+ function orderRefHtml(ref){
+  if(!/^[A-Za-z0-9-]{6,60}$/.test(ref||''))return '';
+  return '<div class="cs-fees-ref"><span>Référence de votre commande</span><strong id="cs-fees-ref">'+escapeHtml(ref)+'</strong>'
+   +'<div class="cs-fees-ref-btns"><button type="button" id="cs-fees-ref-copy">Copier</button><a href="/suivi?ref='+encodeURIComponent(ref)+'" target="_blank" rel="noopener">Suivre ma commande</a></div></div>'}
+ async function copyOrderRef(ref){const b=document.getElementById('cs-fees-ref-copy');
+  try{await navigator.clipboard.writeText(ref);b.textContent='Copié ✓'}
+  catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('cs-fees-ref'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Référence sélectionnée : copiez-la'}}
  function showFeesStep(order){feesOrder=order&&order.orderId&&order.proofToken?{orderId:order.orderId,proofToken:order.proofToken}:null;
   const old=document.getElementById('cs-fees');if(old)old.remove();
   const f=document.createElement('div');f.id='cs-fees';f.setAttribute('role','dialog');f.setAttribute('aria-modal','true');f.setAttribute('aria-labelledby','cs-fees-title');
   f.innerHTML='<div class="cs-fees-card">'
    +'<div class="cs-fees-icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>'
    +'<h3 id="cs-fees-title">Merci pour votre commande !</h3>'
+   +orderRefHtml(order&&order.orderReference)
    +'<p>Elle est bien enregistrée. Pour qu’elle soit confirmée et traitée, une dernière étape est nécessaire :</p>'
    +'<ul class="cs-fees-conds">'
    +'<li class="cs-todo"><span class="cs-cond-dot">!</span><div><b>Règlement à l’avance, avant la livraison</b><small>Afin de garantir la bonne préparation de votre commande, nous vous prions de bien vouloir régler, avant la livraison, les <strong>frais de livraison de '+money(DELIVERY_FEE)+'</strong> par Orange Money ou MTN Mobile Money. Vous pouvez aussi régler une partie du montant de votre commande si vous le souhaitez : le solde restera à payer à la livraison.</small></div></li></ul>'
@@ -262,23 +290,15 @@
   document.body.appendChild(f);
   f.addEventListener('click',e=>{if(e.target===f)closeFees()});
   document.getElementById('cs-fees-ok').addEventListener('click',closeFees);
+  const refCopy=document.getElementById('cs-fees-ref-copy');if(refCopy)refCopy.addEventListener('click',()=>copyOrderRef(order.orderReference));
   f.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.cs-pay-copy');if(!c)return;const v=c.getAttribute('data-copy');const ok=()=>{c.textContent='Numéro copié ✓'};try{navigator.clipboard.writeText(v).then(ok,ok)}catch{ok()}});
   const send=document.getElementById('cs-proof-send');if(send)send.addEventListener('click',sendProof);
   f.classList.add('cs-open');f.setAttribute('aria-hidden','false');setTimeout(()=>{const b=document.getElementById('cs-fees-ok');if(b)b.focus({preventScroll:true})},60)}
  let turnstileToken='';let turnstileWidget=null;
  const turnstileKey=(document.querySelector('meta[name="turnstile-site-key"]')||{}).content||'';
- function orderRefHtml(ref){
-  if(!/^[A-Za-z0-9-]{6,60}$/.test(ref||''))return '';
-  return '<div class="cs-fees-ref"><span>Référence de votre commande</span><strong id="cs-fees-ref">'+escapeHtml(ref)+'</strong>'
-   +'<div class="cs-fees-ref-btns"><button type="button" id="cs-fees-ref-copy">Copier</button><a href="/suivi?ref='+encodeURIComponent(ref)+'" target="_blank" rel="noopener">Suivre ma commande</a></div></div>'}
- async function copyOrderRef(ref){const b=document.getElementById('cs-fees-ref-copy');
-  try{await navigator.clipboard.writeText(ref);b.textContent='Copié ✓'}
-  catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('cs-fees-ref'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Référence sélectionnée : copiez-la'}}
  function resetTurnstile(){turnstileToken='';try{if(window.turnstile&&turnstileWidget!==null)window.turnstile.reset(turnstileWidget)}catch{}}
  if(turnstileKey){const box=document.getElementById('cs-turnstile');if(box){window.csTurnstileReady=()=>{turnstileWidget=window.turnstile.render(box,{sitekey:turnstileKey,callback:t=>{turnstileToken=t},'expired-callback':()=>{turnstileToken=''},'error-callback':()=>{turnstileToken=''}})};const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=csTurnstileReady';s.async=true;s.defer=true;document.head.appendChild(s)}}
- form.addEventListener('submit',async e=>{e.preventDefault();notice.className='cs-notice';notice.textContent='';if(submitting||!form.reportValidity())return;if(!cart.length){notice.className='cs-notice cs-error';notice.textContent='Votre panier est vide.';return}if(turnstileKey&&!turnstileToken){notice.className='cs-notice cs-error';notice.textContent='Vérification anti-robot en cours, réessayez dans un instant.';return}const fd=new FormData(form);const payload={name:fd.get('name'),phone:fd.get('phone'),city:fd.get('city'),items:cart.map(i=>({name:i.name,sku:i.sku||skuByName[i.name]||'',quantity:i.quantity,size:i.size||'',offer:offerOn(i)?i.offer:''})),basketOffer:(basketOffer()||{}).code||'',requestKey:getRequestKey(),source:fd.get('source'),reception:fd.get('reception'),payment:fd.get('payment'),address:fd.get('address'),gps:fd.get('gps')||'',website:fd.get('website'),turnstileToken:turnstileToken,expectedSubtotal:total()};const cod=isCod(payload.payment);const proofInput=document.getElementById('cs-inline-proof');const proofFile=fee()&&proofInput&&proofInput.files&&proofInput.files[0]||null;if(proofFile&&!/^image\//.test(proofFile.type||'')){if(payDetails)payDetails.open=true;notice.className='cs-notice cs-error';notice.textContent='La preuve de paiement doit être une image (capture d’écran JPG ou PNG).';return}submitting=true;submitBtn.disabled=true;submitBtn.textContent='Envoi en cours…';
- try{const res=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await res.json().catch(()=>({}));if(data.offersChanged)loadShop(true);if(!res.ok||data.ok!==true)throw new Error(data.error||'Impossible de confirmer l’enregistrement de la commande.');rememberOrder(data.orderReference,payload.phone,payload.items,total()+(data.deliveryFee===0?0:DELIVERY_FEE));try{const bo=basketOffer(),np=cart.filter(i=>offerOn(i)&&i.offerPid).map(i=>i.offerPid);if(bo){np.push(bo.pid);window.nsBasket.clear()}if(np.length&&typeof window.nsNegoOrdered==='function')window.nsNegoOrdered(np)}catch(e){}if(window.csSaveLastDelivery)window.csSaveLastDelivery(payload);cart=[];save();sessionStorage.removeItem('cs_checkout_key');let proofOk=false;if(proofFile&&data.orderId&&data.proofToken){submitBtn.textContent='Envoi de la preuve…';try{await postProof(proofFile,data.orderId,data.proofToken);proofOk=true}catch(pe){proofOk=false}}form.reset();if(payDetails)payDetails.open=false;notice.className='cs-notice';notice.textContent='';submitBtn.textContent='Envoyer ma commande';closeCart();closeForm();(proofOk?showOrderToast('Commande envoyée et preuve de paiement reçue. Merci !',6000):proofFile&&!cod?showOrderToast('Commande envoyée, mais la capture n’a pas pu être envoyée : écris-nous sur WhatsApp pour la transmettre.',7000):data.deliveryFee===0?showOrderToast('Commande envoyée, livraison offerte. Nous la confirmons très vite.',7000):cod?showFeesStep(data):showOrderToast(data.message||'Commande envoyée. Nous vous livrerons bientôt.'))}catch(err){notice.className='cs-notice cs-error';notice.textContent=err.message||'Erreur de connexion. Réessayez après vérification.';submitBtn.textContent='Réessayer'}finally{submitting=false;submitBtn.disabled=false;resetTurnstile()}
+ form.addEventListener('submit',async e=>{e.preventDefault();notice.className='cs-notice';notice.textContent='';if(submitting||!form.reportValidity())return;if(!cart.length){notice.className='cs-notice cs-error';notice.textContent='Votre panier est vide.';return}if(pricesMissing()){renderSummary();return}if(turnstileKey&&!turnstileToken){notice.className='cs-notice cs-error';notice.textContent='Vérification anti-robot en cours, réessayez dans un instant.';return}const fd=new FormData(form);const payload={name:fd.get('name'),phone:fd.get('phone'),city:fd.get('city'),items:cart.map(i=>({name:i.name,sku:i.sku||skuByName[i.name]||'',quantity:i.quantity,size:i.size||'',offer:offerOn(i)?i.offer:''})),basketOffer:(basketOffer()||{}).code||'',requestKey:getRequestKey(),source:fd.get('source'),reception:fd.get('reception'),payment:fd.get('payment'),address:fd.get('address'),gps:fd.get('gps')||'',website:fd.get('website'),turnstileToken:turnstileToken,expectedSubtotal:total()};const cod=isCod(payload.payment);const proofInput=document.getElementById('cs-inline-proof');const proofFile=fee()&&proofInput&&proofInput.files&&proofInput.files[0]||null;if(proofFile&&!/^image\//.test(proofFile.type||'')){if(payDetails)payDetails.open=true;notice.className='cs-notice cs-error';notice.textContent='La preuve de paiement doit être une image (capture d’écran JPG ou PNG).';return}submitting=true;submitBtn.disabled=true;submitBtn.textContent='Envoi en cours…';
+ try{const res=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await res.json().catch(()=>({}));if(data.offersChanged)loadShop(true);if(!res.ok||data.ok!==true)throw new Error(data.error||'Impossible de confirmer l’enregistrement de la commande.');rememberOrder(data.orderReference,payload.phone,payload.items,total()+(data.deliveryFee===0?0:DELIVERY_FEE));try{const bo=basketOffer(),np=cart.filter(i=>offerOn(i)&&i.offerPid).map(i=>i.offerPid);if(bo){np.push(bo.pid);window.nsBasket.clear()}if(np.length&&typeof window.nsNegoOrdered==='function')window.nsNegoOrdered(np)}catch(e){}if(window.csSaveLastDelivery)window.csSaveLastDelivery(payload);cart=[];save();sessionStorage.removeItem('cs_checkout_key');let proofOk=false;if(proofFile&&data.orderId&&data.proofToken){submitBtn.textContent='Envoi de la preuve…';try{await postProof(proofFile,data.orderId,data.proofToken);proofOk=true}catch(pe){proofOk=false}}form.reset();if(payDetails)payDetails.open=false;notice.className='cs-notice';notice.textContent='';submitBtn.textContent='Envoyer ma commande';closeCart();closeForm();(proofOk?showOrderToast('Commande envoyée et preuve de paiement reçue. Merci !',6000):proofFile&&!cod?showOrderToast('Commande envoyée, mais la capture n’a pas pu être envoyée : écris-nous sur WhatsApp pour la transmettre.',7000):data.deliveryFee===0?showOrderToast('Commande envoyée, livraison offerte. Nous la confirmons très vite.',7000):cod?showFeesStep(data):showOrderToast(data.message||'Commande envoyée. Nous vous livrerons bientôt.'))}catch(err){notice.className='cs-notice cs-error';notice.textContent=err.message||'Erreur de connexion. Réessayez après vérification.';submitBtn.textContent='Réessayer'}finally{submitting=false;syncSubmit();resetTurnstile()}
  });renderCart();
 })();
-   +orderRefHtml(order&&order.orderReference)
-  const refCopy=document.getElementById('cs-fees-ref-copy');if(refCopy)refCopy.addEventListener('click',()=>copyOrderRef(order.orderReference));
