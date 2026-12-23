@@ -258,7 +258,7 @@ html body .history-clear[hidden]{display:none}
  </section>
 </main>
 <script>(function(){try{var c=JSON.parse(localStorage.getItem("cs_cart_v1")||"[]"),n=0;(Array.isArray(c)?c:[]).forEach(function(i){n+=Math.max(0,Number(i&&i.quantity)||0)});var b=document.getElementById("track-cart-count");if(b&&n>0){b.textContent=n>99?"99+":String(n);b.hidden=false}}catch(e){}})();</script>
-<script src="/js/track.js?v=15-nv-ux" charset="utf-8"></script>
+<script src="/js/track.js?v=16-oc" charset="utf-8"></script>
 <script>(function(){var B=window.BRAND||{};if(B.name){document.title='Suivi de commande | '+B.name;document.querySelectorAll('[data-brand-name]').forEach(function(e){e.textContent=B.name});var m=document.getElementById('track-brand-mark');if(m&&B.logoSvg)m.innerHTML=B.logoSvg;var wa=document.getElementById('track-wa');if(wa){var num=String((B.payment&&B.payment.whatsapp)||'237000000000').replace(/\D/g,'')||'237000000000';wa.href='https://wa.me/'+num+'?text='+encodeURIComponent('Bonjour, je voudrais un renseignement.')} }})();</script>
 <script src="/js/redesign.js?v=1-nv" charset="utf-8"></script>
 <script src="/js/header-pages.js?v=1-nv" charset="utf-8"></script>
@@ -281,8 +281,9 @@ html body .history-clear[hidden]{display:none}
 html body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g),html body *:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g),html body *:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g)::before,html body *:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g)::after{font-family:Poppins,system-ui,sans-serif!important}</style>
 <style>/* Page de suivi : gras réservé à l'essentiel */
 html body .wrap:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f),html body .wrap *:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f){font-weight:400!important}
-html body .wrap :is(h1,h2,h3,.page-title,.history-copy strong,.history-copy strong *,.hist-total,.status-panel strong):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f){font-weight:700!important}
+html body .wrap :is(h1,h2,h3,.page-title,.history-copy strong,.history-copy strong *,.hist-total,.oc-b,.status-panel strong):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f){font-weight:700!important}
 </style>
+<link rel="stylesheet" href="/css/suivi-order.css?v=1">
 <link rel="stylesheet" href="/css/footer.css?v=1">
 <script src="/js/footer.js?v=1" charset="utf-8"></script>
 </body>

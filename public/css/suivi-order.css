@@ -1,0 +1,42 @@
+/* NordShop — page de suivi : fiche de commande */
+html body .history-list{display:grid;gap:14px}
+html body .history-panel{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+html body .oc{background:#fff;border:1px solid #ece4dc;border-radius:18px;padding:16px;min-width:0;color:#1e1b18}
+html body .oc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+html body .oc-id{display:flex;flex-direction:column;gap:2px;min-width:0}
+html body .oc-ref{font-size:14px;overflow-wrap:anywhere;color:#1e1b18}
+html body .oc-tag{font-size:12px;color:#d94a37}
+html body .oc-muted{font-size:13px;color:#756d66;white-space:nowrap}
+html body .wrap .oc-del{display:inline-flex;align-items:center;gap:6px;width:auto;min-width:40px;height:40px;margin:0;padding:0 10px;justify-content:center;border:0;border-radius:999px;background:transparent;color:#756d66;font:inherit;font-size:13px;cursor:pointer}
+html body .wrap .oc-del.is-armed{background:#B3261E;color:#fff}
+html body .oc-status{margin:12px 0;padding:14px;border-radius:14px;background:#edf7f2}
+html body .oc-status.is-bad{background:#fbe9e7}
+html body .oc-now{font-size:20px;line-height:1.25;color:#17704f}
+html body .is-bad .oc-now{color:#B3261E}
+html body .oc-msg{font-size:13.5px;color:#4d4742;margin-top:2px}
+html body .oc-bar{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:12px 0 6px}
+html body .oc-bar i{height:8px;border-radius:4px;background:#cfe3d9}
+html body .oc-bar i.on{background:#27966c}
+html body .oc-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:12.5px;color:#4d4742}
+html body .oc-more summary{margin-top:10px;font-size:13px;color:#17704f;text-decoration:underline;cursor:pointer;min-height:24px}
+html body .oc-more ol{list-style:none;margin:8px 0 0;padding:0}
+html body .oc-more li{position:relative;display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;padding:6px 0 6px 24px;font-size:13.5px;color:#756d66}
+html body .oc-more li::before{content:"";position:absolute;left:2px;top:10px;width:11px;height:11px;border-radius:50%;background:#cfe3d9}
+html body .oc-more li.on{color:#1e1b18}
+html body .oc-more li.on::before{background:#27966c}
+html body .oc-more li.now::before{box-shadow:0 0 0 4px rgba(39,150,108,.25)}
+html body .oc-more small{font-size:12px;color:#756d66}
+html body .oc-items{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+html body .oc-items li{display:flex;align-items:center;gap:10px;font-size:14px}
+html body .oc-items img,html body .oc-noimg{flex:0 0 44px;width:44px;height:44px;object-fit:contain;border-radius:10px;background:#f7f3ee}
+html body .oc-name{flex:1;min-width:0;overflow-wrap:anywhere}
+html body .oc-total{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid #ece4dc;font-size:13px;color:#756d66}
+html body .oc-total .oc-b{font-size:17px;color:#1e1b18;white-space:nowrap}
+html body .oc-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+html body .oc-pay{font-size:13px;padding:6px 11px;border-radius:999px;background:#fdf0d8;color:#8a5a00}
+html body .oc-pay.is-paid{background:#e2f5e9;color:#176b37}
+html body .wrap .oc-doc{margin-left:auto;padding:10px 16px;border-radius:999px;background:#ff624c;color:#fff;font-size:13px}
+/* mode sombre : segments restants et texte d'état lisibles */
+html.ns-dark body .oc .oc-bar i:not(.on){background:#4a4d55!important}
+html.ns-dark body .oc .oc-now,html.ns-dark body .oc .oc-more summary{color:#5fd0a3!important}
+html.ns-dark body .oc.oc .is-bad .oc-now{color:#ff8a80!important}

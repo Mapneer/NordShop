@@ -10,33 +10,6 @@
   var selectedBox = document.getElementById('selected-order');
   var recentOrders = [];
   var statusByRef = {};
-  var MINI_SHORT = ['Reçue', 'Frais\nvérifiés', 'Confirmée', 'En\npréparation', 'En\nlivraison', 'Livrée'];
-  var MINI_FULL = ['Commande reçue', 'Frais vérifiés', 'Confirmée', 'En préparation', 'En livraison', 'Livrée'];
-  function miniTracker(ref) { return miniTrackerFor(statusByRef[String(ref || '').toUpperCase()]); }
-  function miniTrackerFor(d) {
-    if (!d) return null;
-    var box = document.createElement('div');
-    box.className = 'mini-track';
-    var st = String(d.orderStatus || '').trim();
-    var bad = st === 'Annulée' ? 'Commande annulée' : st === 'Rejetée' ? 'Commande rejetée'
-      : (d.deliveryStatus === 'Retournée' ? 'Commande retournée' : (d.deliveryStatus === 'Échec' ? 'Livraison non aboutie' : ''));
-    if (bad) { var c = document.createElement('div'); c.className = 'mini-foot cancel'; c.textContent = bad; box.appendChild(c); return box; }
-    var idx = stepIndex(d);
-    var ol = document.createElement('ol');
-    ol.className = 'mini-stepper';
-    MINI_SHORT.forEach(function (label, i) {
-      var li = document.createElement('li');
-      li.className = 'mini-step ' + (i <= idx ? 'done' : 'pending') + (i === idx ? ' now' : '');
-      var lab = document.createElement('span'); lab.className = 'mini-lab'; lab.textContent = label;
-      var dot = document.createElement('span'); dot.className = 'mini-dot'; dot.textContent = i <= idx ? '✓' : '';
-      li.appendChild(lab); li.appendChild(dot); ol.appendChild(li);
-    });
-    box.appendChild(ol);
-    var foot = document.createElement('div'); foot.className = 'mini-foot';
-    foot.textContent = 'Étape ' + (idx + 1) + '/6 · ' + MINI_FULL[idx];
-    box.appendChild(foot);
-    return box;
-  }
   // Un seul appel par numéro (4 derniers chiffres) : la réponse contient toutes les commandes du client.
   function loadStatuses() {
     var groups = {};
@@ -71,122 +44,122 @@
         if (seenGroups[key]) return;
         seenGroups[key] = true;
         var first = recentOrders.filter(function (x) { return String(x.ref).toUpperCase() === String(g.references[0]).toUpperCase(); })[0] || o;
-        cards.push({ order: first, refs: g.references, items: g.items || o.items || [], amount: g.total, docs: g.documents || {}, data: Object.assign({}, d, g.status || {}), grouped: true });
+        cards.push({ order: first, refs: g.references, items: g.items || o.items || [], amount: g.total, docs: g.documents || {}, data: Object.assign({}, d, g.status || {}), date: g.date, grouped: true });
       } else {
         cards.push({ order: o, refs: [o.ref], items: o.items || [], amount: o.amount, docs: (d && d.documents) || {}, data: d, grouped: false });
       }
     });
-    cards.forEach(function (c, index) {
-      var o = c.order;
-      var link = document.createElement('button');
-      link.type = 'button';
-      link.className = 'history-item';
-      link.setAttribute('aria-pressed', 'false');
-      link.addEventListener('click', function () { selectRecentOrder(o, link); });
-      var orderItems = Array.isArray(c.items) ? c.items : [];
-      var thumbs = document.createElement('div');
-      thumbs.className = 'history-thumbs';
-      var visibleItems = orderItems.slice(0, 3);
-      if (visibleItems.length) {
-        visibleItems.forEach(function (item) {
-          var imageUrl = item && (item.imageUrl || item.image || item.photoUrl || item.image_url);
-          if (imageUrl) {
-            var img = document.createElement('img');
-            img.className = 'history-thumb';
-            img.src = imageUrl;
-            img.alt = item.name ? 'Photo de ' + item.name : 'Article commandé';
-            img.loading = 'lazy';
-            img.onerror = function () { img.replaceWith(makeImagePlaceholder()); };
-            thumbs.appendChild(img);
-          } else { thumbs.appendChild(makeImagePlaceholder()); }
-        });
-        if (orderItems.length > 3) {
-          var more = document.createElement('span');
-          more.className = 'history-thumb-more';
-          more.textContent = '+' + (orderItems.length - 3);
-          thumbs.appendChild(more);
-        }
-      } else { thumbs.appendChild(makeImagePlaceholder()); }
-      link.appendChild(thumbs);
-      var copy = document.createElement('div');
-      copy.className = 'history-copy';
-      var title = document.createElement('strong');
-      if (c.grouped) {
-        var refsBox = document.createElement('span');
-        refsBox.className = 'grp-refs';
-        var badge = document.createElement('span');
-        badge.className = 'grp-badge';
-        badge.textContent = 'Livraison regroupée · ' + c.refs.length + ' commandes';
-        title.appendChild(badge);
-        c.refs.forEach(function (r) { var b = document.createElement('b'); b.textContent = r; refsBox.appendChild(b); });
-        title.appendChild(refsBox);
-      } else {
-        title.appendChild(document.createTextNode('Commande récente ' + (index + 1)));
-        var refSpan = document.createElement('span'); refSpan.className = 'ref-nw'; refSpan.textContent = o.ref; title.appendChild(refSpan);
-      }
-      var date = document.createElement('span');
-      date.textContent = new Date(Number(o.at) || Date.now()).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-      copy.appendChild(title);
-      copy.appendChild(date);
-      var details = document.createElement('span');
-      details.textContent = orderItems.length
-        ? orderItems.map(function (item) { return String(item.name || 'Article') + ' × ' + Math.max(1, Number(item.quantity) || 1); }).join(' · ')
-        : 'Détails de cette commande non disponibles';
-      copy.appendChild(details);
-      if (c.amount !== null && c.amount !== undefined && Number.isFinite(Number(c.amount))) {
-        var amount = document.createElement('span');
-        amount.className = 'hist-total';
-        amount.textContent = (c.grouped ? 'Total regroupé : ' : 'Montant indicatif (livraison incluse) : ') + new Intl.NumberFormat('fr-FR').format(Number(c.amount)) + ' FCFA';
-        copy.appendChild(amount);
-      }
-      link.appendChild(copy);
-      var mini = c.grouped ? miniTrackerFor(c.data) : miniTracker(o.ref);
-      if (mini) link.appendChild(mini);
-      // Facture disponible directement dans la liste.
-      var inv = c.docs && c.docs.invoice;
-      if (inv && inv.url) {
-        var wrap = document.createElement('div');
-        wrap.className = 'history-doc-row';
-        wrap.style.gridColumn = '1/-1';
-        var a = document.createElement('a');
-        a.className = 'hist-doc'; a.href = inv.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-        a.textContent = 'Télécharger la facture';
-        a.addEventListener('click', function (ev) { ev.stopPropagation(); });
-        wrap.appendChild(a);
-        if (c.data && c.data.invoicePaymentStatus) {
-          var invoiceState = document.createElement('span');
-          invoiceState.className = 'invoice-payment-state ' + (c.data.invoicePaymentStatus === 'Payé' ? 'is-paid' : 'is-due');
-          invoiceState.textContent = 'Facture : ' + c.data.invoicePaymentStatus;
-          wrap.appendChild(invoiceState);
-        }
-        link.appendChild(wrap);
-      }
-      // Carte + bouton « Supprimer » (supprime seulement l'entrée de cet appareil, pas la commande elle-même).
-      var cardWrap = document.createElement('div');
-      cardWrap.className = 'history-card';
-      cardWrap.appendChild(link);
-      var del = document.createElement('button');
+    cards.forEach(function (c) {
+      var o = c.order, d = c.data;
+      var card = el('article', 'oc');
+      var head = el('div', 'oc-head');
+      var id = el('div', 'oc-id');
+      if (c.grouped) id.appendChild(el('span', 'oc-tag', 'Livraison regroupée · ' + c.refs.length + ' commandes'));
+      c.refs.forEach(function (r) { id.appendChild(el('span', 'oc-ref', r)); });
+      id.appendChild(el('span', 'oc-muted', new Date(Number(o.at) || Date.now()).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })));
+      head.appendChild(id);
+      var del = el('button', 'oc-del');
       del.type = 'button';
-      del.className = 'history-del';
       del.innerHTML = TRASH_SVG;
-      del.setAttribute('aria-label', 'Supprimer cette commande de la liste');
-      del.title = 'Supprimer cette commande';
+      del.setAttribute('aria-label', 'Retirer cette commande de la liste');
+      del.title = 'Retirer de la liste';
       var armTimer = null;
       del.addEventListener('click', function () {
         if (!del.dataset.arm) {
-          del.dataset.arm = '1';
-          del.innerHTML = TRASH_SVG + '<span>Confirmer ?</span>';
-          del.classList.add('is-armed');
+          del.dataset.arm = '1'; del.innerHTML = TRASH_SVG + '<span>Retirer ?</span>'; del.classList.add('is-armed');
           armTimer = setTimeout(function () { del.dataset.arm = ''; del.innerHTML = TRASH_SVG; del.classList.remove('is-armed'); }, 4000);
           return;
         }
         clearTimeout(armTimer);
         removeOrders(c.refs);
       });
-      cardWrap.appendChild(del);
-      historyBox.appendChild(cardWrap);
+      head.appendChild(del);
+      card.appendChild(head);
+
+      if (d) card.appendChild(statusBlock(d, c.date));
+
+      var items = Array.isArray(c.items) ? c.items : [];
+      var list = el('ul', 'oc-items');
+      items.forEach(function (item) {
+        var li = el('li', '');
+        var url = item && (item.imageUrl || item.image || item.photoUrl || item.image_url);
+        if (url) {
+          var img = el('img', ''); img.src = url; img.alt = ''; img.loading = 'lazy';
+          img.onerror = function () { img.replaceWith(el('span', 'oc-noimg')); };
+          li.appendChild(img);
+        } else li.appendChild(el('span', 'oc-noimg'));
+        li.appendChild(el('span', 'oc-name', String(item.name || 'Article')));
+        li.appendChild(el('span', 'oc-muted', '× ' + Math.max(1, Number(item.quantity) || 1)));
+        list.appendChild(li);
+      });
+      if (!items.length) list.appendChild(el('li', 'oc-muted', 'Détails de cette commande non disponibles'));
+      card.appendChild(list);
+
+      if (c.amount !== null && c.amount !== undefined && Number.isFinite(Number(c.amount))) {
+        var total = el('div', 'oc-total');
+        total.appendChild(el('span', '', c.grouped ? 'Total regroupé' : 'Total indicatif, livraison incluse'));
+        total.appendChild(el('span', 'oc-b', new Intl.NumberFormat('fr-FR').format(Number(c.amount)) + ' FCFA'));
+        card.appendChild(total);
+      }
+      var inv = c.docs && c.docs.invoice;
+      if (inv && inv.url) {
+        var foot = el('div', 'oc-foot');
+        if (d && d.invoicePaymentStatus) foot.appendChild(el('span', 'oc-pay ' + (d.invoicePaymentStatus === 'Payé' ? 'is-paid' : 'is-due'), 'Facture : ' + d.invoicePaymentStatus));
+        var a = el('a', 'oc-doc', 'Télécharger la facture');
+        a.href = inv.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        foot.appendChild(a);
+        card.appendChild(foot);
+      }
+      historyBox.appendChild(card);
     });
     syncClearButton();
+  }
+  // Bloc d'état : l'étape en cours en grand, une barre à 6 segments, le détail à la demande.
+  var openSteps = {};
+  function statusBlock(d, orderDate) {
+    var box = el('div', 'oc-status');
+    var st = String(d.orderStatus || '').trim();
+    var bad = st === 'Annulée' ? 'Commande annulée' : st === 'Rejetée' || d.stage === 'Rejetée' ? 'Commande rejetée'
+      : d.deliveryStatus === 'Retournée' || d.receipt === 'Retournée' ? 'Commande retournée'
+      : d.deliveryStatus === 'Échec' ? 'Livraison non aboutie' : '';
+    if (bad) {
+      box.className += ' is-bad';
+      box.appendChild(el('div', 'oc-now oc-b', bad));
+      box.appendChild(el('div', 'oc-msg', 'Contactez-nous sur WhatsApp pour la suite.'));
+      return box;
+    }
+    var idx = stepIndex(d);
+    var MSG = ['Votre commande a bien été enregistrée.', 'Les frais de livraison sont validés.', 'Votre commande est confirmée.', 'Nous préparons votre colis.', 'Votre colis est en route.', 'Merci pour votre commande !'];
+    var msgText = MSG[idx];
+    if (idx === 0 && d.feeState === 'À vérifier') msgText = 'Preuve de paiement reçue, vérification en cours.';
+    if (idx === 0 && d.feeState === 'Échoué') msgText = 'Preuve de paiement non validée : contactez-nous sur WhatsApp.';
+    box.appendChild(el('div', 'oc-now oc-b', STEPS[idx]));
+    box.appendChild(el('div', 'oc-msg', msgText));
+    var bar = el('div', 'oc-bar');
+    bar.setAttribute('role', 'img');
+    bar.setAttribute('aria-label', 'Étape ' + (idx + 1) + ' sur 6');
+    STEPS.forEach(function (_, i) { bar.appendChild(el('i', i <= idx ? 'on' : '')); });
+    box.appendChild(bar);
+    var meta = el('div', 'oc-meta');
+    meta.appendChild(el('span', '', 'Étape ' + (idx + 1) + ' sur 6'));
+    if (idx < 5) meta.appendChild(el('span', '', 'Ensuite : ' + STEPS[idx + 1]));
+    box.appendChild(meta);
+    var more = el('details', 'oc-more');
+    var key = String(d.reference || '');
+    more.open = openSteps[key] !== false;
+    more.addEventListener('toggle', function () { openSteps[key] = more.open; });
+    more.appendChild(el('summary', '', 'Historique de la commande'));
+    var ol = el('ol', '');
+    var dates = [orderDate || d.date, '', d.confirmedAt, d.preparingAt, d.deliveringAt, d.deliveredAt];
+    STEPS.forEach(function (label, i) {
+      var li = el('li', (i <= idx ? 'on' : '') + (i === idx ? ' now' : ''));
+      li.appendChild(el('span', '', label));
+      if (i <= idx && dates[i]) li.appendChild(el('small', '', fmtDate(dates[i])));
+      ol.appendChild(li);
+    });
+    more.appendChild(ol);
+    box.appendChild(more);
+    return box;
   }
   // Suppression des commandes récentes mémorisées sur cet appareil (localStorage « cs_orders_v1 »).
   function removeOrders(refs) {
@@ -226,41 +199,6 @@
       renderRecentHistory();
     });
   })();
-  function selectRecentOrder(order, button) {
-    Array.prototype.forEach.call(historyBox.querySelectorAll('.history-item'), function (item) { item.setAttribute('aria-pressed', item === button ? 'true' : 'false'); });
-    // La sélection d'une commande récente lance son suivi directement.
-    // Le formulaire du bas reste indépendant pour une recherche manuelle.
-    msg.textContent = '';
-    result.textContent = '';
-    if (selectedBox) {
-      selectedBox.className = 'selected-order';
-      selectedBox.textContent = '';
-      var first = (order.items || [])[0] || {};
-      var imageUrl = first.imageUrl || first.image || first.photoUrl || first.image_url;
-      if (imageUrl) { var photo = document.createElement('img'); photo.src = imageUrl; photo.alt = first.name ? 'Photo de ' + first.name : 'Article commandé'; photo.onerror = function () { photo.remove(); }; selectedBox.appendChild(photo); }
-      var summary = document.createElement('div');
-      var name = document.createElement('strong'); name.textContent = order.ref || 'Commande'; summary.appendChild(name);
-      var desc = document.createElement('span'); desc.textContent = (order.items || []).map(function (i) { return String(i.name || 'Article') + ' × ' + Math.max(1, Number(i.quantity) || 1); }).join(' · ') || 'Détails des articles non disponibles'; summary.appendChild(desc);
-      selectedBox.appendChild(summary);
-    }
-    if (/^\d{4}$/.test(order.last4 || '')) {
-      lookupOrder(order.ref, order.last4);
-    } else {
-      // Cas d'une ancienne entrée locale qui ne contient pas les 4 chiffres.
-      // On préremplit seulement la référence pour faciliter la recherche manuelle.
-      document.getElementById('ref').value = order.ref || '';
-      if (selectedBox) {
-        var hint = el('div', 'note', 'Pour cette ancienne commande, saisis les quatre derniers chiffres du téléphone dans le formulaire en bas de page afin de consulter son état.');
-        selectedBox.appendChild(hint);
-      }
-    }
-  }
-  function makeImagePlaceholder() {
-    var box = document.createElement('div');
-    box.className = 'history-thumb-placeholder';
-    box.textContent = 'Photo article';
-    return box;
-  }
   try {
     var savedOrders = JSON.parse(localStorage.getItem('cs_orders_v1') || '[]');
     recentOrders = Array.isArray(savedOrders) ? savedOrders.filter(function (o) { return o && /^[A-Za-z0-9-]{6,60}$/.test(o.ref || ''); }).slice(0, 10) : [];
