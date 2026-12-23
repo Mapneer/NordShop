@@ -159,6 +159,7 @@ async function listAirtableRecords(tableId, formula) {
 }
 
 async function telegram(method, payload, form) {
+  payload = require('../../lib/telegram-boutons').habiller(method, payload, form);
   const token = process.env.TELEGRAM_LIVRAISON_BOT_TOKEN;
   if (!token) throw new Error('Bot Livraison non configuré (TELEGRAM_LIVRAISON_BOT_TOKEN).');
   const controller = new AbortController();
@@ -467,14 +468,14 @@ function renderMenu(actor) {
   const buttons = [];
   if (can(actor, 'paiements')) buttons.push({ text: BUTTON_LABELS.paiements, callback_data: 'm:paiements' });
   if (can(actor, 'encaissement')) buttons.push({ text: BUTTON_LABELS.encaissement, callback_data: 'm:encaissement' });
-  if (can(actor, 'regroupement')) buttons.push({ text: BUTTON_LABELS.regroupement, callback_data: 'm:regroupement' });
-  if (can(actor, 'stock_bas')) buttons.push({ text: BUTTON_LABELS.stock_bas, callback_data: 'm:stock_bas' });
-  if (can(actor, 'recherche')) buttons.push({ text: BUTTON_LABELS.recherche, callback_data: 'm:recherche_produit' });
-  if (can(actor, 'bilan')) buttons.push({ text: BUTTON_LABELS.bilan, callback_data: 'm:bilan' });
   if (can(actor, 'preparation')) buttons.push({ text: BUTTON_LABELS.preparation, callback_data: 'm:preparation' });
   if (can(actor, 'livraisons')) buttons.push({ text: seesAll(actor) ? BUTTON_LABELS.livraisonsToutes : BUTTON_LABELS.livraisonsMes, callback_data: 'm:livraisons' });
+  if (can(actor, 'regroupement')) buttons.push({ text: BUTTON_LABELS.regroupement, callback_data: 'm:regroupement' });
+  if (can(actor, 'stock_bas')) buttons.push({ text: BUTTON_LABELS.stock_bas, callback_data: 'm:stock_bas' });
   if (can(actor, 'livraisons') || seesAll(actor)) buttons.push({ text: BUTTON_LABELS.remise, callback_data: 'm:remise' });
   if (can(actor, 'livraisons') || can(actor, 'preparation')) buttons.push({ text: BUTTON_LABELS.fiches, callback_data: 'm:fiches' });
+  if (can(actor, 'recherche')) buttons.push({ text: BUTTON_LABELS.recherche, callback_data: 'm:recherche_produit' });
+  if (can(actor, 'bilan')) buttons.push({ text: BUTTON_LABELS.bilan, callback_data: 'm:bilan' });
   buttons.push({ text: BUTTON_LABELS.actualiser, callback_data: 'm:actualiser' });
   const rows = [];
   for (let i = 0; i < buttons.length; i += 2) rows.push(buttons.slice(i, i + 2));
@@ -490,14 +491,14 @@ function persistentKeyboard(actor) {
   const parts = [];
   if (can(actor, 'paiements')) parts.push({ text: BUTTON_LABELS.paiements });
   if (can(actor, 'encaissement')) parts.push({ text: BUTTON_LABELS.encaissement });
-  if (can(actor, 'regroupement')) parts.push({ text: BUTTON_LABELS.regroupement });
-  if (can(actor, 'stock_bas')) parts.push({ text: BUTTON_LABELS.stock_bas });
-  if (can(actor, 'recherche')) parts.push({ text: BUTTON_LABELS.recherche });
-  if (can(actor, 'bilan')) parts.push({ text: BUTTON_LABELS.bilan });
   if (can(actor, 'preparation')) parts.push({ text: BUTTON_LABELS.preparation });
   if (can(actor, 'livraisons')) parts.push({ text: seesAll(actor) ? BUTTON_LABELS.livraisonsToutes : BUTTON_LABELS.livraisonsMes });
+  if (can(actor, 'regroupement')) parts.push({ text: BUTTON_LABELS.regroupement });
+  if (can(actor, 'stock_bas')) parts.push({ text: BUTTON_LABELS.stock_bas });
   if (can(actor, 'livraisons') || seesAll(actor)) parts.push({ text: BUTTON_LABELS.remise });
   if (can(actor, 'livraisons') || can(actor, 'preparation')) parts.push({ text: BUTTON_LABELS.fiches });
+  if (can(actor, 'recherche')) parts.push({ text: BUTTON_LABELS.recherche });
+  if (can(actor, 'bilan')) parts.push({ text: BUTTON_LABELS.bilan });
   parts.push({ text: BUTTON_LABELS.actualiser });
   return {
     keyboard: [[{ text: KB_MENU }], ...chunkOf(parts, 2)],

@@ -120,6 +120,7 @@ const io = {
     }
   },
   async telegram(method, payload) {
+    payload = require('../../lib/telegram-boutons').habiller(method, payload);
     const token = process.env.TELEGRAM_COMPTA_BOT_TOKEN;
     if (!token) throw new Error('Bot comptable non configuré.');
     const res = await fetch(`${TELEGRAM_API}/bot${token}/${method}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });

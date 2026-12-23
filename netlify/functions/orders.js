@@ -412,6 +412,7 @@ async function airtableUpload(recordId, fieldId, payload) {
 // Sans lui, l'ancien jeton TELEGRAM_BOT_TOKEN reste utilisé (ancien fonctionnement).
 const unifiedBotToken = () => (process.env.TELEGRAM_LIVRAISON_BOT_TOKEN && process.env.TELEGRAM_LIVRAISON_WEBHOOK_SECRET ? process.env.TELEGRAM_LIVRAISON_BOT_TOKEN : '');
 async function telegram(method, payload, form) {
+  payload = require('../../lib/telegram-boutons').habiller(method, payload, form);
   const token = unifiedBotToken() || process.env.TELEGRAM_BOT_TOKEN;
   if (!token) throw new Error('Telegram non configuré.');
   const controller = new AbortController();
