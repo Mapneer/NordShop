@@ -1,6 +1,6 @@
-/* NordShop — mise en page ordinateur (à partir de 1024 px). Le mobile n'est pas concerné. */
+/* NordShop — mise en page ordinateur (à partir de 900 px : inclut le « mode ordinateur » des téléphones (980 px)). Le mobile n'est pas concerné. */
 .es-links,.es-side,.ux-deal-img,html body #es#es .es-head a.es-me{display:none}
-@media (min-width:1024px){
+@media (min-width:900px){
   html body #cs-cart-float:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){display:none!important}
   html body #es#es .es-wrap{max-width:1280px;width:100%;padding-left:32px;padding-right:32px;margin-left:auto;margin-right:auto}
 
@@ -80,20 +80,20 @@
   html body .history-list:not(:has(>.oc:nth-child(2))){max-width:640px}
 }
 html.ns-dark body #es#es .es-head{box-shadow:0 0 0 100vmax #1d1f23;background:#1d1f23!important}
-@media (max-width:1023px){html.ns-dark body #es#es .es-head{box-shadow:none;background:transparent!important}}
-@media (min-width:1024px){
+@media (max-width:899px){html.ns-dark body #es#es .es-head{box-shadow:none;background:transparent!important}}
+@media (min-width:900px){
   html body #es#es #contact.es-contact li:not(#a):not(#b):not(#c){background:transparent!important;border:0!important;box-shadow:none!important;padding:0}
   html body #es#es .es-head .es-act{white-space:nowrap;flex:none}
   html body #es#es .es-head :is(.es-logo,.ux-gear){flex:none}
 }
-@media (min-width:1024px){
+@media (min-width:900px){
   html body footer.site-footer:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){background:#1e1b18!important}
   html body .wrap h1:not(.page-title):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){font-size:32px!important;line-height:1.25!important}
 }
 
 
 /* ── Style « épuré » (ordinateur) : blanc, noir, lignes fines, angles droits, corail en touches ── */
-@media (min-width:1024px){
+@media (min-width:900px){
   html body,html body #root,html body #es#es{background:#fff!important}
   html body #es#es .es-top{background:#111;box-shadow:0 0 0 100vmax #111;letter-spacing:.04em}
   html body #es#es .es-head{padding-top:20px;padding-bottom:20px}
@@ -153,7 +153,7 @@ html.ns-dark body #es#es .es-head{box-shadow:0 0 0 100vmax #1d1f23;background:#1
   html body footer.site-footer:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){background:#111!important;border-radius:0}
 }
 html.ns-dark body,html.ns-dark body #root,html.ns-dark body #es#es{background:#121316!important}
-@media (min-width:1024px){
+@media (min-width:900px){
   html body header.site-header:not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#fff!important;background-image:none!important;border-bottom:1px solid #111!important;box-shadow:none!important}
   html body header.site-header :is(a,span,p,strong,svg,b):not(#a#b#c#d#e#f#g#h#i#j#k#l){color:#111!important}
   html body header.site-header .cart-link:not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#111!important;border-radius:0!important;box-shadow:none!important}
@@ -171,12 +171,24 @@ html.ns-dark body,html.ns-dark body #root,html.ns-dark body #es#es{background:#1
   html body #hp#hp,html body #hp#hp *:not(.hp-act--cart):not(.hp-top):not(.hp-badge):not(.hp-wa){background-image:none!important;background-color:transparent}
   html body #hp#hp{background-color:#fff!important}
 }
-/* écrans de 1024 à 1279 px : rayons resserrés pour éviter tout débordement */
-@media (min-width:1024px) and (max-width:1279px){
+/* écrans de 900 à 1279 px : rayons resserrés pour éviter tout débordement */
+@media (min-width:900px) and (max-width:1279px){
   html body #es#es .ux-chips{gap:18px}
   html body #es#es .ux-chips :is(button,a){letter-spacing:.04em;font-size:11px}
   html body #es#es .es-head{gap:16px}
   html body #es#es .es-head .es-logo{font-size:20px;letter-spacing:.08em}
 }
 /* tablettes : garder l’accès à « Mon espace » */
-@media (min-width:801px) and (max-width:1023px){html body #es#es .es-head a.es-me{display:flex}}
+@media (min-width:801px) and (max-width:899px){html body #es#es .es-head a.es-me{display:flex}}
+/* « mode ordinateur » d'un téléphone (environ 980 px) : trois produits par ligne à côté des rayons */
+@media (min-width:900px) and (max-width:1099px){
+  html body #es#es section#boutique{grid-template-columns:190px minmax(0,1fr);column-gap:20px}
+  html body #es#es #es-all{grid-template-columns:repeat(3,minmax(0,1fr))}
+  html body #es#es .es-wrap{padding-left:22px;padding-right:22px}
+  html body #es#es .es-hero,html body #es#es .es-hero.ux-offer{width:calc(100% - 44px);gap:28px;padding:32px}
+  html body #es#es .es-hero h1,html body #es#es .es-hero.ux-offer h1{font-size:32px}
+  html body #es#es .ux-chips{gap:14px;justify-content:space-between}
+  html body #es#es .ux-chips :is(button,a){letter-spacing:.02em}
+}
+@media (min-width:900px) and (max-width:1099px){html body #es#es section#boutique{padding:0 22px!important}}
+@media (min-width:900px) and (max-width:979px){html body #es#es .ux-chips{flex-wrap:wrap;justify-content:center}}
