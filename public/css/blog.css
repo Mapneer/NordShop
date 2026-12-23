@@ -1,0 +1,31 @@
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.65 Poppins,system-ui,sans-serif;color:#191c1f;background:#f3efea}
+a{color:inherit}
+.bl-head{display:flex;justify-content:space-between;align-items:center;max-width:720px;margin:0 auto;padding:14px 18px}
+.bl-logo{display:flex;gap:8px;align-items:center;font-weight:700;font-size:20px;text-decoration:none}
+.bl-logo b{color:#ff624c}
+.bl-cart{background:#ff624c;color:#fff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px;text-decoration:none}
+.bl-cart em{font-style:normal;background:#fff;color:#ff624c;border-radius:999px;padding:0 7px;margin-left:4px}
+main{max-width:720px;margin:0 auto;padding:4px 18px 40px}
+h1{font-size:28px;margin:8px 0 2px}
+.bl-intro{margin:0 0 16px;color:#6c7278}
+.bl-toc{display:grid;gap:8px;margin-bottom:22px}
+.bl-toc a{background:#fbf9f6;border-radius:10px;padding:12px 14px;font-weight:600;text-decoration:none;font-size:14px}
+article{background:#fbf9f6;border-radius:14px;padding:18px;margin-bottom:18px;scroll-margin-top:10px}
+article h2{font-size:20px;line-height:1.35;margin:0 0 10px}
+article h3{font-size:15px;margin:16px 0 4px}
+article p{margin:0 0 10px}
+.bl-prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:14px 0}
+.bl-prod{display:flex;flex-direction:column;border:1px solid #0001;border-radius:10px;padding:8px;font-size:13px}
+.bl-prod img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px}
+.bl-prod a{font-weight:600;text-decoration:none;line-height:1.35;margin:6px 0 2px}
+.bl-prod strong{margin-top:auto}
+button{font:600 13px Poppins,sans-serif;border:0;border-radius:999px;background:#ff624c;color:#fff;padding:10px;cursor:pointer}
+button:disabled{background:#b8bec8}
+.bl-prod button{margin-top:8px}
+.bl-share{background:none;border:1px solid #ff624c;color:#ff624c;padding:8px 18px}
+.bl-foot{text-align:center;font-weight:600}
+#bl-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#191c1f;color:#fff;border-radius:10px;padding:10px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+#bl-toast.on{opacity:1}
+html.ns-dark article,html.ns-dark .bl-toc a{background:#1c1e22!important}
+html.ns-dark a,html.ns-dark h1,html.ns-dark h2,html.ns-dark h3{color:#f2f2f3}

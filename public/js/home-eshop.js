@@ -46,8 +46,8 @@
       '<button type="button" class="es-act" data-go="menu" aria-label="Ouvrir Mon espace"><b>Mon espace</b><i aria-hidden="true">‹</i></button></header>' +
       '<nav class="es-nav"><div class="es-wrap"><div class="es-dd"><button type="button" data-dd>' + ico(I.menu) + 'Menu</button><ul class="es-menulist">' +
       '<li><a href="/">Accueil</a></li><li><a href="#boutique">Toute la boutique</a></li><li><button type="button" class="cs-fav-open">Mes favoris</button></li>' +
-      '<li><a href="/suivi">Suivre une commande</a></li><li><a href="#contact">Nous contacter</a></li><li><button type="button" data-theme-toggle>Mode sombre</button></li></ul></div>' +
-      soon('Blog') + '<a href="#contact">Contact</a><i></i>' +
+      '<li><a href="/blog">Blog</a></li><li><a href="/suivi">Suivre une commande</a></li><li><a href="#contact">Nous contacter</a></li><li><button type="button" data-theme-toggle>Mode sombre</button></li></ul></div>' +
+      '<a href="/blog">Blog</a>' + '<a href="#contact">Contact</a><i></i>' +
       '<button type="button" data-go="low">Offres limitées</button><button type="button" data-go="best">Meilleures ventes</button><button type="button" data-go="new">Nouveautés</button></div></nav>' +
       '<section class="es-hero es-wrap"><div><h1>' + CFG.heroTitre + '</h1><p>' + esc(CFG.heroTexte) + '</p></div><div class="es-art"></div></section>' +
       '<ul class="es-feats es-wrap">' + feats.map(function (f) { return '<li>' + ico(f[0]) + '<p><b>' + f[1] + '</b>' + f[2] + '</p></li>'; }).join('') + '</ul>' +

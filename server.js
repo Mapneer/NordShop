@@ -157,6 +157,7 @@ app.post('/api/negociation', runNegociation);
 app.post('/api/negociation-admin', runNegociation);
 app.get('/negociations', (_req, res) => { res.setHeader('X-Robots-Tag', 'noindex'); res.sendFile(path.join(__dirname, 'public', 'negociations.html')); });
 app.get('/suivi', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'suivi.html')));
+app.get('/blog', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'blog.html')));
 app.get('/produit/:slug', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'produit', 'dynamique.html')));
 app.post('/api/orders', rateLimit, runFunction);
 app.post('/api/search', rateLimit, runFunction);
