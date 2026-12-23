@@ -22,8 +22,11 @@
   html body #es#es .es-head .es-cartbtn strong{color:#fff;font-size:13px}
   html body #es#es .es-head .es-cartbtn em{background:#1e1b18;left:28px}
   html body #es#es .es-head .ux-gear{height:40px;font-size:12px;border-radius:20px;padding:0 14px}
-  /* rayons : mêmes pastilles que sur mobile */
-  html body #es#es .ux-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;margin-bottom:0;padding-bottom:0}
+  /* rayons : barre de navigation */
+  html body #es#es .ux-chips{display:flex;flex-wrap:nowrap;gap:32px;padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0;border-bottom:1px solid #e3dbd2;background:transparent}
+  html body #es#es .ux-chips :is(button,a){min-height:48px;height:48px;display:flex;align-items:center;padding:0;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:#1e1b18;font-size:14px;white-space:nowrap}
+  html body #es#es .ux-chips :is(button[aria-pressed=true],button:hover,a:hover){border-bottom-color:#ff624c;color:#d94a37;background:transparent}
+  html body #es#es .ux-chips a[href="/blog"]{margin-left:auto}
 
   /* bannière : texte à gauche, offre à droite */
   html body #es#es .es-hero,html body #es#es .es-hero.ux-offer{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;width:calc(100% - 64px);max-width:1216px;margin-top:24px;padding:44px 48px;min-height:360px;border-radius:24px}
@@ -88,12 +91,92 @@ html.ns-dark body #es#es .es-head{box-shadow:0 0 0 100vmax #1d1f23;background:#1
   html body .wrap h1:not(.page-title):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){font-size:32px!important;line-height:1.25!important}
 }
 
-/* Éléments repris du mobile : recherche claire, cœur et partage toujours visibles */
-@media (min-width:1024px){
-  html body #es#es .es-head .es-search{border:1px solid #e3dbd2;border-radius:12px;background:#faf8f5}
-  html body #es#es .es-search button{background:transparent;color:#1e1b18}
-  html body #es#es article.es-card .es-acts button,html body #es#es article.es-card>.cs-fav-btn{opacity:1!important}
-}
 
+/* ── Style « épuré » (ordinateur) : blanc, noir, lignes fines, angles droits, corail en touches ── */
+@media (min-width:1024px){
+  html body,html body #root,html body #es#es{background:#fff!important}
+  html body #es#es .es-top{background:#111;box-shadow:0 0 0 100vmax #111;letter-spacing:.04em}
+  html body #es#es .es-head{padding-top:20px;padding-bottom:20px}
+  html body #es#es .es-head .es-logo{font-size:24px;letter-spacing:.14em;text-transform:uppercase}
+  html body #es#es .es-logo img{border:0;border-radius:0}
+  html body #es#es .es-head .es-search{border:0;border-bottom:1px solid #111;border-radius:0;padding:4px 0}
+  html body #es#es .es-head .es-search button{background:transparent;color:#111;border-radius:0}
+  html body #es#es .es-head .es-cartbtn{background:#111;border-radius:0;padding:10px 22px 10px 16px}
+  html body #es#es .es-head .ux-gear{border-radius:0;border-color:#111;background:transparent}
+  html body #es#es .es-head .es-cartbtn em{background:#ff624c}
+  html body #es#es .ux-chips{justify-content:center;gap:40px;border-top:1px solid #e7e7e7;border-bottom:1px solid #111}
+  html body #es#es .ux-chips :is(button,a){font-size:12px;letter-spacing:.14em;text-transform:uppercase;border-bottom-width:2px;color:#111}
+  html body #es#es .ux-chips a[href="/blog"]{margin-left:0}
+  html body #es#es .es-hero,html body #es#es .es-hero.ux-offer{background:#f6f3ef!important;border:0;border-radius:0;gap:64px;padding:56px 64px;min-height:420px}
+  html body #es#es .es-hero.ux-offer h1,html body #es#es .es-hero h1{color:#111!important;font-weight:400;font-size:44px;letter-spacing:-.02em}
+  html body #es#es .es-hero.ux-offer>div:first-child p{color:#555!important}
+  html body #es#es .ux-deal{background:#fff;border-radius:0;padding:24px;color:#111}
+  html body #es#es .ux-deal>b,html body #es#es .ux-deal p{color:#111!important}
+  html body #es#es .ux-deal s{color:#777!important}
+  html body #es#es .ux-deal small{color:#c23d2a}
+  html body #es#es .es-art .ux-deal-img img{border-radius:0;background:#f6f3ef}
+  html body #es#es .ux-deal button{background:#111!important;border-radius:0!important;text-transform:uppercase;letter-spacing:.1em;font-size:12px}
+  html body #es#es .es-feats{gap:0;border-bottom:1px solid #e7e7e7;padding-top:0;padding-bottom:0;margin-bottom:48px}
+  html body #es#es .es-feats li{justify-content:center;background:transparent;border:0;border-radius:0;padding:24px}
+  html body #es#es .es-feats li+li{border-left:1px solid #e7e7e7}
+  html body #es#es h2{font-size:22px;font-weight:500;letter-spacing:.16em;text-transform:uppercase}
+  html body #es#es .es-title a.es-more{background:transparent;color:#111!important;border-bottom:1px solid #111;border-radius:0;padding:4px 0;text-transform:uppercase;letter-spacing:.1em}
+  html body #es#es article.es-card{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0}
+  html body #es#es article.es-card:hover{box-shadow:none!important}
+  html body #es#es article.es-card .es-img{background:#f6f3ef;padding:14px}
+  html body #es#es article.es-card:hover .es-img{outline:1px solid #111}
+  html body #es#es article.es-card h3{font-weight:500;font-size:13.5px}
+  html body #es#es .es-price{font-weight:600}
+  html body #es#es .es-badge{border-radius:0;top:0;right:0;background:#ff624c;text-transform:uppercase;letter-spacing:.08em}
+  html body #es#es .es-add{background:#fff;color:#111;border:1px solid #111;border-radius:0;text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+  html body #es#es .es-add:hover{background:#111;color:#fff}
+  html body #es#es .es-add:hover span{color:#fff}
+  html body #es#es .of-card{border-radius:0}
+  html body #es#es .es-banners{gap:24px;margin-top:64px;margin-bottom:64px}
+  html body #es#es .es-banners>div{background:#f6f3ef;border-radius:0;padding:44px}
+  html body #es#es .es-banners .es-btn{background:#111;border-radius:0;text-transform:uppercase;letter-spacing:.1em}
+  html body #es#es .es-side{border:0;border-radius:0;padding:0;background:transparent}
+  html body #es#es .es-side h3{text-transform:uppercase;letter-spacing:.14em;margin:18px 0 6px;padding-bottom:8px;border-bottom:1px solid #111;color:#111}
+  html body #es#es .es-side button{border-radius:0;padding:9px 2px}
+  html body #es#es .es-side button:hover{background:transparent;color:#c23d2a}
+  html body #es#es .es-side button[aria-pressed=true]{background:transparent;color:#c23d2a;font-weight:600}
+  html body #es#es #contact.es-contact{background:#f6f3ef;box-shadow:0 0 0 100vmax #f6f3ef;color:#111}
+  html body #es#es #contact h2,html body #es#es #contact li b{color:#111}
+  html body #es#es #contact li,html body #es#es #contact li :is(a,span){color:#555}
+  html body #es#es #contact .es-btn{background:#111;color:#fff;border-radius:0}
+  html body #es#es footer{background:#111;box-shadow:0 0 0 100vmax #111;border:0;padding-top:24px;padding-bottom:40px;letter-spacing:.14em;text-transform:uppercase}
+  html body .announcement{background:#111!important}
+  html body .wrap :is(h1,h2):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){color:#111!important;font-weight:500!important}
+  html body .wrap :is(button,.btn,.oc-doc):not(.oc-del):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){border-radius:0!important}
+  html body .wrap :is([class*=add],.oc-doc):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){background:#111!important;color:#fff!important}
+  html body .wrap :is(.oc,.oc-status):not(#a):not(#b):not(#c){border-radius:0}
+  html body footer.site-footer:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){background:#111!important;border-radius:0}
+}
+html.ns-dark body,html.ns-dark body #root,html.ns-dark body #es#es{background:#121316!important}
+@media (min-width:1024px){
+  html body header.site-header:not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#fff!important;background-image:none!important;border-bottom:1px solid #111!important;box-shadow:none!important}
+  html body header.site-header :is(a,span,p,strong,svg,b):not(#a#b#c#d#e#f#g#h#i#j#k#l){color:#111!important}
+  html body header.site-header .cart-link:not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#111!important;border-radius:0!important;box-shadow:none!important}
+  html body header.site-header .cart-link:not(#a#b#c#d#e#f#g#h#i#j#k#l),html body header.site-header .cart-link :is(span,svg,b):not(#a#b#c#d#e#f#g#h#i#j#k#l){color:#fff!important}
+  html body .announcement:not(#a#b#c#d#e#f#g#h#i#j#k#l),html body .announcement :is(a,span,div,p):not(#a#b#c#d#e#f#g#h#i#j#k#l){background-color:#111!important;color:#fff!important}
+  html body .wrap :is(#add-cart,.rel-add):not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#111!important;color:#fff!important;border-radius:0!important;text-transform:uppercase;letter-spacing:.08em}
+  html body .wrap :is(.main-photo,.rel-card,.rel-card *,.pcard,.gallery,.gallery img):not(#a#b#c#d#e#f#g#h#i#j#k#l){border-radius:0!important;box-shadow:none!important}
+  html:not(.ns-dark) body:not(#a#b#c#d#e#f#g#h#i#j#k#l),html:not(.ns-dark) body #root:not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#fff!important}
+  html body #hp#hp{--hp-navy:#fff;--hp-deep:#111;--hp-gold:#111;--hp-gold-2:#ff624c;--hp-ink:#111;--hp-sub:rgba(255,255,255,.75);--hp-line:#e7e7e7;background:#fff!important;border-bottom:1px solid #111;box-shadow:none}
+  html body #hp#hp :is(.hp-name,.hp-link,.hp-act,.hp-act span,.hp-act b,.hp-act small,.hp-addr b,.hp-addr small,.hp-menu-btn){color:#111!important}
+  html body #hp#hp .hp-tag{color:#c23d2a}
+  html body #hp#hp .hp-search{border-radius:0;border:1px solid #111}
+  html body #hp#hp .hp-act--cart,html body #hp#hp .hp-act--cart:hover{background:#111!important;border-radius:0!important}
+  html body #hp#hp .hp-act--cart,html body #hp#hp .hp-act--cart *:not(.hp-badge){color:#fff!important}
+  html body #hp#hp,html body #hp#hp *:not(.hp-act--cart):not(.hp-top):not(.hp-badge):not(.hp-wa){background-image:none!important;background-color:transparent}
+  html body #hp#hp{background-color:#fff!important}
+}
+/* écrans de 1024 à 1279 px : rayons resserrés pour éviter tout débordement */
+@media (min-width:1024px) and (max-width:1279px){
+  html body #es#es .ux-chips{gap:18px}
+  html body #es#es .ux-chips :is(button,a){letter-spacing:.04em;font-size:11px}
+  html body #es#es .es-head{gap:16px}
+  html body #es#es .es-head .es-logo{font-size:20px;letter-spacing:.08em}
+}
 /* tablettes : garder l’accès à « Mon espace » */
 @media (min-width:801px) and (max-width:1023px){html body #es#es .es-head a.es-me{display:flex}}
