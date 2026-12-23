@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --check server.js && node --check lib/telegram-boutons.js && node --check lib/negociation.js && node --check netlify/functions/negociation.js && node --check netlify/functions/orders.js && node --check netlify/functions/documents.js && node --check netlify/functions/compta.js && node --check bots/NordShop_Compta/bot-comptable.js && node --check netlify/functions/admin.js && node --check bots/NordShop_Admin/bot-admin.js && node --check netlify/functions/livraison.js && node --check bots/NordShop_Livraison/bot-livraison.js"
+    "test": "node tests/run.js"
   },
   "engines": {
     "node": ">=18"
