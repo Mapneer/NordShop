@@ -9,25 +9,30 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <link rel="manifest" href="/site.webmanifest?v=2">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#f7f3ee;color:#1e1b18;font:14px/1.5 Poppins,system-ui,sans-serif}
 main{max-width:620px;margin:0 auto;padding:16px 16px 120px}
-h1{font-size:24px;margin:8px 0 16px}h2{font-size:15px;margin:22px 0 8px}
-a{color:#b8341f}
+h1{font-size:22px;font-weight:700;color:#ff624c;margin:10px 0 4px}h2{font-size:17px;font-weight:700;color:#ff624c;margin:24px 0 8px}
+a{color:#ff624c}button,summary{font-family:inherit}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:44px}.top a{text-decoration:none;color:inherit}.top .logo{font-size:19px;font-weight:800}.top .logo i{font-style:normal;color:#ff624c}.top .back{font-weight:700;font-size:13px;color:#ff624c;min-height:44px;display:flex;align-items:center}
 .card{background:#fff;border:1px solid #e8e0d7;border-radius:16px;padding:14px;margin-bottom:10px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #c8381f;background:#fff;color:#c8381f;font:600 13px inherit;text-decoration:none;cursor:pointer}
-.btn.plein{background:#c8381f;color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid #ff624c;background:#fff;color:#ff624c;font:700 13px/1.2 Poppins,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn.plein{background:#ff624c;color:#fff}
+body .ns-tabbar,body .ns-tab,body .ns-tab *{font-family:Poppins,system-ui,sans-serif!important}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 img{width:52px;height:52px;border-radius:10px;object-fit:cover;background:#eee}
 details{border-top:1px solid #eee4da;padding:10px 0}details:first-child{border:0}summary{cursor:pointer;font-weight:600;min-height:28px}
 .muted{opacity:.7;font-size:13px}
-.liens{padding:2px 14px}.liens a{display:flex;justify-content:space-between;align-items:center;min-height:50px;color:inherit;font-weight:600;text-decoration:none;border-top:1px solid #eee4da}.liens a:first-child{border:0}.liens span{color:#c8381f;font-size:20px}
+.card a.row{justify-content:flex-start;color:inherit;font-weight:600;text-decoration:none}
+.liens{padding:2px 14px}.liens a{display:flex;justify-content:space-between;align-items:center;min-height:50px;color:inherit;font-weight:600;text-decoration:none;border-top:1px solid #eee4da}.liens a:first-child{border:0}.liens span{color:#ff624c;font-size:20px}
 </style>
 </head>
 <body>
 <main>
-<a href="/">‹ Boutique</a>
+<header class="top"><a class="logo" href="/">NordShop<i>.</i></a><a class="back" href="/">‹ Boutique</a></header>
 <h1>Mon espace</h1>
 <h2>Mes achats</h2>
 <nav class="card liens" aria-label="Mes achats"><a href="/#panier">Mon panier <span>›</span></a><a href="/#negociations">Mes négociations <span>›</span></a><a href="/suivi">Suivre une commande <span>›</span></a></nav>
