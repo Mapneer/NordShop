@@ -50,7 +50,7 @@ fetch('/api/catalogue',{headers:{Accept:'application/json'}})
  const items=(d.products||[]).filter(p=>p&&p.slug);
  const p=items.find(x=>x.slug===slug);
  if(!p){root.innerHTML='<div class="crumb"><a href="/">Accueil</a> › Boutique</div><section style="padding:50px 0;text-align:center"><h1 class="product-title">Produit introuvable</h1><p>Ce produit n’est plus disponible.</p><a class="btn btn-primary" href="/#boutique">Retour à la boutique</a></section>';return}
- document.title=p.name+' | '+((window.BRAND&&window.BRAND.name)||'NordShop');
+ document.title=p.name+' à Garoua | '+((window.BRAND&&window.BRAND.name)||'NordShop');
  window.nsProduct={id:p.id,sku:p.sku||'',name:p.name,price:Number(p.price)||0};   // lu par negociation.js : une négociation est toujours liée à ce produit
  const revs=Array.isArray(p.reviews)?p.reviews.slice(0,6):[];
  const reviewsHtml=!revs.length?'':`<section class="reviews"><h2>Ce que disent nos clients</h2><div class="reviews-grid">${revs.map(r=>`<figure class="review"><div class="stars" aria-hidden="true">★★★★★</div><blockquote>“${esc(r.text)}”</blockquote><figcaption>${esc(r.who||'')}</figcaption></figure>`).join('')}</div></section>`;

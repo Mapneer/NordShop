@@ -4,6 +4,7 @@ require('dotenv').config();
 const express = require('express');
 const path = require('path');
 const ordersFunction = require('./netlify/functions/orders');
+const seo = require('./lib/seo');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -157,8 +158,36 @@ app.post('/api/negociation', runNegociation);
 app.post('/api/negociation-admin', runNegociation);
 app.get('/negociations', (_req, res) => { res.setHeader('X-Robots-Tag', 'noindex'); res.sendFile(path.join(__dirname, 'public', 'negociations.html')); });
 app.get('/suivi', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'suivi.html')));
-app.get('/blog', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'blog.html')));
-app.get('/produit/:slug', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'produit', 'dynamique.html')));
+// Référencement (lib/seo.js) : le serveur écrit titre, description et données produit avant d'envoyer la page.
+async function loadProducts() {
+  const result = await ordersFunction.handler({ httpMethod: 'GET', path: '/api/catalogue', headers: {} });
+  if (result.statusCode !== 200) throw new Error('catalogue indisponible');
+  return JSON.parse(result.body).products || [];
+}
+const home = (_req, res) => res.type('html').send(seo.render('index.html', { ...seo.HOME, data: seo.STORE }));
+app.get(['/', '/index.html'], home);
+app.get('/blog', (_req, res) => res.type('html').send(seo.render('blog.html', seo.BLOG)));
+app.get('/robots.txt', (_req, res) => res.type('text/plain').send(seo.robots()));
+app.get('/sitemap.xml', async (_req, res) => {
+  try { res.type('application/xml').send(seo.sitemap(await loadProducts())); }
+  catch (error) { console.error('Sitemap indisponible:', error.message); res.status(503).send('Indisponible.'); }
+});
+app.get('/produit/:slug', async (req, res) => {
+  const plain = () => res.sendFile(path.join(__dirname, 'public', 'produit', 'dynamique.html'));
+  try {
+    const product = (await loadProducts()).find(p => p.slug === req.params.slug);
+    if (!product) return plain();
+    res.type('html').send(seo.render('produit/dynamique.html', seo.productMeta(product)));
+  } catch (error) { console.error('Fiche sans référencement:', error.message); plain(); }
+});
+// Adresse stable des photos : les liens Airtable expirent, Google et WhatsApp en ont besoin plus longtemps.
+app.get('/image-produit/:slug', async (req, res) => {
+  try {
+    const product = (await loadProducts()).find(p => p.slug === req.params.slug);
+    if (!product || !product.imageUrl) return res.status(404).send('Page introuvable.');
+    res.redirect(302, product.imageUrl);
+  } catch (error) { console.error('Photo indisponible:', error.message); res.status(503).send('Indisponible.'); }
+});
 app.post('/api/orders', rateLimit, runFunction);
 app.post('/api/search', rateLimit, runFunction);
 app.post('/api/track', rateLimit, runFunction);
@@ -175,7 +204,7 @@ app.get('/api/documents', rateLimit, runDocuments);
 // Ne pas exposer les sources serveur ni les fichiers de dépendances via le site statique.
 app.get(['/server.js', '/package.json', '/package-lock.json', '/README.md', '/README.txt', '/netlify.toml', '/netlify/functions/orders.js', '/netlify/functions/documents.js', '/netlify/functions/documents-logo.js', '/netlify/functions/compta.js', '/netlify/functions/admin.js', '/netlify/functions/livraison.js'], (_req, res) => res.status(404).send('Page introuvable.'));
 app.use(express.static(path.join(__dirname, 'public'), { index: 'index.html', dotfiles: 'ignore' }));
-app.use((req, res) => res.status(404).send('Page introuvable.'));
+app.use((req, res) => res.status(404).sendFile(path.join(__dirname, 'public', '404.html')));
 app.use((error, _req, res, _next) => {
   if (error.type === 'entity.too.large') return res.status(413).json({ error: 'Requête trop volumineuse.' });
   if (error instanceof SyntaxError && 'body' in error) return res.status(400).json({ error: 'JSON invalide.' });
