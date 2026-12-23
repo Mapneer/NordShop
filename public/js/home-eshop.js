@@ -43,7 +43,7 @@
       '<header class="es-head es-wrap"><a class="es-logo" href="/"><img src="/favicon.svg?v=2" alt="" width="34" height="34">' + esc(B.name || 'NordShop') + '<b>.</b></a>' +
       '<form class="es-search" role="search"><input type="search" placeholder="Rechercher un produit…" aria-label="Rechercher un produit"><button aria-label="Rechercher">' + ico(I.search) + '</button></form>' +
       '<button type="button" class="es-act" data-go="cart">' + ico(I.cart) + '<em id="es-n">0</em><span>Panier<strong id="es-total">0 FCFA</strong></span></button>' +
-      '<button type="button" class="es-act ux-gear" data-reglages aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg><b>Réglages</b></button></header>' +
+      '<button type="button" class="es-act ux-gear" data-theme-toggle>🌙 Mode sombre</button></header>' +
       '<nav class="ux-chips es-wrap" aria-label="Rayons"></nav>' +
       '<section class="es-hero es-wrap"><div><h1>' + CFG.heroTitre + '</h1><p>' + esc(CFG.heroTexte) + '</p></div><div class="es-art"></div></section>' +
       '<ul class="es-feats es-wrap">' + feats.map(function (f) { return '<li>' + ico(f[0]) + '<p><b>' + f[1] + '</b>' + f[2] + '</p></li>'; }).join('') + '</ul>' +
@@ -162,7 +162,7 @@
     var list = [['data-cat', 'all', 'Tout']].concat(cats.map(function (c) { return ['data-cat', c, c]; }));
     if (hasOffers()) list.push(['data-go', 'low', 'Offres']);
     list.push(['data-go', 'new', 'Nouveautés'], ['data-go', 'best', 'Meilleures ventes']);
-    $('.ux-chips').innerHTML = list.map(function (x) { return '<button type="button" ' + x[0] + '="' + esc(x[1]) + '" aria-pressed="' + (on === x[1]) + '">' + esc(x[2]) + '</button>'; }).join('') + '<a href="/blog">Blog</a><a href="#contact">Contact</a>';
+    $('.ux-chips').innerHTML = list.map(function (x) { return '<button type="button" ' + x[0] + '="' + esc(x[1]) + '" aria-pressed="' + (on === x[1]) + '">' + esc(x[2]) + '</button>'; }).join('') + '<a href="/blog">Blog</a><a href="#contact">Contact</a><a class="ux-desk" href="/mon-espace">Mon espace</a>';
   }
   function render() {
     var cats = []; P.forEach(function (p) { if (p.category && cats.indexOf(p.category) < 0) cats.push(p.category); });
