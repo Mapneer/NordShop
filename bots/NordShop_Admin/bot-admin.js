@@ -6,7 +6,6 @@
 //
 // Point d'entrée : le SITE WEB, comme les deux autres bots.
 //   Telegram  →  https://<ton-site>/api/telegram-admin  →  netlify/functions/admin.js  →  ce fichier
-//   • Netlify : redirection /api/telegram-admin dans netlify.toml
 //   • Render / local : route POST /api/telegram-admin dans server.js
 // Il ne remplace ni le bot Commercial ni le bot Compta : il LIT tout, tranche quelques exceptions et
 // exporte / vide les données. Aucune automatisation Airtable ou Make n'est nécessaire.

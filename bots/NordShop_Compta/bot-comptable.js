@@ -6,7 +6,6 @@
 //
 // Point d'entrée : le SITE WEB, comme le premier bot.
 //   Telegram  →  https://<ton-site>/api/telegram-compta  →  netlify/functions/compta.js  →  ce fichier
-//   • Netlify : redirection /api/telegram-compta dans netlify.toml  (fonction netlify/functions/compta.js)
 //   • Render / local : route POST /api/telegram-compta dans server.js (même fonction, même comportement)
 // Il partage avec le site la même base Airtable (AIRTABLE_TOKEN, AIRTABLE_BASE_ID) et le même propriétaire
 // (TELEGRAM_CHAT_ID). Il ne touche pas au premier bot : la validation des preuves de paiement des frais de

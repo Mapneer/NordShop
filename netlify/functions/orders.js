@@ -680,9 +680,9 @@ function rememberTelegramUpdate(update) {
 const paymentLocks = new Set();
 
 // ===== Filet de sécurité sans quota Airtable ======================================================
-// Les automatisations « Créer livraison » et « Journal paiements » restent la voie normale. Si elles n'ont pas
-// tourné (quota d'exécutions atteint, automatisation coupée), le bot fait lui-même le même travail en écrivant
-// directement dans Airtable (API : ne consomme aucune exécution d'automatisation).
+// Le journal des paiements est écrit par le bot lui-même (ensureJournalEntry). Pour la fiche LIVRAISONS, l'automatisation
+// Airtable « Créer livraison » reste la voie normale (elle seule propose les regroupements) ; si elle n'a pas tourné
+// (quota atteint, automatisation coupée), le bot crée la fiche lui-même (API : ne consomme aucune exécution).
 const DELIVERY_FALLBACK_WAIT_MS = Number(process.env.DELIVERY_FALLBACK_WAIT_MS) >= 0 ? Number(process.env.DELIVERY_FALLBACK_WAIT_MS) : 8000;
 const DELIVERY_DEFAULT_COST = 500; // FCFA, identique à l'automatisation
 const DELIVERY_GUARD_EXTRA_WAIT_MS = Number(process.env.DELIVERY_GUARD_EXTRA_WAIT_MS) >= 0 ? Number(process.env.DELIVERY_GUARD_EXTRA_WAIT_MS) : 12000;
@@ -882,8 +882,10 @@ async function notifyMakeOrderConfirmed(paymentId, paymentFields) {
     if (fields[MAKE_FIELDS.sent] === true) { console.log('[MAKE] E-mail déjà envoyé pour', orderId); return outcome; }
 
     const payload = {
-      // Attendus par le scénario Make : le filtre « Jeton valide » teste `token`, et les modules Airtable lisent `recordId`.
+      // Attendus par le scénario Make : le filtre « Jeton valide » teste `token`, le module Airtable lit `recordId`
+      // et le routeur n'envoie l'e-mail « Commande confirmée » que si `action` vaut « confirmed ».
       token: process.env.MAKE_WEBHOOK_TOKEN || '',
+      action: 'confirmed',
       recordId: orderId,
       reference: clean(fields[F.orderReference], 100),
       createdAt: formatDoualaDate(fields[MAKE_FIELDS.createdAt]),
@@ -901,39 +903,33 @@ async function notifyMakeOrderConfirmed(paymentId, paymentFields) {
     console.log('[MAKE] Notification envoyée pour', payload.reference);
     await airtable(`${TABLES.orders}/${orderId}`, 'PATCH', { fields: { [MAKE_FIELDS.sent]: true } })
       .catch(error => console.error('[MAKE] Case « Notification Make envoyée ? » non cochée :', orderId, error.message));
+    // Documents en échec (hors attente normale de la fiche LIVRAISONS) : e-mail d'alerte interne via la branche Make dédiée.
+    if (!documents.ok && !documents.silent && !outcome.documentsRetry) {
+      await postToMake(url, { token: payload.token, action: 'documents_error', recordId: orderId, errorMessage: clean(outcome.documentsError, 300) })
+        .catch(error => console.error('[MAKE] Alerte documents non envoyée :', orderId, error.message));
+    }
   } catch (error) {
     console.error('[MAKE] Notification non envoyée :', paymentId, error.message);
   }
   return outcome;
 }
 
-// Contrôle en arrière-plan : l'automatisation Airtable « Journal paiements » doit cocher « Écriture journal créée ? ».
-// Si ce n'est pas fait au bout de ~12 s, le bot prévient (sinon il ne dit rien).
-async function verifyJournalEntry(paymentId, account) {
-  for (const delay of [6000, 6000]) {
-    await sleep(delay);
-    const record = await airtable(`${TABLES.payments}/${paymentId}?returnFieldsByFieldId=true`, 'GET');
-    if (record.fields?.[F.payJournalDone] === true) return true;
-  }
-  // L'automatisation n'a pas écrit le journal (quota atteint ou automatisation coupée) : le bot l'écrit lui-même.
-  try { if (await ensureJournalEntry(paymentId)) return true; }
-  catch (error) { console.error('[AIRTABLE] Écriture du journal par le bot échouée :', paymentId, error.message); }
-  const target = notifyTarget('paiements');
-  if (target.chat_id) {
-    await telegram('sendMessage', { ...target, text: `⚠️ L’écriture du journal n’est pas encore créée pour la preuve ${paymentId.slice(-6)} (${account.name}). Vérifie l’automatisation « Journal paiements » dans Airtable (elle doit être activée).` })
-      .catch(error => console.error('[TELEGRAM] Alerte journal :', error.message));
-  }
-  return false;
-}
-
-// Notification Make : refus du paiement par le bouton Telegram « ❌ Refuser ».
-// Le scénario Make passe la commande en « Rejetée » et envoie un e-mail interne (pas de livraison ni de facture).
+// Refus du paiement par le bouton Telegram « ❌ Refuser » : le bot passe lui-même la commande en « Rejetée »
+// (seulement si elle n'est pas déjà confirmée, en cours ou close), puis Make envoie l'e-mail interne de refus.
 // Ne lève jamais d'erreur : le refus déjà enregistré dans Airtable ne doit pas être annulé.
 async function notifyMakeOrderRejected(paymentId, paymentFields) {
   const url = process.env.MAKE_ORDER_WEBHOOK_URL;
   try {
     const orderId = firstOf(paymentFields?.[F.payOrder]);
     if (!orderId) { console.warn('[MAKE] Refus sans commande liée :', paymentId); return; }
+    try {
+      const order = await airtable(`${TABLES.orders}/${orderId}?returnFieldsByFieldId=true`, 'GET');
+      if (['Nouvelle', 'À confirmer', ''].includes(selectName(order.fields?.[F.orderStatus]))) {
+        await airtable(`${TABLES.orders}/${orderId}`, 'PATCH', { fields: { [F.orderStatus]: 'Rejetée' } });
+      }
+    } catch (error) {
+      console.error('[AIRTABLE] Commande non passée en « Rejetée » :', orderId, error.message);
+    }
     if (!url) { console.warn('[MAKE] MAKE_ORDER_WEBHOOK_URL absent : refus non transmis à Make.'); return; }
     await postToMake(url, {
       token: process.env.MAKE_WEBHOOK_TOKEN || '',
@@ -1292,6 +1288,11 @@ async function confirmOrderIfStockAvailable(orderId) {
       if (status === 'Annulée') return { state: 'cancelled' };
       if (Number(fields[ORDER_AUTO_CONFIRM_FIELD]) === 1) {
         await airtable(`${TABLES.orders}/${orderId}`, 'PATCH', { fields: { [F.orderStatus]: 'Confirmée' } });
+        // Horodatage « Confirmée le » pour la frise de suivi du client : facultatif, une erreur ici n'annule rien.
+        if (!fields[TRACK_FIELDS.confirmedAt]) {
+          await airtable(`${TABLES.orders}/${orderId}`, 'PATCH', { fields: { [TRACK_FIELDS.confirmedAt]: new Date().toISOString() } })
+            .catch(error => console.warn('[AIRTABLE] « Confirmée le » non renseigné :', orderId, error.message));
+        }
         return { state: 'confirmed' };
       }
       if (attempt >= 1 && Number(fields[ORDER_STOCK_OK_FIELD]) !== 1) break;

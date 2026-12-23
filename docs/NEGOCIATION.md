@@ -61,7 +61,7 @@ dernière lecture date de plus de 2 minutes (`STALE_MS` dans `public/js/negociat
 
 Nouveaux : `lib/negociation.js`, `netlify/functions/negociation.js`, `public/negociations.html`, `public/css/negociations.css`,
 `public/js/negociations.js`, `docs/NEGOCIATION.md`.
-Modifiés : `netlify/functions/orders.js` (prix négocié vérifié), `netlify.toml` et `server.js` (routes), `package.json` (contrôle de syntaxe),
+Modifiés : `netlify/functions/orders.js` (prix négocié vérifié), `server.js` (routes), `package.json` (contrôle de syntaxe),
 `public/js/negociation.js`, `public/css/negociation.css`, `public/js/order.js`, `public/js/product-cart.js`, pages HTML (numéros de version).
 
 ## 7. Règle : pas de négociation sans produit

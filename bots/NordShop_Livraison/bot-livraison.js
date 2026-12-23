@@ -6,7 +6,6 @@
 //
 // Point d'entrée : le SITE WEB, comme les autres bots.
 //   Telegram  →  https://<ton-site>/api/telegram-livraison  →  netlify/functions/livraison.js  →  ce fichier
-//   • Netlify : redirection /api/telegram-livraison dans netlify.toml
 //   • Render / local : route POST /api/telegram-livraison dans server.js
 //
 // Ce bot reprend TOUT ce qui concernait les livraisons dans le bot commercial :
@@ -213,6 +212,14 @@ const JOURNAL_FIELDS = {
 };
 const ORDER_PREPARING_AT_FIELD = 'fldHNvuoTwcKi8ARP'; // COMMANDES : « En préparation le » (dateTime)
 const ORDER_STATUS_TERMINATED = 'Terminée'; // COMMANDES : valeur exacte du statut de clôture
+const ORDER_DELIVERING_AT_FIELD = 'fldUV3kBxrdSGZ2Tg'; // COMMANDES : « En livraison le » (dateTime, frise de suivi du client)
+const ORDER_DELIVERED_AT_FIELD = 'fldyadszRydOECApz';  // COMMANDES : « Livrée le » (dateTime, frise de suivi du client)
+// Horodatage facultatif de la frise de suivi : une erreur ici n'annule jamais le changement de statut.
+async function stampOrderDate(orderId, fieldId, currentValue) {
+  if (!orderId || currentValue) return;
+  await airtable(`${TABLES.orders}/${orderId}`, 'PATCH', { fields: { [fieldId]: new Date().toISOString() } })
+    .catch(error => console.warn('[LIVRAISON] Horodatage de suivi non renseigné :', orderId, fieldId, error.message));
+}
 const deliveryKeyboard = (code, label, orderId) => ({ inline_keyboard: [[{ text: label, callback_data: `${code}:${orderId}` }]] });
 
 // Passage simultané de COMMANDES et LIVRAISONS à « En cours de livraison ».
@@ -224,6 +231,7 @@ async function setOrderAndDeliveryInTransit(order, delivery, deliveryId) {
   await airtable(`${TABLES.orders}/${orderId}`, 'PATCH', { fields: { [F.orderStatus]: 'En cours de livraison' } });
   try {
     await airtable(`${TABLES.deliveries}/${deliveryId}`, 'PATCH', { fields: { [DELIVERY_STATUS_FIELD]: 'En cours de livraison' } });
+    await stampOrderDate(orderId, ORDER_DELIVERING_AT_FIELD, order.fields?.[ORDER_DELIVERING_AT_FIELD]);
   } catch (error) {
     await airtable(`${TABLES.orders}/${orderId}`, 'PATCH', { fields: { [F.orderStatus]: previousOrderStatus } })
       .catch(rollbackError => console.error('[LIVRAISON] Rollback statut commande impossible :', orderId, rollbackError.message));
@@ -694,6 +702,7 @@ async function handleDeliveryStep(callback, ack, orderId, step) {
         // Répare aussi les anciennes commandes dont seule la fiche LIVRAISONS avait été mise à jour.
         if (orderStatus === 'En préparation') {
           await airtable(`${TABLES.orders}/${orderId}`, 'PATCH', { fields: { [F.orderStatus]: 'En cours de livraison' } });
+          await stampOrderDate(orderId, ORDER_DELIVERING_AT_FIELD, order.fields?.[ORDER_DELIVERING_AT_FIELD]);
         }
         const amountDue = amountDueFromOrder(order.fields || {});
         await ack({ callback_query_id: callback.id, text: 'Déjà en cours de livraison.' });
@@ -884,7 +893,7 @@ async function startDeliveries(board, orderIds, actor = { role: 'owner' }) {
   }
   // Une commande à la fois : les deux tables sont mises à jour ensemble avec rollback si nécessaire.
   for (let i = 0; i < eligible.length; i += 1) {
-    if (i) await sleep(850); // 4 appels par commande : rester sous la limite Airtable de 5 requêtes/seconde
+    if (i) await sleep(1100); // 5 appels par commande (horodatage compris) : rester sous la limite Airtable de 5 requêtes/seconde
     const item = eligible[i];
     try {
       const order = await airtable(`${TABLES.orders}/${item.orderId}?returnFieldsByFieldId=true`, 'GET');
@@ -1122,6 +1131,7 @@ async function finalizeDeliveryCollection(orderId, token, actor) {
     } });
     try {
       await airtable(`${TABLES.orders}/${orderId}`, 'PATCH', { fields: { [F.orderStatus]: ORDER_STATUS_TERMINATED } });
+      await stampOrderDate(orderId, ORDER_DELIVERED_AT_FIELD, order?.fields?.[ORDER_DELIVERED_AT_FIELD]);
     } catch (orderError) {
       // Airtable n'offre pas de transaction multi-tables : on restaure la fiche livraison,
       // mais on conserve le paiement et son journal si l'argent a réellement été encaissé.

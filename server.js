@@ -203,7 +203,7 @@ app.post('/api/documents', runDocuments);
 app.get('/api/documents', rateLimit, runDocuments);
 
 // Ne pas exposer les sources serveur ni les fichiers de dépendances via le site statique.
-app.get(['/server.js', '/package.json', '/package-lock.json', '/README.md', '/README.txt', '/netlify.toml', '/netlify/functions/orders.js', '/netlify/functions/documents.js', '/netlify/functions/documents-logo.js', '/netlify/functions/compta.js', '/netlify/functions/admin.js', '/netlify/functions/livraison.js'], (_req, res) => res.status(404).send('Page introuvable.'));
+app.get(['/server.js', '/package.json', '/package-lock.json', '/README.md', '/netlify/functions/orders.js', '/netlify/functions/documents.js', '/netlify/functions/documents-logo.js', '/netlify/functions/compta.js', '/netlify/functions/admin.js', '/netlify/functions/livraison.js'], (_req, res) => res.status(404).send('Page introuvable.'));
 app.use(express.static(path.join(__dirname, 'public'), { index: 'index.html', dotfiles: 'ignore' }));
 app.use((req, res) => res.status(404).sendFile(path.join(__dirname, 'public', '404.html')));
 app.use((error, _req, res, _next) => {
@@ -214,7 +214,7 @@ app.use((error, _req, res, _next) => {
 });
 
 app.listen(PORT, HOST, () => {
-  console.log(`Clear Skin Shop : http://localhost:${PORT}`);
+  console.log(`NordShop : http://localhost:${PORT}`);
   console.log(`État du serveur : http://localhost:${PORT}/api/health`);
   if (!process.env.AIRTABLE_TOKEN) console.log('Mode catalogue/commande désactivé : configure AIRTABLE_TOKEN dans .env.');
 });

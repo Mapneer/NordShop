@@ -13,7 +13,6 @@ Telegram → https://<ton-site>/api/telegram-compta → netlify/functions/compta
 |---|---|
 | `bots/NordShop_Compta/bot-comptable.js` | Le bot (menus, anomalies, écritures, remises). |
 | `netlify/functions/compta.js` | Point d'entrée du site (comme `orders.js` pour le premier bot). |
-| `netlify.toml` | Redirection `/api/telegram-compta` (+ inclusion du dossier du bot dans la fonction). |
 | `server.js` | Route `POST /api/telegram-compta` pour Render et le mode local. |
 | `.env.example` | Variables du bot. |
 
@@ -29,7 +28,7 @@ Telegram → https://<ton-site>/api/telegram-compta → netlify/functions/compta
    `AIRTABLE_TOKEN`, `AIRTABLE_BASE_ID` et `TELEGRAM_CHAT_ID` sont déjà là : le bot les réutilise (le propriétaire a tous les droits).
 3. Déploie le site, puis déclare le webhook en ouvrant cette adresse dans le navigateur (remplace les deux valeurs) :
 
-   `https://api.telegram.org/bot<JETON_BOT_COMPTA>/setWebhook?url=https://nordshop-k573.onrender.com/api/telegram-compta&secret_token=<SECRET>&allowed_updates=["message","callback_query"]`
+   `https://api.telegram.org/bot<JETON_BOT_COMPTA>/setWebhook?url=https://nordshop-h4db.onrender.com/api/telegram-compta&secret_token=<SECRET>&allowed_updates=["message","callback_query"]`
 
    La réponse doit contenir `"ok":true`. Contrôle avec `…/bot<JETON>/getWebhookInfo` (pas d'erreur, `pending_update_count` à 0).
 4. Ouvre le 2e bot dans Telegram et envoie `/start` : le menu apparaît.

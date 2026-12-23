@@ -2,7 +2,7 @@
 
 ## Tables Airtable
 
-Base : `Boutique — Gestion intégrale` (`appGAyFA3IyOr0z8L`)
+Base : `NordShop_boutique intégrale` (`appfMjKKcYn8RMfX2`, voir `lib/airtable-base.js`)
 
 ### `RECHERCHES INDIVIDUELLES` (`tblL7lstYzl82u4X2`)
 Une ligne par recherche explicitement validée, qu’elle retourne des produits ou non. Les colonnes conservent le texte saisi, sa clé normalisée, la date, la page d'origine et le lien vers la fiche regroupée.

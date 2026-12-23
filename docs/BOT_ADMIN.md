@@ -13,7 +13,6 @@ Telegram → https://<ton-site>/api/telegram-admin → netlify/functions/admin.j
 | `bots/NordShop_Admin/bot-admin.js` | nouveau (le bot) |
 | `netlify/functions/admin.js` | nouveau (point d'entrée) |
 | `server.js` | modifié : route `POST /api/telegram-admin`, `adminBotConfigured` dans `/api/health` |
-| `netlify.toml` | modifié : redirection `/api/telegram-admin` + dossier du bot inclus |
 | `package.json` | modifié : `npm test` vérifie aussi le bot admin |
 
 ## Variables d'environnement (Render / Netlify / .env — jamais dans le code)
