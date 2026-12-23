@@ -221,6 +221,14 @@ async function stampOrderDate(orderId, fieldId, currentValue) {
   await airtable(`${TABLES.orders}/${orderId}`, 'PATCH', { fields: { [fieldId]: new Date().toISOString() } })
     .catch(error => console.warn('[LIVRAISON] Horodatage de suivi non renseigné :', orderId, fieldId, error.message));
 }
+// COMMANDES « Statut livraison » suit la fiche LIVRAISONS (valeurs exactes de la liste Airtable).
+// Champ d'information : une erreur ici ne bloque jamais la livraison.
+const ORDER_DELIVERY_STATUS = { transit: 'En transit', delivered: 'Livrée' };
+async function setOrderDeliveryStatus(orderId, value, currentValue) {
+  if (!orderId || selectName(currentValue) === value) return;
+  await airtable(`${TABLES.orders}/${orderId}`, 'PATCH', { fields: { [F.deliveryStatus]: value } })
+    .catch(error => console.warn('[LIVRAISON] « Statut livraison » non mis à jour :', orderId, value, error.message));
+}
 const deliveryKeyboard = (code, label, orderId) => ({ inline_keyboard: [[{ text: label, callback_data: `${code}:${orderId}` }]] });
 
 // Passage simultané de COMMANDES et LIVRAISONS à « En cours de livraison ».
@@ -238,6 +246,7 @@ async function setOrderAndDeliveryInTransit(order, delivery, deliveryId) {
       .catch(rollbackError => console.error('[LIVRAISON] Rollback statut commande impossible :', orderId, rollbackError.message));
     throw error;
   }
+  await setOrderDeliveryStatus(orderId, ORDER_DELIVERY_STATUS.transit, order.fields?.[F.deliveryStatus]);
 }
 
 function amountDueFromOrder(fields) {
@@ -705,6 +714,7 @@ async function handleDeliveryStep(callback, ack, orderId, step) {
           await airtable(`${TABLES.orders}/${orderId}`, 'PATCH', { fields: { [F.orderStatus]: 'En cours de livraison' } });
           await stampOrderDate(orderId, ORDER_DELIVERING_AT_FIELD, order.fields?.[ORDER_DELIVERING_AT_FIELD]);
         }
+        await setOrderDeliveryStatus(orderId, ORDER_DELIVERY_STATUS.transit, order.fields?.[F.deliveryStatus]);
         const amountDue = amountDueFromOrder(order.fields || {});
         await ack({ callback_query_id: callback.id, text: 'Déjà en cours de livraison.' });
         if (amountDue === null) await finishText('🚚 Déjà en cours de livraison. Montant dû indisponible : vérifie Airtable avant de clôturer.');
@@ -894,7 +904,7 @@ async function startDeliveries(board, orderIds, actor = { role: 'owner' }) {
   }
   // Une commande à la fois : les deux tables sont mises à jour ensemble avec rollback si nécessaire.
   for (let i = 0; i < eligible.length; i += 1) {
-    if (i) await sleep(1100); // 5 appels par commande (horodatage compris) : rester sous la limite Airtable de 5 requêtes/seconde
+    if (i) await sleep(1300); // 6 appels par commande (horodatage compris) : rester sous la limite Airtable de 5 requêtes/seconde
     const item = eligible[i];
     try {
       const order = await airtable(`${TABLES.orders}/${item.orderId}?returnFieldsByFieldId=true`, 'GET');
@@ -1144,6 +1154,7 @@ async function finalizeDeliveryCollection(orderId, token, actor) {
     console.error('[LIVRAISON] Clôture livraison/commande refusée :', orderId, error.message);
     return { ok: false, reason: `écriture Airtable impossible : ${clean(error.message, 180)}` };
   }
+  await setOrderDeliveryStatus(orderId, ORDER_DELIVERY_STATUS.delivered, order.fields?.[F.deliveryStatus]);
 
   if (paymentId) {
     syncOrderPaymentStatus(orderId);
@@ -1731,3 +1742,4 @@ exports.handler = async event => {
 };
 exports.announceConfirmedOrder = announceConfirmedOrder;
 exports.isConfigured = isConfigured;
+exports._test = { setOrderAndDeliveryInTransit, finalizeDeliveryCollection }; // tests/corrections.test.js

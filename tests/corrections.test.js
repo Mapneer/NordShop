@@ -79,3 +79,27 @@ test('négociation : une autre erreur n’est pas renvoyée au propriétaire', a
   assert.strictEqual(telegramCalls.length, 1);
 });
 
+test('livraison : départ → « En transit »', async () => {
+  await bot._test.setOrderAndDeliveryInTransit(structuredClone(records[ORDER]), records[DELIVERY], DELIVERY);
+  assert.strictEqual(records[ORDER].fields[STATUT_LIVRAISON], 'En transit');
+  assert.strictEqual(records[DELIVERY].fields[STATUT_FICHE], 'En cours de livraison');
+});
+
+test('livraison : une erreur sur « Statut livraison » ne bloque pas le départ', async t => {
+  t.mock.method(console, 'warn', () => {}); t.mock.method(console, 'error', () => {});
+  failDeliveryStatus = true;
+  await bot._test.setOrderAndDeliveryInTransit(structuredClone(records[ORDER]), records[DELIVERY], DELIVERY);
+  assert.strictEqual(records[ORDER].fields[STATUT_COMMANDE], 'En cours de livraison');
+});
+
+test('livraison : clôture → « Livrée »', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const token = '00000000-0000-4000-8000-000000000000';
+  records[ORDER].fields[STATUT_COMMANDE] = 'En cours de livraison';
+  Object.assign(records[DELIVERY].fields, { [STATUT_FICHE]: 'En cours de livraison', fldQMIZqKSan7sobE: `[NORDSHOP_PENDING_COLLECTION|${token}|0|0|]` });
+  const result = await bot._test.finalizeDeliveryCollection(ORDER, token, { role: 'owner', name: '' });
+  assert.strictEqual(result.ok, true, result.reason);
+  assert.strictEqual(records[ORDER].fields[STATUT_LIVRAISON], 'Livrée');
+  assert.strictEqual(records[ORDER].fields[STATUT_COMMANDE], 'Terminée');
+});
+
