@@ -27,7 +27,7 @@ function setupDesc(){
  check();addEventListener('resize',check);if(document.fonts)document.fonts.ready.then(check);
 }
 function inCartQty(p){try{const c=JSON.parse(localStorage.getItem('cs_cart_v1')||'[]');const it=Array.isArray(c)?c.find(x=>x&&x.name===p.name):null;return it?(Number(it.quantity)||0):0}catch{return 0}}
-function limitText(p){return 'Stock limité : tu as déjà la quantité maximale de « '+p.name+' » dans ton panier.'}
+function limitText(p){return 'Stock limité : vous avez déjà la quantité maximale de « '+p.name+' » dans votre panier.'}
 function warn(msg){toast.textContent='⚠ '+msg;toast.classList.add('show');clearTimeout(warn.h);warn.h=setTimeout(()=>toast.classList.remove('show'),4200)}
 function refreshAddState(p){const b=document.getElementById('add-cart'),box=document.getElementById('product-actions');if(!b||!box)return;const st=Number(p.stock);const limited=Number.isFinite(st)&&st>0&&inCartQty(p)>=st;let note=document.getElementById('limit-note');if(limited){b.disabled=true;if(!note){note=document.createElement('div');note.id='limit-note';note.className='limit-note';note.setAttribute('role','status');box.insertAdjacentElement('afterend',note)}note.textContent=limitText(p)}else{if(Number.isFinite(st)&&st>0)b.disabled=false;if(note)note.remove()}}
 function addToCart(p){

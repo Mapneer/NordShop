@@ -346,19 +346,19 @@
     result.appendChild(el('div', 'ref', group ? 'Livraison regroupée : ' + refs.length + ' commandes livrées ensemble' : 'Commande ' + d.reference));
 
     if (view.orderStatus === 'Rejetée' || view.stage === 'Rejetée') {
-      result.appendChild(el('div', 'note cancel', 'Cette commande n’a pas pu être acceptée. Contacte-nous sur WhatsApp pour en savoir plus.'));
+      result.appendChild(el('div', 'note cancel', 'Cette commande n’a pas pu être acceptée. Contactez-nous sur WhatsApp pour en savoir plus.'));
       return;
     }
     if (view.orderStatus === 'Annulée') {
-      result.appendChild(el('div', 'note cancel', 'Cette commande a été annulée. Contacte-nous sur WhatsApp si tu as une question.'));
+      result.appendChild(el('div', 'note cancel', 'Cette commande a été annulée. Contactez-nous sur WhatsApp si vous avez une question.'));
       return;
     }
     if (view.deliveryStatus === 'Retournée' || view.receipt === 'Retournée') {
-      result.appendChild(el('div', 'note cancel', 'Cette commande a été retournée. Contacte-nous sur WhatsApp pour la suite.'));
+      result.appendChild(el('div', 'note cancel', 'Cette commande a été retournée. Contactez-nous sur WhatsApp pour la suite.'));
       return;
     }
     if (view.deliveryStatus === 'Échec') {
-      result.appendChild(el('div', 'note cancel', 'La livraison n’a pas abouti. Nous te contactons pour convenir d’une nouvelle tentative.'));
+      result.appendChild(el('div', 'note cancel', 'La livraison n’a pas abouti. Nous vous contactons pour convenir d’une nouvelle tentative.'));
       return;
     }
 
@@ -437,7 +437,7 @@
     });
     result.appendChild(stepper);
 
-    var DONE_MSG = ['Ta commande a bien été enregistrée', 'Les frais de livraison sont validés', 'Ta commande est confirmée', 'Ta commande est en cours de préparation', 'Ton colis est parti en livraison', 'Ta commande a été livrée'];
+    var DONE_MSG = ['Votre commande a bien été enregistrée', 'Les frais de livraison sont validés', 'Votre commande est confirmée', 'Votre commande est en cours de préparation', 'Votre colis est parti en livraison', 'Votre commande a été livrée'];
     var WAIT_MSG = ['', 'En attente du paiement des frais de livraison', 'En attente de confirmation', 'À venir', 'À venir', 'À venir'];
     var SECTIONS = [
       { title: 'Commande', color: '#ff624c', steps: [0, 1] },
@@ -463,27 +463,27 @@
         row.appendChild(el('span', 'tl-msg', m));
         box.appendChild(row);
       });
-      if (sec.steps.indexOf(5) !== -1 && idx === 5) box.appendChild(el('p', 'tl-final', 'Ta commande a bien été livrée.'));
+      if (sec.steps.indexOf(5) !== -1 && idx === 5) box.appendChild(el('p', 'tl-final', 'Votre commande a bien été livrée.'));
       result.appendChild(box);
     });
     var note = null;
-    if (view.feeState === 'À vérifier') note = 'Ta preuve de paiement des frais est bien reçue. Nous la vérifions.';
-    else if (view.feeState === 'Échoué') note = 'Ta preuve de paiement n’a pas pu être validée. Contacte-nous sur WhatsApp.';
-    else if (idx === 1) note = 'Frais validés. Ta commande sera confirmée dès que le stock est réservé.';
-    else if (idx === 5) note = 'Merci pour ta commande !';
+    if (view.feeState === 'À vérifier') note = 'Votre preuve de paiement des frais est bien reçue. Nous la vérifions.';
+    else if (view.feeState === 'Échoué') note = 'Votre preuve de paiement n’a pas pu être validée. Contactez-nous sur WhatsApp.';
+    else if (idx === 1) note = 'Frais validés. Votre commande sera confirmée dès que le stock est réservé.';
+    else if (idx === 5) note = 'Merci pour votre commande !';
     if (note) result.appendChild(el('div', 'note', note));
   }
 
   function lookupOrder(reference, phone) {
     msg.textContent = '';
     result.textContent = '';
-    if (!reference || !/^\d{4}$/.test(phone)) { msg.textContent = 'Saisis la référence et exactement 4 chiffres.'; return; }
+    if (!reference || !/^\d{4}$/.test(phone)) { msg.textContent = 'Saisissez la référence et exactement 4 chiffres.'; return; }
     btn.disabled = true;
     result.appendChild(el('div', 'note', 'Récupération de l’état de la commande…'));
     fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reference: reference, phone: phone }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (data) { return { ok: r.ok, data: data }; }); })
       .then(function (x) { if (!x.ok || x.data.ok !== true) throw new Error(x.data.error || 'Suivi indisponible.'); render(x.data); })
-      .catch(function (err) { result.textContent = ''; msg.textContent = err.message || 'Erreur de connexion. Réessaie.'; })
+      .catch(function (err) { result.textContent = ''; msg.textContent = err.message || 'Erreur de connexion. Réessayez.'; })
       .then(function () { btn.disabled = false; });
   }
   form.addEventListener('submit', function (e) {

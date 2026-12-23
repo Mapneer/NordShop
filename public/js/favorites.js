@@ -157,7 +157,7 @@
     var foot = panel.querySelector('.cs-fav-foot');
     foot.hidden = !list.length;
     if (!list.length) {
-      box.innerHTML = '<p class="cs-fav-empty">Aucun favori pour le moment. Touche le cœur ♡ d’un produit pour le retrouver ici.</p>';
+      box.innerHTML = '<p class="cs-fav-empty">Aucun favori pour le moment. Touchez le cœur ♡ d’un produit pour le retrouver ici.</p>';
       return;
     }
     box.innerHTML = list.map(function (f) {

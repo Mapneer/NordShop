@@ -136,7 +136,7 @@
     var cart = load();
     checkoutBtn.disabled = !cart.length;
     if (!cart.length) {
-      content.innerHTML = '<div class="pc-empty"><p>Ton panier est vide.</p><span>Ajoute des produits depuis la boutique pour commencer.</span></div>';
+      content.innerHTML = '<div class="pc-empty"><p>Votre panier est vide.</p><span>Ajoutez des produits depuis la boutique pour commencer.</span></div>';
       return;
     }
     var total = 0, normal = 0;
@@ -166,7 +166,7 @@
     var lotRows = curBasket ? '' : deal.lots.map(function (l) { return '<div class="pc-sub of-win">' + esc(l.name) + (l.times > 1 ? ' × ' + l.times : '') + ' : − ' + money(l.saving) + '</div>'; }).join('');
     content.innerHTML = rows + basketNotice(cart, normal) + lotRows +
       '<div class="pc-total"><span>Total indicatif</span><span>' + money(total) + '</span></div>' +
-      '<p class="pc-note">Le montant définitif est recalculé à la validation. ' + (ship.free ? '<span class="of-win">Livraison offerte</span>' : 'Frais de livraison : ' + money(DELIVERY_FEE) + ', à régler avant la livraison.' + (ship.missing > 0 ? ' <b>Ajoute ' + money(ship.missing) + ' d’articles pour la livraison offerte.</b>' : '')) + '</p>';
+      '<p class="pc-note">Le montant définitif est recalculé à la validation. ' + (ship.free ? '<span class="of-win">Livraison offerte</span>' : 'Frais de livraison : ' + money(DELIVERY_FEE) + ', à régler avant la livraison.' + (ship.missing > 0 ? ' <b>Ajoutez ' + money(ship.missing) + ' d’articles pour la livraison offerte.</b>' : '')) + '</p>';
   }
 
   function open() {

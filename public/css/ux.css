@@ -1,0 +1,50 @@
+/* NordShop — améliorations d'ergonomie (en-tête compact, rayons, barre d'achat, Mon espace). */
+html body .ux-chips{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:6px;scrollbar-width:none;scroll-margin-top:8px}
+.ux-chips::-webkit-scrollbar{display:none}
+html body .ux-chips button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #e3dbd2;background:#fff;color:#1e1b18;font:500 13px Poppins,sans-serif;cursor:pointer}
+html body .ux-chips button[aria-pressed="true"]{background:#1e1b18;border-color:#1e1b18;color:#fff}
+@media (max-width:760px){
+  html body #es .es-top{display:none}
+  html body #es .es-head{padding-top:12px}
+  html body #es .es-head .es-act{display:none}
+  html body #es .es-head::after{content:"📍 Garoua";margin-left:auto;font:500 12px Poppins,sans-serif;opacity:.75}
+  html body #es .es-hero{margin-top:6px}
+}
+html body #es .es-hero.ux-offer{display:block;background:#1e1b18!important;border-radius:18px;padding:16px;min-height:0}
+html body #es .es-hero.ux-offer>div:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html body #es .es-hero.ux-offer .es-art{display:block;min-height:0;height:auto;margin:0;padding:0}
+.ux-deal{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;color:#fff;text-align:left}
+.ux-deal small{width:100%;color:#ffb4a8;font-weight:600;font-size:12px}
+.ux-deal>b{width:100%;font-size:18px;line-height:1.3}
+html body .ux-deal p{margin:0;font-size:18px;font-weight:700;color:#fff}
+.ux-deal s{font-size:13px;font-weight:400;opacity:.7}
+html body .ux-deal button{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:#c8381f;color:#fff;font:600 13px Poppins,sans-serif}
+/* Panier */
+.ux-steps{display:flex;gap:6px;margin:0 0 12px;padding:0;list-style:none;font:500 12px Poppins,sans-serif;text-align:center}
+.ux-steps li{flex:1;border-top:4px solid #e3dbd2;padding-top:6px;opacity:.65}
+.ux-steps li[aria-current]{border-color:#c8381f;opacity:1;font-weight:700}
+.ux-sum{margin:10px 0 4px;font-size:13px}
+.ux-sum div{display:flex;justify-content:space-between;padding:3px 0}
+.ux-duo{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fdeae6;color:#1e1b18;border-radius:14px;padding:12px;margin:10px 0;font-size:13px;line-height:1.45}
+html body .ux-duo button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:#c8381f;color:#fff;font:600 13px Poppins,sans-serif}
+/* Fiche produit */
+.ux-back{display:none}
+.ux-buy{display:none}
+@media (max-width:760px){
+  html body.ux-product #hp,html body.ux-product header.site-header{display:none!important}
+  .ux-back{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;font:600 14px Poppins,sans-serif}
+  .ux-back a{color:inherit;text-decoration:none;min-height:44px;display:flex;align-items:center}
+  .ux-buy{display:flex;position:fixed;left:10px;right:10px;bottom:calc(var(--ux-dock,86px) + env(safe-area-inset-bottom,0px));z-index:40;gap:8px;padding:8px;background:#fff;border:1px solid #e8e0d7;border-radius:30px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+  .ux-buy[hidden]{display:none}
+  .ux-buy button{flex:1;min-height:48px;border:0;border-radius:24px;background:#c8381f;color:#fff;font:600 15px Poppins,sans-serif}
+  .ux-buy button:disabled{background:#b8bec8}
+  html body.ux-product{padding-bottom:170px}
+}
+/* priorité sur les thèmes existants */
+html body #es#es .ux-chips button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #e3dbd2;background:#fff;color:#1e1b18;font:500 13px Poppins,sans-serif}
+html body #es#es .ux-chips button[aria-pressed="true"]{background:#1e1b18;border-color:#1e1b18;color:#fff}
+html body #es#es .ux-deal>b,html body #es#es .ux-deal p{color:#fff!important}
+html body #es#es .ux-deal s{color:#c9c2ba!important}
+html body #es#es .ux-deal button{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:#c8381f;color:#fff!important;font:600 13px Poppins,sans-serif}
+html[data-theme="dark"] body #es#es .ux-chips button,body.dark #es .ux-chips button{background:#25221f;border-color:#3a3530;color:#f3efe9}
+html body #es#es .ux-chips a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;color:inherit;font:500 13px Poppins,sans-serif;text-decoration:none}

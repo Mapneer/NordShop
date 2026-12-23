@@ -38,7 +38,7 @@
     var L = lines(); if (!L.length) return; closeSheet();
     var units = L.reduce(function (a, l) { return a + l.qty; }, 0);
     sheet = document.createElement('div'); sheet.id = 'ns-cn'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', 'Négocier');
-    sheet.innerHTML = '<div class="ns-cn-box"><h3>Que veux-tu négocier ?</h3>' +
+    sheet.innerHTML = '<div class="ns-cn-box"><h3>Que voulez-vous négocier ?</h3>' +
       '<button type="button" class="ns-cn-opt ns-cn-all"><b>Tout le panier</b><span>Un prix global pour ' + L.length + ' article' + (L.length > 1 ? 's' : '') + ' · ' + units + ' unité' + (units > 1 ? 's' : '') + '</span></button>' +
       '<p class="ns-cn-or">ou un seul article</p><div class="ns-cn-list">' +
       L.map(function (l, n) { return '<button type="button" class="ns-cn-opt" data-n="' + n + '"><b>' + esc(l.name) + '</b><span>quantité ' + l.qty + '</span></button>'; }).join('') +
@@ -66,7 +66,7 @@
     b.addEventListener('click', openSheet);
     tot.parentNode.insertBefore(b, tot.nextSibling);
     var p = document.createElement('p'); p.className = 'ns-cn-note';
-    p.innerHTML = '<b>Négociation : une fois par jour, à partir de 12 h.</b> Ajoute tous tes achats de la journée au panier avant de négocier.';
+    p.innerHTML = '<b>Négociation : une fois par jour, à partir de 12 h.</b> Ajoutez tous vos achats de la journée au panier avant de négocier.';
     tot.parentNode.insertBefore(p, b.nextSibling);
   }
   // Le panier des fiches produit est créé à la demande : on attend son apparition.

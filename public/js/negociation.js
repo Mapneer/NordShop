@@ -80,7 +80,7 @@
     var m = Math.max(1, Math.round((ts - Date.now()) / 60000));
     return m >= 60 ? Math.floor(m / 60) + ' h ' + ('0' + (m % 60)).slice(-2) : m + ' min';
   }
-  function left(ts) { return 'Il te reste ' + leftTxt(ts); }
+  function left(ts) { return 'Il vous reste ' + leftTxt(ts); }
   function money(n) { return new Intl.NumberFormat('fr-FR').format(Number(n) || 0).replace(/[\u202f\u00a0]/g, ' ') + ' FCFA'; }
   function fold(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
   function save() { if (KM !== KMBASE) msgs = putMsgs(KM.slice(KMBASE.length + 1), msgs); }
@@ -157,8 +157,8 @@
     var prev = document.activeElement, ov = el('div', 'nm-ov'), box = el('div', 'nm-cf');
     ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'nm-cf-t');
     var t = el('b', 'nm-cf-t', 'Supprimer cette discussion ?'); t.id = 'nm-cf-t'; box.appendChild(t);
-    box.appendChild(el('p', '', (pname ? '« ' + pname + ' » : ' : '') + 'elle sera supprimée de ton téléphone et de nos serveurs. La boutique ne la verra plus. Cette action est définitive.'));
-    if (live) box.appendChild(el('p', 'nm-cf-w', 'Ton prix accepté de ' + money(offer.price) + ' (offre en cours) sera annulé.'));
+    box.appendChild(el('p', '', (pname ? '« ' + pname + ' » : ' : '') + 'elle sera supprimée de votre téléphone et de nos serveurs. La boutique ne la verra plus. Cette action est définitive.'));
+    if (live) box.appendChild(el('p', 'nm-cf-w', 'Votre prix accepté de ' + money(offer.price) + ' (offre en cours) sera annulé.'));
     var err = el('p', 'nm-cf-e'); err.hidden = true; err.setAttribute('role', 'alert'); box.appendChild(err);
     var row = el('div', 'nm-cf-r'), no = el('button', 'nm-cf-no', 'Annuler'), yes = el('button', 'nm-cf-yes', 'Supprimer');
     no.type = 'button'; yes.type = 'button'; row.appendChild(no); row.appendChild(yes); box.appendChild(row); ov.appendChild(box);
@@ -178,9 +178,9 @@
         .then(function (res) {
           if (res.ok) { finish(); return; }
           yes.disabled = false; no.disabled = false; yes.textContent = 'Supprimer';
-          err.textContent = res.status === 409 ? (res.j.error || 'Cette discussion est conservée : une commande y est liée.') : 'Suppression impossible pour le moment. Réessaie dans un instant.'; err.hidden = false;
+          err.textContent = res.status === 409 ? (res.j.error || 'Cette discussion est conservée : une commande y est liée.') : 'Suppression impossible pour le moment. Réessayez dans un instant.'; err.hidden = false;
         })
-        .catch(function () { yes.disabled = false; no.disabled = false; yes.textContent = 'Supprimer'; err.textContent = 'Impossible de joindre le serveur : vérifie ta connexion. La discussion n’a pas été supprimée.'; err.hidden = false; });
+        .catch(function () { yes.disabled = false; no.disabled = false; yes.textContent = 'Supprimer'; err.textContent = 'Impossible de joindre le serveur : vérifiez votre connexion. La discussion n’a pas été supprimée.'; err.hidden = false; });
     };
     document.body.appendChild(ov); document.addEventListener('keydown', onKey, true); no.focus();
   }
@@ -259,7 +259,7 @@
     sub.textContent = rows.length ? rows.length + (rows.length > 1 ? ' discussions' : ' discussion') : 'Aucune négociation pour le moment';
     body.innerHTML = '';
     var wrap = el('div', rows.length ? 'nm-list nm-plist' : 'nm-home');
-    if (!rows.length) wrap.appendChild(el('p', 'nm-empty', 'Tu n’as aucune négociation en cours.'));
+    if (!rows.length) wrap.appendChild(el('p', 'nm-empty', 'Vous n’avez aucune négociation en cours.'));
     rows.forEach(function (r) {
       var st = r.offer ? offerState(r.offer, r.id) : '', live = st === 'live';
       var item = el('div', 'nm-item');
@@ -306,7 +306,7 @@
     var list = el('div', 'nm-list nm-plist');
     var back = el('button', 'nm-back', '← Retour'); back.type = 'button'; back.onclick = home;
     body.appendChild(bar); body.appendChild(list);
-    var msg = el('p', 'nm-note', 'Écris le nom d’un article. Certains articles acceptent une négociation, d’autres sont à prix fixe.');
+    var msg = el('p', 'nm-note', 'Écrivez le nom d’un article. Certains articles acceptent une négociation, d’autres sont à prix fixe.');
     function paint(items) {
       var q = fold(inp.value).trim();
       list.innerHTML = ''; list.appendChild(back);
@@ -331,7 +331,7 @@
     var all = null;
     list.appendChild(back); list.appendChild(el('p', 'nm-empty', 'Chargement…'));
     loadCatalogue().then(function (items) { all = items; paint(all); inp.focus(); }).catch(function () {
-      list.innerHTML = ''; list.appendChild(back); list.appendChild(el('p', 'nm-empty', 'Impossible de charger les produits pour le moment. Réessaie dans un instant.'));
+      list.innerHTML = ''; list.appendChild(back); list.appendChild(el('p', 'nm-empty', 'Impossible de charger les produits pour le moment. Réessayez dans un instant.'));
     });
     inp.addEventListener('input', function () { if (all) paint(all); });
   }
@@ -372,7 +372,7 @@
     var list = root.querySelector('.nm-list'); list.innerHTML = ''; msgs.sort(function (a, b) { return a.ts - b.ts; });
     var cp0 = currentProduct(), isBasket = Boolean(cp0 && cp0.basket);
     if (isBasket) list.appendChild(basketCard(cp0));
-    if (!msgs.length) list.appendChild(el('p', 'nm-empty', isBasket ? 'Propose un prix pour l’ensemble du panier. Le vendeur te répond ici, dans cette discussion.' : 'Écris ton message ou propose un prix. Le vendeur te répond ici, dans cette discussion.'));
+    if (!msgs.length) list.appendChild(el('p', 'nm-empty', isBasket ? 'Proposez un prix pour l’ensemble du panier. Le vendeur vous répond ici, dans cette discussion.' : 'Écrivez votre message ou proposez un prix. Le vendeur vous répond ici, dans cette discussion.'));
     var lastDecision = null;      // dernière décision de l'équipe (contre-offre / acceptation) : seule une contre-offre encore ouverte propose « D’accord »
     msgs.forEach(function (m) { if (m.from === 'vendeur' && (m.offer || m.counter || m.type === 'Refus')) lastDecision = m; });
     msgs.forEach(function (m) {
@@ -382,9 +382,9 @@
       if (m.offer) {
         var st = offerState(m.offer, pid), card = el('div', 'nm-offer');
         var hb = el('b', '', (isBasket ? '✅ Prix global accepté : ' : '✅ Prix accepté : ') + money(m.offer.price) + ' '); hb.appendChild(el('span', 'ng-badge', 'Négocié')); card.appendChild(hb);
-        var info = st === 'ordered' ? 'Commandée ✓ — ce prix a été utilisé pour ta commande.'
+        var info = st === 'ordered' ? 'Commandée ✓ — ce prix a été utilisé pour votre commande.'
           : st === 'replaced' ? 'Cette offre a été remplacée par une autre.'
-          : st === 'expired' ? 'Cette offre a expiré. Écris-nous pour en discuter à nouveau.'
+          : st === 'expired' ? 'Cette offre a expiré. Écrivez-nous pour en discuter à nouveau.'
           : (m.offer.until ? '⏳ ' + left(m.offer.until) + ' · expire à ' + hhmm(m.offer.until) + (new Date(m.offer.until).toDateString() !== new Date().toDateString() ? ' (demain)' : '') + (isBasket ? ' · tout le panier' : ' · 1 unité') : 'Offre valable · ' + (isBasket ? 'tout le panier' : '1 unité'));
         card.appendChild(el('span', '', info));
         if (st === 'live') {
@@ -466,7 +466,7 @@
       return it;
     });
     var identical = window.nsBasket.matches({ lines: lines }, cart);
-    if (!identical && cart.length && !window.confirm('Pour appliquer ce prix, ton panier sera remplacé par le panier négocié (' + lines.length + ' article' + (lines.length > 1 ? 's' : '') + '). Continuer ?')) return false;
+    if (!identical && cart.length && !window.confirm('Pour appliquer ce prix, votre panier sera remplacé par le panier négocié (' + lines.length + ' article' + (lines.length > 1 ? 's' : '') + '). Continuer ?')) return false;
     if (!identical) {
       if (typeof window.csSetCart === 'function') window.csSetCart(next);
       else { ls(KC, JSON.stringify(next)); try { window.dispatchEvent(new Event('cs-cart-changed')); } catch (e) {} if (typeof window.updateFloatCount === 'function') window.updateFloatCount(); }
@@ -605,7 +605,7 @@
     try { inCart = readJSON(KC, []).some(function (i) { return i && i.name === o.product && i.offer === o.code; }); } catch (e) {}
     var box = old || el('div', 'nm-banner'); box.id = 'nm-banner'; box.innerHTML = '';
     var t = el('div', 'nm-banner-t');
-    t.appendChild(el('b', '', 'Ton prix négocié : ' + money(o.price)));
+    t.appendChild(el('b', '', 'Votre prix négocié : ' + money(o.price)));
     t.appendChild(el('span', '', (o.until ? 'valable encore ' + leftTxt(o.until) : 'offre valable') + ' · pour 1 unité'));
     box.appendChild(t);
     var b = el('button', 'nm-banner-b', inCart ? 'Voir mon panier' : 'Ajouter au panier'); b.type = 'button';
@@ -643,8 +643,8 @@
       var cp = { id: basketId(merged.map(function (l) { return { id: l.pid, qty: l.qty }; })), basket: true, lines: merged, price: normal, name: 'Panier entier (' + merged.length + ' article' + (merged.length > 1 ? 's' : '') + ')' };
       return fetch('/api/negociation?negotiable=' + enc(ids.join(',')), { headers: { Accept: 'application/json' } })
         .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { return j.negotiable !== false; }).catch(function () { return true; })
-        .then(function (ok) { if (ok) openChat(cp); else notNegotiable({ name: 'Ton panier' }, 'Aucun article de ce panier n’est négociable : les prix sont fixes.'); });
-    }).catch(function () { flash('Impossible de charger les produits pour le moment. Réessaie dans un instant.'); });
+        .then(function (ok) { if (ok) openChat(cp); else notNegotiable({ name: 'Votre panier' }, 'Aucun article de ce panier n’est négociable : les prix sont fixes.'); });
+    }).catch(function () { flash('Impossible de charger les produits pour le moment. Réessayez dans un instant.'); });
   };
   // Depuis le panier : « Voir la discussion » / « Renégocier ».
   window.nsOpenNegotiation = function (pid, pname) {

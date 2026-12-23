@@ -247,9 +247,9 @@ html body .history-clear[hidden]{display:none}
  <h1 class="page-title">Suivre ma commande</h1>
  <div class="tracking-layout">
   <section class="history-panel history" aria-labelledby="history-title"><div class="history-head"><h2 id="history-title">Mes commandes récentes</h2><button id="history-clear" class="history-clear" type="button" aria-label="Supprimer toutes les commandes récentes" title="Tout supprimer" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div><div id="track-history" class="history-list"><div class="history-empty">Chargement de l’historique…</div></div></section>
-  <section class="status-panel" aria-labelledby="status-title" hidden><h2 id="status-title">État de la commande</h2><div id="selected-order" class="status-empty">Sélectionne une commande dans la liste pour afficher son état ici. Tu peux aussi saisir sa référence dans le formulaire ci-dessous.</div><div id="result" aria-live="polite"></div><div id="msg" class="err" role="alert"></div></section>
+  <section class="status-panel" aria-labelledby="status-title" hidden><h2 id="status-title">État de la commande</h2><div id="selected-order" class="status-empty">Sélectionnez une commande dans la liste pour afficher son état ici. Vous pouvez aussi saisir sa référence dans le formulaire ci-dessous.</div><div id="result" aria-live="polite"></div><div id="msg" class="err" role="alert"></div></section>
  </div>
- <section class="track-form-wrap" aria-labelledby="form-title" hidden><h2 id="form-title">Retrouver une commande</h2><p class="lead">Entre la référence de commande et les quatre derniers chiffres du téléphone utilisé lors de l’achat.</p>
+ <section class="track-form-wrap" aria-labelledby="form-title" hidden><h2 id="form-title">Retrouver une commande</h2><p class="lead">Entrez la référence de commande et les quatre derniers chiffres du téléphone utilisé lors de l’achat.</p>
   <div class="card"><form id="track-form" novalidate>
    <label for="ref">Référence de commande</label><input id="ref" name="reference" placeholder="Ex. CS-20261118-AB12CD" autocomplete="off" autocapitalize="characters" maxlength="60" required>
    <label for="ph">4 derniers chiffres du téléphone</label><input id="ph" name="phone" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Ex. 1234" autocomplete="off" required>
@@ -258,14 +258,14 @@ html body .history-clear[hidden]{display:none}
  </section>
 </main>
 <script>(function(){try{var c=JSON.parse(localStorage.getItem("cs_cart_v1")||"[]"),n=0;(Array.isArray(c)?c:[]).forEach(function(i){n+=Math.max(0,Number(i&&i.quantity)||0)});var b=document.getElementById("track-cart-count");if(b&&n>0){b.textContent=n>99?"99+":String(n);b.hidden=false}}catch(e){}})();</script>
-<script src="/js/track.js?v=15-nv" charset="utf-8"></script>
+<script src="/js/track.js?v=15-nv-ux" charset="utf-8"></script>
 <script>(function(){var B=window.BRAND||{};if(B.name){document.title='Suivi de commande | '+B.name;document.querySelectorAll('[data-brand-name]').forEach(function(e){e.textContent=B.name});var m=document.getElementById('track-brand-mark');if(m&&B.logoSvg)m.innerHTML=B.logoSvg;var wa=document.getElementById('track-wa');if(wa){var num=String((B.payment&&B.payment.whatsapp)||'237000000000').replace(/\D/g,'')||'237000000000';wa.href='https://wa.me/'+num+'?text='+encodeURIComponent('Bonjour, je voudrais un renseignement.')} }})();</script>
 <script src="/js/redesign.js?v=1-nv" charset="utf-8"></script>
 <script src="/js/header-pages.js?v=1-nv" charset="utf-8"></script>
 
-<link rel="stylesheet" href="/css/mobile-app.css?v=5">
+<link rel="stylesheet" href="/css/mobile-app.css?v=ux">
 <link rel="stylesheet" href="/css/float-cart-mobile.css?v=13">
-<script src="/js/mobile-app.js?v=panier-1" charset="utf-8"></script>
+<script src="/js/mobile-app.js?v=panier-1-ux" charset="utf-8"></script>
 <link rel="stylesheet" href="/css/negociation.css?v=10-nv">
 <link rel="stylesheet" href="/css/negociation-align.css?v=1-nv">
 <script src="/js/basket-offer.js?v=1-nv" charset="utf-8"></script>

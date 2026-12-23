@@ -1,5 +1,5 @@
 /* NordShop — barre d'onglets mobile (style application).
-   Boutons : Accueil · Panier · Suivi. WhatsApp est dans l'en-tête (à gauche du panier). Le panier : barre du bas + en-tête (bouton flottant sur ordinateur uniquement).
+   Boutons : Accueil · Catégories · Panier · Mon espace. WhatsApp est dans l'en-tête (à gauche du panier). Le panier : barre du bas + en-tête (bouton flottant sur ordinateur uniquement).
    POUR RETIRER UN BOUTON : supprime sa ligne dans la liste TABS.
    NÉGOCIER : plus tard, définis window.nsNegocier = function(){ ... } (ouvre ton futur écran de négociation).
    Tant qu'elle n'existe pas, le bouton ouvre une fenêtre qui renvoie vers WhatsApp. */
@@ -13,6 +13,8 @@
 
   var S = 'viewBox="0 0 24 24" aria-hidden="true"';
   var ICON = {
+    grid: '<svg ' + S + '><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>',
+    user: '<svg ' + S + '><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.500-5.500 8-5.500s6.500 1.500 8 5.500"/></svg>',
     home: '<svg ' + S + '><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5M10 20v-5.5h4V20"/></svg>',
     cart: '<svg ' + S + '><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M2.5 3.5H5l2.6 12h11l2.4-8.5H6"/></svg>',
     box:  '<svg ' + S + '><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>',
@@ -29,14 +31,15 @@
 
   var TABS = [
     { id: 'home',  label: 'Accueil',    icon: ICON.home, current: onHome },
+    { id: 'cats',  label: 'Catégories', icon: ICON.grid },
     { id: 'cart',  label: 'Panier',     icon: ICON.cart },
-    { id: 'track', label: 'Suivre ma commande', icon: ICON.box,  current: onTrack }
+    { id: 'me',    label: 'Mon espace', icon: ICON.user, current: onTrack || /^\/mon-espace/.test(path) }
   ];
 
   /* La négociation se fait depuis le panier : pas d’onglet « Négocier ». */
 
   var bar = document.createElement('nav');
-  bar.id = 'ns-tabbar'; bar.className = 'ns-tabbar' + ' ns-tabbar--3'; bar.setAttribute('aria-label', 'Navigation de l’application');
+  bar.id = 'ns-tabbar'; bar.className = 'ns-tabbar' + ' ns-tabbar--4'; bar.setAttribute('aria-label', 'Navigation de l’application');
   bar.innerHTML = TABS.map(function (t) {
     return '<button type="button" class="ns-tab ' + (t.cls || '') + '" data-t="' + t.id + '"' + (t.current ? ' aria-current="page"' : '') + '>' +
       '<span class="ns-ico">' + t.icon + '</span><span class="ns-lb">' + t.label + '</span></button>';
@@ -46,7 +49,7 @@
   var sheet = document.createElement('div');
   sheet.className = 'ns-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'ns-sheet-t');
   sheet.innerHTML = '<h2 id="ns-sheet-t">Négocier le prix</h2>' +
-    '<p>La négociation en ligne arrive bientôt. En attendant, propose ton prix directement au vendeur.</p>' +
+    '<p>La négociation en ligne arrive bientôt. En attendant, proposez votre prix directement au vendeur.</p>' +
     '<a id="ns-sheet-wa" target="_blank" rel="noopener" href="#">Proposer mon prix sur WhatsApp</a>' +
     '<button type="button" id="ns-sheet-x">Fermer</button>';
 
@@ -59,6 +62,11 @@
     if (id === 'home') {
       if (onHome) { var r = document.getElementById('root'); if (r) r.scrollTo({ top: 0, behavior: 'smooth' }); window.scrollTo({ top: 0, behavior: 'smooth' }); }
       else location.href = '/';
+    } else if (id === 'cats') {
+      var c = document.querySelector('.ux-chips');
+      if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); else location.href = '/#categories';
+    } else if (id === 'me') {
+      location.href = '/mon-espace';
     } else if (id === 'cart') {
       if (typeof window.csOpenProductCart === 'function') window.csOpenProductCart();
       else if (typeof window.csOpenCart === 'function') window.csOpenCart();

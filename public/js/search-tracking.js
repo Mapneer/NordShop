@@ -44,7 +44,7 @@
     event.stopPropagation();
     const query = String(input.value || '').trim();
     if (query.length < 2) {
-      showStatus(form, 'Saisis au moins deux caractères pour lancer la recherche.', true);
+      showStatus(form, 'Saisissez au moins deux caractères pour lancer la recherche.', true);
       return;
     }
     const button = form.querySelector('button[type="submit"]');

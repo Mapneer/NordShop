@@ -42,7 +42,7 @@ function fail(error, fallback) {
   const message = String(error?.message || '');
   if (message.startsWith('Airtable')) {
     console.error('[NEGO]', message);
-    return json(error.status === 503 ? 503 : 502, { ok: false, error: fallback || 'Service momentanément indisponible. Réessaie dans un instant.' });
+    return json(error.status === 503 ? 503 : 502, { ok: false, error: fallback || 'Service momentanément indisponible. Réessayez dans un instant.' });
   }
   const status = [400, 404, 409, 422, 429].includes(error?.status) ? error.status : 500;
   if (status === 500) console.error('[NEGO]', error);
@@ -52,7 +52,7 @@ function fail(error, fallback) {
 async function handleClient(event, method) {
   if (method === 'GET') {
     if (event.queryStringParameters?.negotiable) {      // ce produit (ou ce panier) accepte-t-il la négociation ? (jamais de liste complète)
-      if (limited(`chk:${clientIp(event)}`, 60, 10 * 60 * 1000)) return json(429, { ok: false, error: 'Trop de demandes. Réessaie dans quelques minutes.' });
+      if (limited(`chk:${clientIp(event)}`, 60, 10 * 60 * 1000)) return json(429, { ok: false, error: 'Trop de demandes. Réessayez dans quelques minutes.' });
       const wanted = String(event.queryStringParameters.negotiable);
       try {
         return json(200, { ok: true, negotiable: wanted.includes(',') ? await nego.isBasketNegotiable(wanted.split(',')) : await nego.isNegotiable(wanted) });
@@ -60,22 +60,22 @@ async function handleClient(event, method) {
     }
     const thread = String(event.queryStringParameters?.thread || '');
     if (event.queryStringParameters?.sync) {            // historique complet (client + équipe) de ce navigateur : au chargement / à l'ouverture de « Mes négociations »
-      if (limited(`sync:${clientIp(event)}`, 60, 10 * 60 * 1000)) return json(429, { ok: false, error: 'Trop de demandes. Réessaie dans quelques minutes.' });
+      if (limited(`sync:${clientIp(event)}`, 60, 10 * 60 * 1000)) return json(429, { ok: false, error: 'Trop de demandes. Réessayez dans quelques minutes.' });
       try { return json(200, await nego.clientSync(thread)); } catch (error) { return fail(error); }
     }
     if (!nego.isThreadId(thread)) return json(200, { ok: true, messages: [] });
     try { return json(200, await nego.clientPoll(thread, String(event.queryStringParameters?.productId || ''))); } catch (error) { return fail(error); }
   }
   if (method !== 'POST') return json(405, { ok: false, error: 'Méthode non autorisée.' });
-  if (limited(`ip:${clientIp(event)}`, 80, 10 * 60 * 1000)) return json(429, { ok: false, error: 'Trop de messages en peu de temps. Réessaie dans quelques minutes.' });
+  if (limited(`ip:${clientIp(event)}`, 80, 10 * 60 * 1000)) return json(429, { ok: false, error: 'Trop de messages en peu de temps. Réessayez dans quelques minutes.' });
   let body;
   try { body = JSON.parse(event.body || '{}'); } catch { return json(400, { ok: false, error: 'Message invalide.' }); }
   if (!body || typeof body !== 'object' || Array.isArray(body)) return json(400, { ok: false, error: 'Message invalide.' });
   if (body.website) return json(200, { ok: true, id: 'ignored' });       // piège anti-robot (champ caché)
   if (body.action === 'delete') {                                           // le client supprime SA discussion
-    if (limited(`del:${clientIp(event)}`, 30, 10 * 60 * 1000)) return json(429, { ok: false, error: 'Trop de demandes. Réessaie dans quelques minutes.' });
+    if (limited(`del:${clientIp(event)}`, 30, 10 * 60 * 1000)) return json(429, { ok: false, error: 'Trop de demandes. Réessayez dans quelques minutes.' });
     try { return json(200, await nego.deleteThreadAsClient(String(body.thread || ''), String(body.productId || ''))); }
-    catch (error) { return fail(error, 'Suppression impossible pour le moment. Réessaie dans un instant.'); }
+    catch (error) { return fail(error, 'Suppression impossible pour le moment. Réessayez dans un instant.'); }
   }
   try {
     return json(200, await nego.postClientMessage({
@@ -84,7 +84,7 @@ async function handleClient(event, method) {
       text: body.text, id: body.id, acceptCounter: body.acceptCounter === true
     }));
   } catch (error) {
-    return fail(error, 'Ton message n’a pas pu être envoyé. Réessaie dans un instant.');
+    return fail(error, 'Votre message n’a pas pu être envoyé. Réessayez dans un instant.');
   }
 }
 
@@ -96,16 +96,16 @@ async function handleAdmin(event, method) {
   const action = String(body?.action || '');
 
   if (action === 'login') {
-    if (limited(`login:${clientIp(event)}`, 8, 15 * 60 * 1000)) return json(429, { ok: false, error: 'Trop de tentatives. Attends quelques minutes.' });
+    if (limited(`login:${clientIp(event)}`, 8, 15 * 60 * 1000)) return json(429, { ok: false, error: 'Trop de tentatives. Attendez quelques minutes.' });
     const who = String(body.who || '').trim().slice(0, 60);
-    if (!who) return json(400, { ok: false, error: 'Indique ton prénom.' });
+    if (!who) return json(400, { ok: false, error: 'Indiquez votre prénom.' });
     if (!nego.checkPassword(body.password)) return json(401, { ok: false, error: 'Mot de passe incorrect.' });
     return json(200, { ok: true, who, token: nego.issueSession(who) });
   }
 
   const session = nego.readSession(header(event, 'authorization').replace(/^Bearer\s+/i, ''));
-  if (!session) return json(401, { ok: false, error: 'Session expirée : reconnecte-toi.', code: 'auth' });
-  if (limited(`team:${session.who}`, 600, 60 * 60 * 1000)) return json(429, { ok: false, error: 'Trop de requêtes. Attends un instant.' });
+  if (!session) return json(401, { ok: false, error: 'Session expirée : reconnectez-vous.', code: 'auth' });
+  if (limited(`team:${session.who}`, 600, 60 * 60 * 1000)) return json(429, { ok: false, error: 'Trop de requêtes. Attendez un instant.' });
 
   try {
     if (body.fresh === true) nego.clearReads();

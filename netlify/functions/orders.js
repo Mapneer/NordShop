@@ -480,7 +480,7 @@ async function notifyProofOnTelegram({ paymentId, orderReference, clientName, ph
 }
 
 async function handlePaymentProof(event) {
-  if (!process.env.AIRTABLE_TOKEN) return json(503, { error: 'Service momentanément indisponible. Contacte la boutique sur WhatsApp.' });
+  if (!process.env.AIRTABLE_TOKEN) return json(503, { error: 'Service momentanément indisponible. Contactez la boutique sur WhatsApp.' });
   let body;
   try { body = JSON.parse(event.body || '{}'); } catch { return json(400, { error: 'Données invalides.' }); }
   if (!body || typeof body !== 'object' || Array.isArray(body)) return json(400, { error: 'Données invalides.' });
@@ -488,14 +488,14 @@ async function handlePaymentProof(event) {
   const orderId = clean(body.orderId, 40);
   const token = clean(body.proofToken, 100);
   if (!/^rec[A-Za-z0-9]{14}$/.test(orderId) || !token || !safeEqual(token, makeProofToken(orderId))) {
-    return json(403, { error: 'Envoi non autorisé pour cette commande. Utilise le bouton WhatsApp pour nous envoyer ta preuve.' });
+    return json(403, { error: 'Envoi non autorisé pour cette commande. Utilisez le bouton WhatsApp pour nous envoyer votre preuve.' });
   }
   const base64 = String(body.image || '').replace(/^data:[^,]*,/, '').replace(/\s/g, '');
   if (!base64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) return json(400, { error: 'Image manquante ou illisible.' });
   const bytes = Buffer.from(base64, 'base64');
-  if (bytes.length > MAX_PROOF_BYTES) return json(413, { error: 'Image trop lourde. Envoie une simple capture d’écran.' });
+  if (bytes.length > MAX_PROOF_BYTES) return json(413, { error: 'Image trop lourde. Envoyez une simple capture d’écran.' });
   const image = detectImage(bytes);
-  if (!image) return json(400, { error: 'Format non pris en charge. Envoie une capture d’écran JPG ou PNG.' });
+  if (!image) return json(400, { error: 'Format non pris en charge. Envoyez une capture d’écran JPG ou PNG.' });
 
   let paymentId = null;
   try {
@@ -510,7 +510,7 @@ async function handlePaymentProof(event) {
     const orderReference = clean(fields[F.orderReference], 60) || orderId;
     const rawDeliveryFee = fields[F.deliveryFee];
     if (rawDeliveryFee === null || rawDeliveryFee === undefined || rawDeliveryFee === '') {
-      return json(409, { error: 'Les frais de livraison ne sont pas encore calculés. Réessaie dans un instant.' });
+      return json(409, { error: 'Les frais de livraison ne sont pas encore calculés. Réessayez dans un instant.' });
     }
     const deliveryFee = Number(rawDeliveryFee);
     if (!Number.isFinite(deliveryFee) || deliveryFee <= 0) {
@@ -566,7 +566,7 @@ async function handlePaymentProof(event) {
       try { await airtable(`${TABLES.payments}/${paymentId}`, 'DELETE'); }
       catch (rollbackError) { console.error('Nettoyage de la fiche de paiement échoué :', paymentId, rollbackError.message); }
     }
-    return json(502, { error: 'La preuve n’a pas pu être enregistrée. Réessaie, ou envoie-la sur WhatsApp.' });
+    return json(502, { error: 'La preuve n’a pas pu être enregistrée. Réessayez, ou envoyez-la sur WhatsApp.' });
   }
 }
 
@@ -1961,7 +1961,7 @@ async function handleTrack(body) {
       reference = clean(clientOrders[0]?.fields?.[F.orderReference], 60);
     }
     if (!/^[A-Za-z0-9-]{6,60}$/.test(reference) || phone.length !== 4) {
-      return json(400, { ok: false, error: 'Saisis ton numéro de téléphone complet ou une référence avec les 4 derniers chiffres du téléphone.' });
+      return json(400, { ok: false, error: 'Saisissez votre numéro de téléphone complet ou une référence avec les 4 derniers chiffres du téléphone.' });
     }
     const matching = await listAirtableRecords(TABLES.orders,
       `{Référence commande}='${escapeFormula(reference)}'`);
@@ -2076,7 +2076,7 @@ async function handleTrack(body) {
     return json(200, { ok: true, ...current, orders: resultOrders });
   } catch (error) {
     console.error('[SUIVI COMMANDES] Erreur Airtable :', error.message);
-    return json(502, { ok: false, error: 'Le suivi est momentanément indisponible. Réessaie dans un instant.' });
+    return json(502, { ok: false, error: 'Le suivi est momentanément indisponible. Réessayez dans un instant.' });
   }
 }
 
@@ -2112,7 +2112,7 @@ exports.handler = async event => {
     const rawTerm = clean(body?.query, 120);
     const normalized = normalizeSearchTerm(rawTerm);
     console.info('[RECHERCHE] Requête reçue ; normalisation :', normalized);
-    if (normalized.length < 2) return json(400, { error: 'Saisis au moins deux caractères.' });
+    if (normalized.length < 2) return json(400, { error: 'Saisissez au moins deux caractères.' });
     try {
       const records = await getProducts();
       const available = records.filter(isPublicProduct);
@@ -2224,7 +2224,7 @@ exports.handler = async event => {
   if (isTelegram) return method === 'POST' ? handleTelegram(event) : json(405, { error: 'Méthode non autorisée.' });
 
   if (method !== 'POST') return json(405, { error: 'Méthode non autorisée.' });
-  if (!process.env.AIRTABLE_TOKEN) return json(503, { error: 'Service momentanément indisponible. Contacte la boutique sur WhatsApp.' });
+  if (!process.env.AIRTABLE_TOKEN) return json(503, { error: 'Service momentanément indisponible. Contactez la boutique sur WhatsApp.' });
 
   let body;
   try { body = JSON.parse(event.body || '{}'); }
@@ -2242,7 +2242,7 @@ exports.handler = async event => {
   const source = ALLOWED.source.includes(body.source) ? body.source : 'Autre';
   const items = Array.isArray(body.items) ? body.items : [];
   if (!name || !phone || !city || !address || !items.length || items.length > 20) {
-    return json(400, { error: 'Renseigne les coordonnées et ajoute au moins un produit (maximum 20 références).' });
+    return json(400, { error: 'Renseignez les coordonnées et ajoutez au moins un produit (maximum 20 références).' });
   }
   if (!ALLOWED.reception.includes(reception) || !ALLOWED.payment.includes(payment)) {
     return json(400, { error: 'Mode de réception ou de paiement invalide.' });
@@ -2289,7 +2289,7 @@ exports.handler = async event => {
         const skuQuery = new URLSearchParams({ maxRecords: '2', returnFieldsByFieldId: 'true', filterByFormula: `{SKU / Référence}='${escapeFormula(sku)}'` });
         result = await airtable(`${TABLES.products}?${skuQuery}`, 'GET');
         if (result.records?.length > 1) {
-          return json(422, { error: "Un article de ton panier ne peut pas être commandé en ligne. La commande n'a pas été créée : contacte la boutique sur WhatsApp." });
+          return json(422, { error: "Un article de votre panier ne peut pas être commandé en ligne. La commande n'a pas été créée : contactez la boutique sur WhatsApp." });
         }
       }
       // Repli sur le nom uniquement si aucun produit n'a été trouvé par SKU.
@@ -2311,9 +2311,9 @@ exports.handler = async event => {
       if (fields[F.productActive] !== true || fields[F.productPublication] !== 'Publié') {
         return json(422, { error: `Le produit ${productName} n'est plus disponible à la commande.` });
       }
-      if (!Number.isFinite(price) || price <= 0) return json(422, { error: `${productName} ne peut pas être commandé en ligne pour le moment. Contacte la boutique sur WhatsApp.` });
-      if (!Number.isFinite(stock) || stock < 0) return json(422, { error: `${productName} ne peut pas être commandé en ligne pour le moment. Contacte la boutique sur WhatsApp.` });
-      if (!Number.isFinite(cost) || cost < 0) return json(422, { error: `${productName} ne peut pas être commandé en ligne pour le moment. Contacte la boutique sur WhatsApp.` });
+      if (!Number.isFinite(price) || price <= 0) return json(422, { error: `${productName} ne peut pas être commandé en ligne pour le moment. Contactez la boutique sur WhatsApp.` });
+      if (!Number.isFinite(stock) || stock < 0) return json(422, { error: `${productName} ne peut pas être commandé en ligne pour le moment. Contactez la boutique sur WhatsApp.` });
+      if (!Number.isFinite(cost) || cost < 0) return json(422, { error: `${productName} ne peut pas être commandé en ligne pour le moment. Contactez la boutique sur WhatsApp.` });
       const lineName = clean(fields[F.productName], 160) || productName;
       if (offer) {
         // Prix négocié : le serveur ne croit jamais le prix envoyé par le navigateur. Le code d'offre est vérifié
@@ -2379,7 +2379,7 @@ exports.handler = async event => {
     // Le client ne doit jamais payer plus que le montant qu'il a vu.
     const expected = Number(body.expectedSubtotal);
     if (Number.isFinite(expected) && expected > 0 && itemsTotal > expected) {
-      return json(409, { error: "Les prix ou les offres ont changé depuis l'affichage de ton panier. Recharge la page, vérifie le total puis recommence.", offersChanged: true });
+      return json(409, { error: "Les prix ou les offres ont changé depuis l'affichage de votre panier. Rechargez la page, vérifiez le total puis recommencez.", offersChanged: true });
     }
 
     // Rechercher le client par téléphone ; ne créer une fiche que si elle n'existe pas.
@@ -2488,12 +2488,12 @@ exports.handler = async event => {
           await airtable(`${TABLES.lines}?${query}`, 'DELETE');
         }
         await airtable(`${TABLES.orders}/${orderId}`, 'DELETE');
-        return json(502, { error: 'La commande n’a pas été enregistrée. Réessaie dans un instant.' });
+        return json(502, { error: 'La commande n’a pas été enregistrée. Réessayez dans un instant.' });
       } catch (rollbackError) {
         console.error('Nettoyage incomplet', orderReference, rollbackError.message);
         return json(502, { error: `La commande ${orderReference} n’a pas pu être confirmée. Ne la renvoie pas : contacte la boutique sur WhatsApp.` });
       }
     }
-    return json(502, { error: 'La commande n’a pas été enregistrée. Vérifie la connexion avant de réessayer.' });
+    return json(502, { error: 'La commande n’a pas été enregistrée. Vérifiez la connexion avant de réessayer.' });
   }
 };

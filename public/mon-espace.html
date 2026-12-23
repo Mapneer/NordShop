@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f7f3ee">
+<title>Mon espace | NordShop</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/site.webmanifest?v=2">
+<style>
+body{margin:0;background:#f7f3ee;color:#1e1b18;font:14px/1.5 Poppins,system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:16px 16px 120px}
+h1{font-size:24px;margin:8px 0 16px}h2{font-size:15px;margin:22px 0 8px}
+a{color:#b8341f}
+.card{background:#fff;border:1px solid #e8e0d7;border-radius:16px;padding:14px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #c8381f;background:#fff;color:#c8381f;font:600 13px inherit;text-decoration:none;cursor:pointer}
+.btn.plein{background:#c8381f;color:#fff}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+img{width:52px;height:52px;border-radius:10px;object-fit:cover;background:#eee}
+details{border-top:1px solid #eee4da;padding:10px 0}details:first-child{border:0}summary{cursor:pointer;font-weight:600;min-height:28px}
+.muted{opacity:.7;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<a href="/">‹ Boutique</a>
+<h1>Mon espace</h1>
+<h2>Mes commandes</h2><div id="orders"></div>
+<a class="btn" href="/suivi">Suivre une commande avec sa référence</a>
+<h2>Mes favoris</h2><div id="favs"></div>
+<div id="addr-box" hidden><h2>Dernière adresse de livraison</h2><div class="card" id="addr"></div></div>
+<p><a href="/blog">Blog</a> · <a href="/#contact">Contact</a></p>
+<h2>Questions fréquentes</h2>
+<div class="card">
+<details><summary>Faut-il créer un compte ?</summary><p>Non. Vous commandez avec votre nom, votre numéro de téléphone et votre adresse.</p></details>
+<details><summary>Combien coûte la livraison ?</summary><p>500 FCFA, à régler avant la livraison. Une offre en cours peut la rendre gratuite : le panier l’indique.</p></details>
+<details><summary>Comment payer ?</summary><p>Par Orange Money ou MTN Mobile Money pour les frais de livraison. Vous pouvez aussi régler une partie de la commande à l’avance ; le solde se paie à la livraison.</p></details>
+<details><summary>Où voir ma commande ?</summary><p>Sur la page <a href="/suivi">Suivi</a>, avec la référence et les 4 derniers chiffres de votre téléphone.</p></details>
+</div>
+<h2>Garder la boutique sous la main</h2>
+<div class="card">Dans le menu de votre navigateur, choisissez « Ajouter à l’écran d’accueil ».
+<div class="actions"><button class="btn plein" id="install" hidden>Ajouter à l’écran d’accueil</button></div></div>
+</main>
+<script src="/js/mon-espace.js?v=1"></script>
+<link rel="stylesheet" href="/css/mobile-app.css?v=ux">
+<script src="/js/mobile-app.js?v=ux"></script>
+</body>
+</html>
