@@ -1935,9 +1935,12 @@ async function handlePaymentCallback(callback, ack, action, paymentId, actor) {
     };
     await finish(messages[result.state] || messages.error);
     syncOrderPaymentStatus(firstOf(record.fields?.[F.payOrder])); // « Statut paiement » (remplace l'automatisation de synchro)
-    syncInvoicePayment(firstOf(record.fields?.[F.payOrder])); // facture : « PAYÉE » si tout est réglé
+    // Facture « PAYÉE » si tout est réglé. Commande confirmée : seulement après notifyMakeOrderConfirmed,
+    // qui crée la fiche LIVRAISONS dont la facture a besoin (sinon « Aucune livraison liée à cette commande »).
+    if (result.state !== 'confirmed') syncInvoicePayment(firstOf(record.fields?.[F.payOrder]));
     if (result.state === 'confirmed') {
       const outcome = await notifyMakeOrderConfirmed(paymentId, record.fields);
+      if (!outcome.pendingRegroupementId) syncInvoicePayment(firstOf(record.fields?.[F.payOrder])); // regroupement à décider : pas encore de fiche
       // Demande de regroupement à décider : carte « Regrouper / Garder séparées » ici ; sinon le bouton de préparation part dans le bot Livraison.
       if (outcome.pendingRegroupementId) await sendRegroupementCard(outcome.pendingRegroupementId);
       else await announceToDeliveryBot(outcome);

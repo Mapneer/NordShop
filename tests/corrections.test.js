@@ -103,3 +103,21 @@ test('livraison : clôture → « Livrée »', async t => {
   assert.strictEqual(records[ORDER].fields[STATUT_COMMANDE], 'Terminée');
 });
 
+test('paiement validé : la facture est synchronisée après la création de la fiche de livraison', async t => {
+  t.mock.method(console, 'log', () => {}); t.mock.method(console, 'warn', () => {});
+  delete records[ORDER].fields[FICHE];
+  records[ORDER].fields[STATUT_COMMANDE] = 'Confirmée';
+  records[PAYMENT] = { id: PAYMENT, fields: { fldOUP003TZilflxg: 'À vérifier', fldwI4Ybxk52r5gnY: [ORDER], fldjRsErAWzDFLSuo: 500 } };
+  t.mock.method(documents, 'generateDocuments', async () => ({ ok: true, invoiceNumber: 'FAC-TEST' }));
+  let synced;
+  const done = new Promise(resolve => { synced = resolve; });
+  const sync = t.mock.method(documents, 'syncInvoicePayment', async id => { synced([id, records[ORDER].fields[FICHE]]); return { ok: true }; });
+  await orders.handler({
+    httpMethod: 'POST', path: '/api/telegram', headers: { 'x-telegram-bot-api-secret-token': 'secret-test' },
+    body: JSON.stringify({ update_id: 1, callback_query: { id: '1', data: `a:${PAYMENT}`, from: { id: 111 }, message: { message_id: 1, text: '', chat: { id: 111, type: 'private' } } } })
+  });
+  const [id, fiche] = await done;
+  assert.strictEqual(id, ORDER);
+  assert.ok(fiche && fiche.length, 'la fiche LIVRAISONS doit exister avant la synchro');
+  assert.strictEqual(sync.mock.callCount(), 1);
+});
