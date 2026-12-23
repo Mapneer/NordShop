@@ -31,9 +31,9 @@ Le stock se calcule par formules dans PRODUITS (stock initial + mouvements valid
 - **Retours stock** : remise en stock des quantités revendables retournées.
 - **Entrée stock achats** : entrée en stock à la réception approuvée d'une ligne d'achat.
 
-**Créer livraison doit rester éteinte** : le bot crée désormais les fiches et les demandes de regroupement ;
-l'allumer créerait des demandes en double. Les autres automatisations (journaux, comptes, statut de paiement,
-réception) ont été supprimées : les bots font ce travail.
+Les autres automatisations (Créer livraison, journaux, comptes, statut de paiement, réception) ont été supprimées :
+le bot crée les fiches LIVRAISONS et les demandes de regroupement, et écrit les journaux. N'en recréez pas
+d'équivalent, sinon les fiches et les demandes seraient créées en double.
 
 ## Structure
 

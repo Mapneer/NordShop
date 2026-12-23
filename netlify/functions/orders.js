@@ -683,7 +683,7 @@ const paymentLocks = new Set();
 // ===== Fiche LIVRAISONS et journal écrits par le bot (aucune automatisation Airtable) ===================
 // Le bot écrit lui-même l'écriture du journal (ensureJournalEntry) et la fiche LIVRAISONS (ensureDeliveryRecord).
 // Avant de créer une fiche, il cherche une fiche « En attente » du même client pour proposer un regroupement
-// (proposeRegroupement). L'automatisation Airtable « Créer livraison » doit rester éteinte : sinon deux demandes.
+// (proposeRegroupement). L'automatisation Airtable « Créer livraison » a été supprimée : ne pas la recréer (doublons).
 // Attentes facultatives (ms) : utiles seulement si une automatisation Airtable crée encore des fiches.
 const DELIVERY_FALLBACK_WAIT_MS = Number(process.env.DELIVERY_FALLBACK_WAIT_MS) >= 0 ? Number(process.env.DELIVERY_FALLBACK_WAIT_MS) : 0;
 const DELIVERY_DEFAULT_COST = 500; // FCFA, coût d'un trajet
