@@ -80,7 +80,7 @@ fetch('/api/catalogue',{headers:{Accept:'application/json'}})
  const isShoe=/chauss/i.test(p.category||''),isBracelet=/bracelet|bijou/i.test(p.category||'');
  const sizeLabel=isShoe?'Pointure':(isBracelet?'Tour de poignet':'Taille');
  const vStock=v=>Number(v.stock);
- const waNum=(()=>{const a=document.querySelector('a[href*="wa.me/"]');return a?a.getAttribute('href').split('?')[0]:''})();
+ const waNum=(()=>{const P=(window.BRAND&&window.BRAND.payment)||{},n=String(P.whatsapp||'').replace(/\D/g,'');return n?'https://wa.me/'+n:''})();
  function waText(){const s=chosen?', '+sizeLabel.toLowerCase()+' '+chosen.size:'';return 'Bonjour, je souhaite commander : '+p.name+s+', quantité 1. Total : '+new Intl.NumberFormat('fr-FR').format(Number((chosen&&chosen.price)||p.price)||0)+' FCFA.'+(()=>{try{const d=JSON.parse(localStorage.getItem('cs_last_delivery_v1')||'null');return d&&d.city?' Ville : '+d.city+'.':''}catch{return ''}})()}
  function syncVariantUi(){
   if(!V.length||!addBtn)return;
@@ -107,7 +107,7 @@ fetch('/api/catalogue',{headers:{Accept:'application/json'}})
    const closeIt=()=>bg.remove();bg.addEventListener('click',e=>{if(e.target===bg||e.target.closest('.ns-close'))closeIt()});document.body.appendChild(bg)});
   }
   infoCol.insertBefore(actions,anchor.nextSibling);
-  const wa=document.createElement('a');wa.id='ns-wa';wa.className='btn btn-wa';wa.target='_blank';wa.rel='noreferrer';wa.textContent='WhatsApp';wa.setAttribute('aria-label','Commander sur WhatsApp');actions.appendChild(wa);
+  const wa=document.createElement('a');wa.id='ns-wa';wa.className='btn btn-wa';wa.target='_blank';wa.rel='noreferrer';wa.textContent='WhatsApp';wa.setAttribute('aria-label','Commander sur WhatsApp');if(waNum){wa.href=waNum+'?text='+encodeURIComponent(waText());actions.appendChild(wa)}
   const pay=document.createElement('div');pay.className='ns-paybox';pay.innerHTML='Paiement Orange Money / MTN MoMo<br>Livraison dans votre ville';actions.insertAdjacentElement('afterend',pay);
   syncVariantUi();
  }

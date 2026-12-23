@@ -10,7 +10,7 @@
     heroTexte: 'Livraison disponible. Commandez en ligne ou directement sur WhatsApp.',
     heroImage: '' /* ex. '/img/hero.jpg' ; vide = photos de vos produits */
   };
-  var wa = String((B.payment && B.payment.whatsapp) || '').replace(/\D/g, '') || '237000000000';
+  var wa = String((B.payment && B.payment.whatsapp) || '').replace(/\D/g, ''); // vide = boutons WhatsApp masqués
   var waUrl = 'https://wa.me/' + wa + '?text=' + encodeURIComponent('Bonjour, je voudrais commander.');
   var P = [], cat = 'all', q = '', low = false, view = '', O = [];
   function inOffer(p) { return Number(p.oldPrice) > Number(p.price) || O.some(function (o) { return o.type === 'lot' && window.nsOffers.live(o) && o.products.indexOf(p.name) > -1; }); }
@@ -39,7 +39,7 @@
     var feats = [[I.head, 'Disponible', 'Service client sur WhatsApp'], [I.shield, 'Sécurisé', 'MTN MoMo, Orange Money'], [I.truck, 'Livraison', 'Livraison à domicile']];
     
     $('#root').innerHTML = '<div id="es">' +
-      '<div class="es-top es-wrap"><span>' + ico(I.pin) + esc(CFG.adresse) + '</span><a class="es-wa" href="' + waUrl + '" target="_blank" rel="noopener">' + ico(I.chat) + 'WhatsApp</a></div>' +
+      '<div class="es-top es-wrap"><span>' + ico(I.pin) + esc(CFG.adresse) + '</span>' + (wa ? '<a class="es-wa" href="' + waUrl + '" target="_blank" rel="noopener">' + ico(I.chat) + 'WhatsApp</a>' : '') + '</div>' +
       '<header class="es-head es-wrap"><a class="es-logo" href="/"><img src="/favicon.svg?v=2" alt="" width="34" height="34">' + esc(B.name || 'NordShop') + '<b>.</b></a>' +
       '<form class="es-search" role="search"><input type="search" placeholder="Rechercher un produit…" aria-label="Rechercher un produit"><button aria-label="Rechercher">' + ico(I.search) + '</button></form>' +
       '<button type="button" class="es-act" data-go="cart">' + ico(I.cart) + '<em id="es-n">0</em><span>Panier<strong id="es-total">0 FCFA</strong></span></button>' +
@@ -52,7 +52,7 @@
       '<div id="es-promo"><h3>Grande<br>promotion</h3><p>Aucune promotion en cours.</p></div></section>' +
       '<section class="es-wrap" id="boutique"><div class="es-title"><h2 id="es-h">Tous les produits</h2><div class="es-dd es-cats" id="categories"><button type="button" data-dd aria-label="Choisir une catégorie"><span id="es-cat-label">Toutes les catégories</span> ⌄</button><ul class="es-catlist"></ul></div></div><div class="es-grid" id="es-all"></div></section>' +
             '<section id="contact" class="es-wrap es-contact"><h2>Contact</h2><ul>' +
-      '<li><b>Écrire</b><a class="es-btn" href="' + waUrl + '" target="_blank" rel="noopener">' + ico(I.chat) + 'WhatsApp</a></li>' +
+      (wa ? '<li><b>Écrire</b><a class="es-btn" href="' + waUrl + '" target="_blank" rel="noopener">' + ico(I.chat) + 'WhatsApp</a></li>' : '') +
       '<li><b>Nous trouver</b><span>' + esc(CFG.adresse) + '</span></li>' +
       '<li><b>Paiement mobile</b><span>' + [['Orange Money', 'orangeMoney'], ['MTN MoMo', 'mtnMomo']].filter(function (m) { return B.payment && B.payment[m[1]]; }).map(function (m) { return m[0] + ' : ' + esc(B.payment[m[1]]); }).join('<br>') + '</span></li>' +
       '<li><b>Ma commande</b><a href="/suivi">Suivre son avancement ⟶</a></li></ul></section>' +

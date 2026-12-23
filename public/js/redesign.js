@@ -19,7 +19,7 @@
     var c = lookup(text), k = c ? c[1] : 'default';
     if (el.getAttribute('data-cat') !== k) el.setAttribute('data-cat', k);
   }
-  function waBase() { var a = document.querySelector('a.cs-wa-btn[href*="wa.me/"],a[href*="wa.me/"]:not(.ns-hero-cta)'); return a ? a.getAttribute('href').split('?')[0] : ''; }
+  function waBase() { var P = (window.BRAND && window.BRAND.payment) || {}, n = String(P.whatsapp || '').replace(/\D/g, ''); return n ? 'https://wa.me/' + n : ''; }
   function city() { try { var d = JSON.parse(localStorage.getItem('cs_last_delivery_v1') || 'null'); return d && d.city ? String(d.city).trim() : ''; } catch (e) { return ''; } }
 
   function tagAll() {
@@ -43,7 +43,7 @@
   /* Bannière : bouton « Commander sur WhatsApp » */
   function hero() {
     var copy = document.querySelector('.cs-hero .cs-hero-copy');
-    if (!copy || copy.querySelector('.ns-hero-cta')) return;
+    if (!copy || !waBase() || copy.querySelector('.ns-hero-cta')) return;
     var a = document.createElement('a');
     a.className = 'ns-hero-cta'; a.target = '_blank'; a.rel = 'noreferrer'; a.textContent = 'Commander sur WhatsApp';
     var base = waBase();
@@ -117,7 +117,7 @@
   /* Panier (accueil) : « Finaliser sur WhatsApp » à côté de « Valider ma commande », même importance */
   function cartWhatsApp() {
     var actions = document.querySelector('#cs-cart-panel .cs-cart-actions');
-    if (!actions || actions.querySelector('.ns-cart-wa')) return;
+    if (!actions || !waBase() || actions.querySelector('.ns-cart-wa')) return;
     var a = document.createElement('a'); a.className = 'ns-cart-wa'; a.target = '_blank'; a.rel = 'noreferrer'; a.textContent = 'Finaliser sur WhatsApp';
     a.addEventListener('click', function (e) {
       var base = waBase(), cart = [];

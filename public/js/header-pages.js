@@ -20,8 +20,8 @@
   };
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function waUrl() {
-    var num = String((B.payment && B.payment.whatsapp) || '').replace(/\D/g, '') || '237000000000';
-    return 'https://wa.me/' + num + '?text=' + encodeURIComponent('Bonjour, je voudrais commander.');
+    var num = String((B.payment && B.payment.whatsapp) || '').replace(/\D/g, '');
+    return num && 'https://wa.me/' + num + '?text=' + encodeURIComponent('Bonjour, je voudrais commander.');
   }
   function build() {
     if (document.getElementById('hp')) return;
@@ -44,7 +44,7 @@
         '<div class="hp-actions">' +
           '<a class="hp-act hp-act--suivi" href="/suivi"' + (enSuivi ? ' aria-current="page"' : '') + '>' + SVG.box + '<span>Suivi</span></a>' +
           '<a class="hp-act hp-act--cart" href="/#panier" aria-label="Mon panier">' + SVG.cart + '<span>Panier</span><i class="hp-badge" id="hp-cart-n" hidden>0</i></a>' +
-          '<a class="hp-wa" href="' + esc(waUrl()) + '" target="_blank" rel="noopener" aria-label="Discuter sur WhatsApp">' + SVG.wa + '<span>WhatsApp</span></a>' +
+          (waUrl() ? '<a class="hp-wa" href="' + esc(waUrl()) + '" target="_blank" rel="noopener" aria-label="Discuter sur WhatsApp">' + SVG.wa + '<span>WhatsApp</span></a>' : '') +
         '</div>' +
       '</div></div>';
     document.body.classList.add('hp-on');

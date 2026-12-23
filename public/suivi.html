@@ -171,7 +171,7 @@ html,body{max-width:100%;overflow-x:hidden}
 <script src="/js/api-cache.js?v=3-of"></script>
 <script src="/brand.js"></script>
 <link rel="stylesheet" href="/css/action-grid.css?v=3-nv">
-<script src="/js/action-grid.js?v=2-nv2" defer></script>
+<script src="/js/action-grid.js?v=3" defer></script>
 <style id="suivi-v13">
 /* v13 — suivi : plus d'« État de la commande » ni de formulaire ; cartes agrandies ; suppression des commandes récentes */
 .status-panel,.track-form-wrap{display:none!important}
@@ -239,7 +239,7 @@ html body .history-clear[hidden]{display:none}
  <div class="hdr-icons">
   <a class="ico ico-home" href="/" aria-label="Retour à l’accueil" title="Retour à l’accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg></a>
   <a class="ico ico-cart" href="/#panier" aria-label="Mon panier" title="Mon panier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L21 8H6"/></svg><span class="ico-count" id="track-cart-count" hidden>0</span></a>
-  <a class="ico ico-wa" id="track-wa" href="https://wa.me/237000000000" target="_blank" rel="noreferrer" aria-label="Discuter sur WhatsApp" title="Discuter sur WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></a>
+  <a class="ico ico-wa" id="track-wa" hidden target="_blank" rel="noreferrer" aria-label="Discuter sur WhatsApp" title="Discuter sur WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></a>
  </div>
  <nav class="site-nav" aria-label="Navigation principale"><a href="/#categories">Maison &amp; Pratique</a><a href="/#categories">Beauté &amp; Soins</a><a href="/#contact">Contact</a></nav>
 </header>
@@ -259,9 +259,9 @@ html body .history-clear[hidden]{display:none}
 </main>
 <script>(function(){try{var c=JSON.parse(localStorage.getItem("cs_cart_v1")||"[]"),n=0;(Array.isArray(c)?c:[]).forEach(function(i){n+=Math.max(0,Number(i&&i.quantity)||0)});var b=document.getElementById("track-cart-count");if(b&&n>0){b.textContent=n>99?"99+":String(n);b.hidden=false}}catch(e){}})();</script>
 <script src="/js/track.js?v=16-oc" charset="utf-8"></script>
-<script>(function(){var B=window.BRAND||{};if(B.name){document.title='Suivi de commande | '+B.name;document.querySelectorAll('[data-brand-name]').forEach(function(e){e.textContent=B.name});var m=document.getElementById('track-brand-mark');if(m&&B.logoSvg)m.innerHTML=B.logoSvg;var wa=document.getElementById('track-wa');if(wa){var num=String((B.payment&&B.payment.whatsapp)||'237000000000').replace(/\D/g,'')||'237000000000';wa.href='https://wa.me/'+num+'?text='+encodeURIComponent('Bonjour, je voudrais un renseignement.')} }})();</script>
-<script src="/js/redesign.js?v=1-nv" charset="utf-8"></script>
-<script src="/js/header-pages.js?v=1-nv" charset="utf-8"></script>
+<script>(function(){var B=window.BRAND||{};if(B.name){document.title='Suivi de commande | '+B.name;document.querySelectorAll('[data-brand-name]').forEach(function(e){e.textContent=B.name});var m=document.getElementById('track-brand-mark');if(m&&B.logoSvg)m.innerHTML=B.logoSvg;var wa=document.getElementById('track-wa');if(wa){var num=String((B.payment&&B.payment.whatsapp)||'').replace(/\D/g,'');if(num){wa.href='https://wa.me/'+num+'?text='+encodeURIComponent('Bonjour, je voudrais un renseignement.');wa.hidden=false}else wa.remove()} }})();</script>
+<script src="/js/redesign.js?v=2" charset="utf-8"></script>
+<script src="/js/header-pages.js?v=2" charset="utf-8"></script>
 
 <link rel="stylesheet" href="/css/mobile-app.css?v=ux">
 <link rel="stylesheet" href="/css/float-cart-mobile.css?v=13">
@@ -285,6 +285,6 @@ html body .wrap :is(h1,h2,h3,.page-title,.history-copy strong,.history-copy stro
 </style>
 <link rel="stylesheet" href="/css/suivi-order.css?v=1">
 <link rel="stylesheet" href="/css/footer.css?v=1">
-<script src="/js/footer.js?v=1" charset="utf-8"></script>
+<script src="/js/footer.js?v=2" charset="utf-8"></script>
 </body>
 </html>

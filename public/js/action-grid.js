@@ -16,10 +16,8 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   function waHref(text) {
-    var known = document.querySelector('a[href*="wa.me/"]:not(.ns-tile)');
     var num = String((B.payment && B.payment.whatsapp) || '').replace(/\D/g, '');
-    var base = known ? known.getAttribute('href').split('?')[0] : (num ? 'https://wa.me/' + num : '');
-    return base ? base + '?text=' + encodeURIComponent(text) : '/#contact';
+    return num ? 'https://wa.me/' + num + '?text=' + encodeURIComponent(text) : ''; // vide = bouton masqué
   }
   function city() {
     try { var d = JSON.parse(localStorage.getItem('cs_last_delivery_v1') || 'null'); return d && d.city ? String(d.city).trim() : ''; } catch (e) { return ''; }
@@ -33,14 +31,14 @@
     var logo = header.querySelector('.logo');
     var count = header.querySelector('#track-cart-count');
     var onTrack = /^\/suivi/.test(location.pathname);
-    var survey = (B.links && B.links.survey) || waHref('Bonjour, je voudrais donner mon avis.');
+    var survey = (B.links && B.links.survey) || ''; // vide = bouton masqué
 
     var menu = '<a class="ns-menu" href="/#categories" aria-label="Catégories" title="Catégories">' + I.menu + '<span class="ns-menu-label">Menu</span></a>';
     var tiles =
       '<div class="ns-actions">' +
       '<button class="ns-tile" id="ns-help-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="ns-help-panel" aria-label="Centre d’aide" title="Centre d’aide">' + I.help + '<span class="ns-label">Aide</span></button>' +
       '<a class="ns-tile ns-light" href="' + (onTrack ? '#mes-commandes' : '/suivi') + '" aria-label="Suivre ma commande" title="Suivre ma commande"' + (onTrack ? ' aria-current="page"' : '') + '>' + I.box + '<span class="ns-label">Suivi</span></a>' +
-      '<a class="ns-tile ns-wa" id="track-wa" href="' + esc(waHref('Bonjour, je voudrais commander.')) + '" target="_blank" rel="noreferrer" aria-label="Discuter sur WhatsApp" title="Discuter sur WhatsApp">' + I.chat + '<span class="ns-label">WhatsApp</span></a>' +
+      (!waHref('') ? '' : '<a class="ns-tile ns-wa" id="track-wa" href="' + esc(waHref('Bonjour, je voudrais commander.')) + '" target="_blank" rel="noreferrer" aria-label="Discuter sur WhatsApp" title="Discuter sur WhatsApp">' + I.chat + '<span class="ns-label">WhatsApp</span></a>') +
       '<a class="ns-tile ns-light" href="/#panier" aria-label="Mon panier" title="Mon panier">' + I.cart + '<span class="ns-label">Panier</span></a>' +
       '</div>';
     var deliv = '<div class="ns-deliv" title="Adresse de livraison"><span>Adresse de livraison :</span> <b id="ns-deliv-text">' + esc(city() || 'Non renseignée') + '</b></div>';
@@ -54,7 +52,7 @@
     header.innerHTML = '';
     if (logo) header.appendChild(logo);
     header.insertAdjacentHTML('beforeend', tiles + deliv + strip + nav);
-    var cartTile = header.querySelectorAll('.ns-tile')[3];
+    var cartTile = header.querySelector('.ns-tile[href="/#panier"]');
     if (cartTile) {
       var badge = count || document.createElement('span');
       badge.id = 'track-cart-count'; badge.className = 'ico-count ns-count';
@@ -68,8 +66,8 @@
     panel.innerHTML =
       '<div class="ns-hp-title">Centre d’aide</div>' +
       '<a href="/suivi"><b>Suivre ma commande</b><small>Où en est ma commande ?</small></a>' +
-      '<a href="' + esc(waHref('Bonjour, j’ai une question.')) + '" target="_blank" rel="noreferrer"><b>Écrire sur WhatsApp</b><small>Poser une question au vendeur</small></a>' +
-      '<a href="' + esc(survey) + '"' + (/^https?:/.test(survey) ? ' target="_blank" rel="noreferrer"' : '') + '><b>Questionnaire</b><small>Donner mon avis</small></a>' +
+      (!waHref('') ? '' : '<a href="' + esc(waHref('Bonjour, j’ai une question.')) + '" target="_blank" rel="noreferrer"><b>Écrire sur WhatsApp</b><small>Poser une question au vendeur</small></a>') +
+      (!survey ? '' : '<a href="' + esc(survey) + '"' + (/^https?:/.test(survey) ? ' target="_blank" rel="noreferrer"' : '') + '><b>Questionnaire</b><small>Donner mon avis</small></a>') +
       '<a href="/#contact"><b>Nous contacter</b><small>Coordonnées de la boutique</small></a>';
     document.body.appendChild(panel);
     var btn = document.getElementById('ns-help-btn');
