@@ -6,6 +6,7 @@ const ENABLE_EXTRA_SLASH_COMMANDS = true;
 
 const { randomUUID, createHmac, timingSafeEqual } = require('crypto');
 const negociation = require('../../lib/negociation'); // prix négociés : vérification d'un code d'offre à la commande
+const offers = require('../../public/js/offres.js');
 const AIRTABLE_API = 'https://api.airtable.com/v0';
 const BASE_ID = require('../../lib/airtable-base').getBaseId();
 const TABLES = {
@@ -18,9 +19,11 @@ const TABLES = {
   regroupRequests: 'tblBjCoo7ZEETeiNf',
   journal: 'tbl7gZr0R30CzSlsk',
   individualSearches: 'tblL7lstYzl82u4X2',
-  groupedKeywords: 'tblTBVYS0qbzmD0sr'
+  groupedKeywords: 'tblTBVYS0qbzmD0sr',
+  offers: 'tblr6EWQepfmxbacn'
 };
 const F = {
+  orderFreeDelivery: 'fld1UsOIM4v037PXZ',
   clientName: 'fld2rAEyjSzsOKP8C', clientPhone: 'fldBs0hrtJUJbNYGG',
   clientWhatsApp: 'fldndFdMlM2cJSlMU', clientCity: 'fldi80SB4lIpd3462',
   clientChannel: 'fld9HMzLgiIIg9TlR', orderReference: 'fldBr8SDbD4CXJit6',
@@ -272,6 +275,54 @@ async function getProducts() {
     offset = page.offset;
   } while (offset && records.length < 1000);
   return records;
+}
+
+// ---------------------------------------------------------------------------
+// Offres (table OFFRES) : prix promo, lots, livraison offerte. Calcul commun avec le navigateur : public/js/offres.js
+// ---------------------------------------------------------------------------
+const OF = {
+  name: 'fldT9fDzNLtbebAGy', type: 'fldWETDaKaV2ZsuFr', products: 'fld8FNS1a3AHtFj9i', price: 'fld0cFa7vfJg0KA42',
+  pct: 'flddjwSlseaGSOPku', qty: 'fld6Rovk6qp4cbrfs', min: 'fld0ueLOc3vHjUMyU', start: 'fld6FGbkshjcUhDOj',
+  end: 'fldQ2ynRAYCEgC2xw', active: 'fldDcEuaOy6gPdzx9'
+};
+const OFFER_TYPES = { 'Prix promo': 'promo', 'Lot': 'lot', 'Livraison offerte': 'delivery' };
+
+// Offres cochées « Active ? » et dans leurs dates. La clé des produits est l'identifiant Airtable.
+async function getOffers() {
+  const query = new URLSearchParams({ pageSize: '100', returnFieldsByFieldId: 'true' });
+  const page = await airtable(`${TABLES.offers}?${query}`, 'GET');
+  return (page.records || []).map(record => {
+    const f = record.fields || {};
+    return {
+      id: record.id,
+      name: clean(f[OF.name], 120),
+      type: OFFER_TYPES[selectName(f[OF.type])],
+      active: f[OF.active] === true,
+      products: (Array.isArray(f[OF.products]) ? f[OF.products] : []).map(p => (typeof p === 'string' ? p : p.id)),
+      price: Number(f[OF.price]) || 0,
+      pct: Number(f[OF.pct]) || 0,
+      qty: Number(f[OF.qty]) || 1,
+      min: Number(f[OF.min]) || 0,
+      start: f[OF.start] || '',
+      end: f[OF.end] || ''
+    };
+  }).filter(offer => offer.active && offer.type && offers.live(offer));
+}
+// Pour l'affichage seulement : si la table des offres est illisible, la boutique reste ouverte au prix normal.
+async function getOffersSafe() {
+  try { return await getOffers(); } catch (error) { console.error('Offres indisponibles:', error.message); return []; }
+}
+function withPromo(product, list) {
+  const best = offers.promo(product.id, product.price, list);
+  if (!best.offer) return product;
+  return { ...product, price: best.price, oldPrice: product.price, offerEnd: best.offer.end || null };
+}
+// Lots et livraison offerte envoyés au navigateur, avec les noms des produits (tous doivent être en vente pour un lot).
+function publicOffers(list, products) {
+  const names = new Map(products.map(p => [p.id, p.name]));
+  return list.filter(o => o.type !== 'promo')
+    .filter(o => !o.products.length || o.products.every(id => names.has(id)))
+    .map(o => ({ id: o.id, name: o.name, type: o.type, products: o.products.map(id => names.get(id)), qty: o.qty, price: o.price, pct: o.pct, min: o.min, end: o.end }));
 }
 
 // ---------------------------------------------------------------------------
@@ -2038,7 +2089,8 @@ exports.handler = async event => {
         const haystack = normalizeSearchTerm(`${product.name} ${product.category} ${product.description}`);
         return haystack.includes(normalized) || terms.every(term => haystack.includes(term));
       });
-      const matches = allMatches.slice(0, 30);
+      const list = await getOffersSafe();
+      const matches = allMatches.slice(0, 30).map(p => withPromo(p, list));
       // Chaque recherche explicitement validée est historisée, qu'elle donne
       // des résultats ou non. Le mot-clé normalisé est regroupé dans sa table
       // dédiée et la recherche individuelle conserve le nombre de résultats.
@@ -2080,7 +2132,8 @@ exports.handler = async event => {
         Number.isFinite(product.stock) &&
         product.stock > 0
       ));
-      return json(200, { products });
+      const list = await getOffersSafe();
+      return json(200, { products: products.map(p => withPromo(p, list)), offers: publicOffers(list, products) });
     } catch (error) {
       console.error('Catalogue indisponible:', error.message);
       return json(502, { error: 'Catalogue temporairement indisponible.' });
@@ -2118,7 +2171,8 @@ exports.handler = async event => {
           product.name && Number.isFinite(product.price) && product.price > 0 &&
           Number.isFinite(product.stock) && product.stock > 0;
       });
-      return json(200, { products: published });
+      const list = await getOffersSafe();
+      return json(200, { products: published.map(p => withPromo(p, list)), offers: publicOffers(list, published) });
     } catch (error) {
       console.error('Catalogue public indisponible:', error.message);
       return json(502, { error: 'Catalogue temporairement indisponible.' });
@@ -2190,6 +2244,9 @@ exports.handler = async event => {
     // Vérifier tous les produits et leurs stocks AVANT de créer un client ou une commande.
     const resolved = [];
     const offerThreads = [];
+    const negotiations = []; // codes par article vérifiés ; retenus seulement s'ils sont moins chers que les offres
+    // Lecture stricte : mieux vaut refuser la commande que facturer au-dessus de l'offre affichée.
+    const activeOffers = await getOffers();
     for (const { sku, name: requestedName, quantity, offer } of merged.values()) {
       let result = { records: [] };
       if (sku) {
@@ -2225,14 +2282,10 @@ exports.handler = async event => {
       if (offer) {
         // Prix négocié : le serveur ne croit jamais le prix envoyé par le navigateur. Le code d'offre est vérifié
         // dans Airtable (statut Acceptée, non expiré, non utilisé, même produit, au-dessus du prix plancher).
-        // Le prix négocié s'applique à UNE unité ; les unités en plus sont vendues au prix normal.
+        // Le prix négocié s'applique à UNE unité ; les unités en plus sont vendues au prix normal ou en offre.
         const checked = await negociation.verifyOffer(offer, record.id);
         if (checked.error) return json(422, { error: `${checked.error} La commande n'a pas été créée : retire ce code du panier ou négocie à nouveau.` });
-        resolved.push({ id: record.id, name: lineName, quantity: 1, price: checked.price, cost, stock, negotiated: true });
-        offerThreads.push(checked.threadId);
-        negoNotes.push(`Négociation par article ${checked.ref} : ${checked.productName || lineName}, 1 unité à ${fcfa(checked.price)} au lieu de ${fcfa(checked.normal)}.`);
-        if (quantity > 1) resolved.push({ id: record.id, name: lineName, quantity: quantity - 1, price, cost, stock });
-        continue;
+        negotiations.push({ index: resolved.length, checked });
       }
       resolved.push({ id: record.id, name: lineName, quantity, price, cost, stock });
     }
@@ -2253,13 +2306,44 @@ exports.handler = async event => {
       }
     }
 
-    // Prix négocié pour tout le panier : le code n'est valable que pour le contenu exact négocié ; la remise est répartie sur les lignes.
+    // Offres (prix promo, lots, livraison offerte) et prix négociés par article : pas de cumul, le moins cher l'emporte.
+    const negotiatedByLine = new Map(negotiations.map(n => [n.index, n.checked]));
+    let pricing = offers.compute(resolved.map((item, index) => ({
+      key: item.id, qty: item.quantity, price: item.price, negotiated: negotiatedByLine.get(index)?.price
+    })), activeOffers);
+
+    // Prix négocié pour tout le panier : le code n'est valable que pour le contenu exact négocié. Il n'est utilisé que
+    // s'il est plus avantageux que les offres en cours ; sa remise est alors répartie sur les lignes.
     let basketCheck = null;
     if (basketOffer) {
-      basketCheck = await negociation.verifyBasketOffer(basketOffer, resolved);
-      if (basketCheck.error) return json(422, { error: `${basketCheck.error} La commande n'a pas été créée : retire ce prix du panier ou négocie à nouveau.` });
-      offerThreads.push(basketCheck.threadId);
-      negoNotes.push(`Négociation panier entier ${basketCheck.ref} : total ${fcfa(basketCheck.normal)} négocié à ${fcfa(basketCheck.accepted)} (remise ${fcfa(basketCheck.discount)} répartie sur les lignes).`);
+      const checked = await negociation.verifyBasketOffer(basketOffer, resolved);
+      if (checked.error) return json(422, { error: `${checked.error} La commande n'a pas été créée : retire ce prix du panier ou négocie à nouveau.` });
+      if (checked.accepted < pricing.subtotal) {
+        basketCheck = checked;
+        offerThreads.push(checked.threadId);
+        negoNotes.push(`Négociation panier entier ${checked.ref} : total ${fcfa(checked.normal)} négocié à ${fcfa(checked.accepted)} (remise ${fcfa(checked.discount)} répartie sur les lignes).`);
+      }
+    }
+    if (!basketCheck) {
+      for (const { index, checked } of negotiations) {
+        if (!pricing.lines[index].negotiated) continue;
+        offerThreads.push(checked.threadId);
+        negoNotes.push(`Négociation par article ${checked.ref} : ${checked.productName || resolved[index].name}, 1 unité à ${fcfa(checked.price)} au lieu de ${fcfa(checked.normal)}.`);
+      }
+      for (const lot of pricing.lots) negoNotes.push(`Offre « ${lot.name} » appliquée ${lot.times} fois : remise ${fcfa(lot.saving)}.`);
+      const promoNames = [...new Set(resolved.map(item => offers.promo(item.id, item.price, activeOffers).offer?.name).filter(Boolean))];
+      if (promoNames.length) negoNotes.push(`Prix promo : ${promoNames.join(', ')}.`);
+    }
+    // Le panier « tout négocié » garde la livraison offerte si son montant atteint le seuil.
+    const freeDelivery = basketCheck
+      ? offers.delivery(resolved.map(item => item.id), basketCheck.accepted, activeOffers).free
+      : pricing.freeDelivery;
+    const itemsTotal = basketCheck ? basketCheck.accepted : pricing.subtotal;
+
+    // Le client ne doit jamais payer plus que le montant qu'il a vu.
+    const expected = Number(body.expectedSubtotal);
+    if (Number.isFinite(expected) && expected > 0 && itemsTotal > expected) {
+      return json(409, { error: "Les prix ou les offres ont changé depuis l'affichage de ton panier. Recharge la page, vérifie le total puis recommence.", offersChanged: true });
     }
 
     // Rechercher le client par téléphone ; ne créer une fiche que si elle n'existe pas.
@@ -2292,6 +2376,7 @@ exports.handler = async event => {
       [F.address]: address,
       [F.paymentMethod]: payment,
       [F.adSource]: source,
+      ...(freeDelivery ? { [F.orderFreeDelivery]: true } : {}),
       ...(negoNotes.length ? { [F.orderNotes]: negoNotes.join('\n') } : {})
     } }] });
     orderId = order.records?.[0]?.id;
@@ -2301,13 +2386,18 @@ exports.handler = async event => {
       catch (error) { console.error('Offre négociée non marquée comme utilisée', orderReference, error.message); }
     }
 
-    // Remise du panier entier : écrite dans « Remise ligne (FCFA) » (Total ligne = quantité × prix − remise). Si un même produit
-    // occupe plusieurs lignes, sa remise est prise ligne après ligne sans jamais dépasser le total de la ligne.
+    // Toutes les remises vont dans « Remise ligne (FCFA) » (Total ligne = quantité × prix − remise). Panier négocié : si un même
+    // produit occupe plusieurs lignes, sa remise est prise ligne après ligne sans jamais dépasser le total de la ligne.
     const discountLeft = new Map(basketCheck ? basketCheck.perProduct : []);
     const lineRecords = resolved.map((item, index) => {
-      const left = discountLeft.get(item.id) || 0;
-      const take = Math.min(left, item.quantity * item.price);
-      if (left) discountLeft.set(item.id, left - take);
+      let take;
+      if (basketCheck) {
+        const left = discountLeft.get(item.id) || 0;
+        take = Math.min(left, item.quantity * item.price);
+        if (left) discountLeft.set(item.id, left - take);
+      } else {
+        take = item.quantity * item.price - pricing.lines[index].total;
+      }
       return { fields: {
         [F.lineReference]: `LIG-${orderReference}-${String(index + 1).padStart(2, '0')}`,
         [F.lineQuantity]: item.quantity,

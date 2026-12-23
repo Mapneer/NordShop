@@ -43,7 +43,7 @@ function addToCart(p){
  toast.textContent='✓ '+p.name+' ajouté au panier';toast.classList.add('show');
  setTimeout(()=>toast.classList.remove('show'),2600);
 }
-function card(p){return `<a class="card" href="/produit/${encodeURIComponent(p.slug)}"><div class="card-image">${p.imageUrl?`<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy">`:`<div class="image-placeholder">Image bientôt disponible</div>`}</div><div class="card-body"><div class="card-category">${esc(p.category||'Boutique')}</div><div class="card-name">${esc(p.name)}</div><div class="card-price">${money(p.price)}</div></div></a>`}
+function card(p){return `<a class="card" href="/produit/${encodeURIComponent(p.slug)}"><div class="card-image">${p.imageUrl?`<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy">`:`<div class="image-placeholder">Image bientôt disponible</div>`}</div><div class="card-body"><div class="card-category">${esc(p.category||'Boutique')}</div><div class="card-name">${esc(p.name)}</div><div class="card-price">${money(p.price)}</div>${window.nsOffers.promoHtml(p)}</div></a>`}
 fetch('/api/catalogue',{headers:{Accept:'application/json'}})
 .then(r=>{if(!r.ok)throw Error('catalogue');return r.json()})
 .then(d=>{
@@ -63,7 +63,7 @@ fetch('/api/catalogue',{headers:{Accept:'application/json'}})
    <div class="eyebrow">${esc(p.category||'Boutique')}</div>
    <h1 class="product-title">${esc(p.name)}</h1>
    ${p.sku?`<div class="sku">Référence : ${esc(p.sku)}</div>`:''}
-   <div class="price-row"><span class="price">${money(p.price)}</span><span class="price-label">Prix affiché en FCFA</span></div>
+   <div class="price-row"><span class="price">${money(p.price)}</span><span class="price-label">Prix affiché en FCFA</span></div>${window.nsOffers.promoHtml(p)}${(d.offers||[]).filter(o=>o.type==='lot'&&o.products.includes(p.name)&&window.nsOffers.live(o)).map(o=>`<div class="of-line of-win">Offre lot : ${esc(o.name)}</div>`).join('')}
    ${p.isNew?'<span class="cs-new-badge">Nouveau</span> ':''}<div class="stock ${Number(p.stock)<=0?'stock-out':(Number(p.stock)<=3?'stock-low':'')}"><span class="stock-dot"></span>${Number(p.stock)<=0?'Rupture de stock':(Number(p.stock)<=3?'Stock limité':'En stock')}</div>
    <section class="pd" aria-labelledby="pd-title"><h2 id="pd-title">Description</h2><div class="pd-body" id="pd-body">${descHtml(p.description)}</div><button type="button" class="pd-more" id="pd-more" aria-expanded="false" aria-controls="pd-body" hidden>Lire la suite</button></section>
       <div class="details-note">Une question ? Écrivez-nous sur WhatsApp. Disponibilité et livraison sont confirmées à la commande.</div>

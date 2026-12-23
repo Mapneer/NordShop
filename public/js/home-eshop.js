@@ -12,7 +12,9 @@
   };
   var wa = String((B.payment && B.payment.whatsapp) || '').replace(/\D/g, '') || '237000000000';
   var waUrl = 'https://wa.me/' + wa + '?text=' + encodeURIComponent('Bonjour, je voudrais commander.');
-  var P = [], cat = 'all', q = '', low = false;
+  var P = [], cat = 'all', q = '', low = false, O = [];
+  function inOffer(p) { return Number(p.oldPrice) > Number(p.price) || O.some(function (o) { return o.type === 'lot' && window.nsOffers.live(o) && o.products.indexOf(p.name) > -1; }); }
+  function hasOffers() { return P.some(inOffer); }
 
   function $(s) { return document.querySelector(s); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
@@ -50,7 +52,7 @@
       '<ul class="es-feats es-wrap">' + feats.map(function (f) { return '<li>' + ico(f[0]) + '<p><b>' + f[1] + '</b>' + f[2] + '</p></li>'; }).join('') + '</ul>' +
       '<section class="es-wrap"><div class="es-title"><h2>Produits à la une</h2><a class="es-btn es-more" href="#boutique">Voir tout ⟶</a></div><div class="es-grid es-feat" id="es-feat"></div></section>' +
       '<section class="es-banners es-wrap"><div><h3>Livraison<br>à domicile</h3><p>Frais et délais confirmés à la commande.</p><a class="es-btn" href="#boutique">Commander</a></div>' +
-      '<div><h3>Grande<br>promotion</h3><p>Aucune promotion en cours.</p><button type="button" class="es-btn" data-soon="Promotion">Voir l’offre</button></div></section>' +
+      '<div id="es-promo"><h3>Grande<br>promotion</h3><p>Aucune promotion en cours.</p></div></section>' +
       '<section class="es-wrap" id="boutique"><div class="es-title"><h2 id="es-h">Tous les produits</h2><div class="es-dd es-cats" id="categories"><button type="button" data-dd aria-label="Choisir une catégorie"><span id="es-cat-label">Toutes les catégories</span> ⌄</button><ul class="es-catlist"></ul></div></div><div class="es-grid" id="es-all"></div></section>' +
             '<footer id="contact" class="es-wrap"><b>' + esc(B.name || 'NordShop') + '.</b><p>' + esc(CFG.adresse) + '</p><a class="es-btn" href="' + waUrl + '" target="_blank" rel="noopener">Discuter sur WhatsApp</a><a href="/suivi">Suivre ma commande</a></footer></div>';
   }
@@ -89,14 +91,39 @@
       '<div class="es-acts">' +
       '<button type="button" data-share="' + esc(href || '/') + '" aria-label="Partager" title="Partager">' + ico(I.share) + '</button></div>' +
       '<p class="cs-pcard-cat">' + esc(p.category || 'Produit') + '</p><h3 class="cs-pcard-name">' + (href ? '<a href="' + href + '">' + esc(p.name) + '</a>' : esc(p.name)) + '</h3>' +
-      '<p class="es-stars">☆☆☆☆☆ <small>(0 avis)</small></p><p class="es-price cs-hc-price">' + money(p.price) + '</p>' + addBtn(p) + '</article>';
+      '<p class="es-stars">☆☆☆☆☆ <small>(0 avis)</small></p><p class="es-price cs-hc-price">' + money(p.price) + '</p>' + window.nsOffers.promoHtml(p) + addBtn(p) + '</article>';
   }
   function fill() {
     var none = '<p class="es-empty">Aucun produit disponible pour le moment.</p>';
-    var list = P.filter(function (p) { return (cat === 'all' || p.category === cat) && (!low || Number(p.stock) <= 3) && norm(p.name + ' ' + p.category).indexOf(norm(q)) > -1; });
+    var list = P.filter(function (p) { return (cat === 'all' || p.category === cat) && (!low || (hasOffers() ? inOffer(p) : Number(p.stock) <= 3)) && norm(p.name + ' ' + p.category).indexOf(norm(q)) > -1; });
     $('#es-all').innerHTML = list.map(card).join('') || none;
-    $('#es-h').textContent = low ? 'Offres limitées' : 'Tous les produits';
+    $('#es-h').textContent = low ? (hasOffers() ? 'Offres en cours' : 'Offres limitées') : 'Tous les produits';
     $('#es-cat-label').textContent = cat === 'all' ? 'Toutes les catégories' : cat;
+  }
+  // Encart des offres : lots (avec bouton d'ajout), livraison offerte, promos.
+  function promoBox() {
+    var box = $('#es-promo'); if (!box) return;
+    var html = '';
+    O.filter(window.nsOffers.live).forEach(function (o) {
+      if (o.type === 'delivery') html += '<div class="of-item"><b>' + esc(o.name) + '</b><p>Livraison offerte' + (o.min ? ' dès ' + money(o.min) + ' d’achat' : '') + (o.products.length ? ' pour : ' + o.products.map(esc).join(', ') : '') + '.</p></div>';
+      if (o.type !== 'lot') return;
+      var each = o.qty > 0 ? Math.floor(o.qty) : 1, value = 0, ok = true;
+      var items = o.products.map(function (n) { var p = P.filter(function (x) { return x.name === n; })[0]; if (!p || Number(p.stock) < each) { ok = false; return ''; } value += p.price * each; return (each > 1 ? each + ' × ' : '') + esc(n); });
+      var price = o.price > 0 ? o.price : Math.round(value * (1 - o.pct / 100));
+      if (!ok || !(price < value)) return;
+      html += '<div class="of-item"><b>' + esc(o.name) + '</b><p>' + items.join(' + ') + ' : <strong>' + money(price) + '</strong> <s>' + money(value) + '</s>' + (o.end ? '<br>' + window.nsOffers.endText(o.end) : '') + '</p><button type="button" class="es-btn" data-lot="' + esc(o.id) + '">Ajouter le lot</button></div>';
+    });
+    var n = P.filter(function (p) { return Number(p.oldPrice) > Number(p.price); }).length;
+    if (n) html += '<div class="of-item"><b>Prix promo</b><p>' + n + (n > 1 ? ' produits' : ' produit') + ' à prix réduit.</p><button type="button" class="es-btn" data-go="low">Voir les offres</button></div>';
+    box.innerHTML = html ? '<h3>Offres en cours</h3>' + html : '<h3>Grande<br>promotion</h3><p>Aucune promotion en cours.</p>';
+  }
+  function addLot(id) {
+    var o = O.filter(function (x) { return x.id === id; })[0]; if (!o) return;
+    var each = o.qty > 0 ? Math.floor(o.qty) : 1;
+    o.products.forEach(function (name) {
+      for (var i = 0; i < each; i++) { var x = document.createElement('span'); x.setAttribute('data-add-product', name); x.hidden = true; document.body.appendChild(x); x.click(); x.remove(); }
+    });
+    toast('Lot ajouté au panier');
   }
   function render() {
     var cats = []; P.forEach(function (p) { if (p.category && cats.indexOf(p.category) < 0) cats.push(p.category); });
@@ -104,22 +131,25 @@
     document.querySelectorAll('.es-dd ul:first-of-type:not(.es-menulist)').forEach(function (u) { u.innerHTML = items; });
     $('#es-feat').innerHTML = P.slice(0, 5).map(card).join('') || '<p class="es-empty">Aucun produit disponible pour le moment.</p>';
     hero();
+    promoBox();
     fill(); total();
   }
   function total() {
     var c = [], t = 0, n = 0;
     try { c = JSON.parse(localStorage.getItem('cs_cart_v1') || '[]') || []; } catch (e) {}
-    c.forEach(function (i) { var p = P.filter(function (x) { return x.name === i.name; })[0]; n += i.quantity; if (p) t += p.price * i.quantity; });
+    var lines = c.map(function (i) { var p = P.filter(function (x) { return x.name === i.name; })[0]; n += i.quantity; return { key: i.name, qty: i.quantity, price: p ? p.price : 0 }; });
+    t = window.nsOffers.compute(lines, O.filter(function (o) { return o.type !== 'promo'; })).subtotal;
     if ($('#es-n')) { $('#es-n').textContent = n; $('#es-total').textContent = money(t); }
   }
   function goShop() { fill(); $('#boutique').scrollIntoView({ behavior: 'smooth' }); }
   function choose(c) { cat = c || 'all'; low = false; goShop(); }
 
   document.addEventListener('click', function (e) {
-    var el = e.target.closest ? e.target.closest('[data-slide],[data-add],[data-soon],[data-go],[data-dd],[data-cat],[data-share],.es-ar') : null;
+    var el = e.target.closest ? e.target.closest('[data-lot],[data-slide],[data-add],[data-soon],[data-go],[data-dd],[data-cat],[data-share],.es-ar') : null;
     var dd = el && el.hasAttribute('data-dd') ? el.parentNode : null;
     document.querySelectorAll('.es-dd').forEach(function (d) { d.classList.toggle('open', d === dd && !d.classList.contains('open')); });
     if (!el) return;
+    if (el.dataset.lot) addLot(el.dataset.lot);
     if (el.dataset.soon) toast('Bientôt disponible');
     if (el.dataset.add) { var x = document.createElement('span'); x.setAttribute('data-add-product', el.dataset.add); x.hidden = true; document.body.appendChild(x); x.click(); x.remove(); var s = el.querySelector('span'); if (s) { s.textContent = 'Ajouté au panier ✓'; setTimeout(function () { s.textContent = 'Ajouter au panier'; }, 1500); } }
     if (el.dataset.slide) { slide = Number(el.dataset.slide); hero(); }
@@ -147,7 +177,7 @@
     total();
   });
   load('/api/catalogue').catch(function () { return load('/api/products'); })
-    .then(function (d) { P = (d.products || []).filter(function (p) { return p && p.name; }); })
+    .then(function (d) { O = d.offers || []; P = (d.products || []).filter(function (p) { return p && p.name; }); })
     .catch(function () { toast('Catalogue indisponible, réessayez.'); })
     .then(function () { render(); hideBoot(); });
 })();

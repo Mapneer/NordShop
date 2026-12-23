@@ -30,7 +30,8 @@
   // Prix négocié (1 unité) ajouté par la messagerie de négociation ; le serveur re-vérifie le code à la commande.
   // Prix négocié pour TOUT le panier (js/basket-offer.js) : recalculé à chaque affichage ; s'il est valable, il remplace les prix par article.
   var curBasket = null;
-  function offerOn(it) { return !curBasket && !!(it && it.offer && Number(it.offerPrice) > 0 && (!it.offerUntil || Number(it.offerUntil) > Date.now())); }
+  function negoLive(it) { return !!(it && it.offer && Number(it.offerPrice) > 0 && (!it.offerUntil || Number(it.offerUntil) > Date.now())); }
+  function offerOn(it) { return !curBasket && negoLive(it) && Number(it.offerPrice) < (Number((info[it.name] || {}).price) || Infinity); }
   function lineTotal(it, price) { return offerOn(it) ? Math.min(Number(it.offerPrice), price || Number(it.offerPrice)) + (it.quantity - 1) * price : price * it.quantity; }
 
   // ---- Prix négocié : badge, compte à rebours, lien vers la discussion, « Offre expirée » + Renégocier (même rendu que le panier de l'accueil) ----
@@ -39,6 +40,7 @@
   function offerLines(it, price) {
     if (curBasket) return '<div class="pc-sub">Prix unitaire : ' + money(price) + ' · inclus dans le prix global négocié</div>';
     if (!(it.offer && Number(it.offerPrice) > 0)) return '<div class="pc-sub">Prix unitaire : ' + money(price) + '</div>';
+    if (negoLive(it) && !offerOn(it)) return '<div class="pc-sub">Prix unitaire : ' + money(price) + ' · offre plus avantageuse que le prix négocié</div>';
     if (offerOn(it)) return '<div class="pc-sub"><span class="ng-badge">Négocié</span> ' + money(it.offerPrice) + ' pour 1 unité · les autres unités sont au prix normal (' + money(price) + ')</div>' +
       '<div class="pc-sub ng-cd">' + (Number(it.offerUntil) > 0 ? '⏳ encore <b class="ng-left" data-until="' + Number(it.offerUntil) + '">' + leftTxt(Number(it.offerUntil)) + '</b> · ' : '') + negoLink(it, 'Voir la discussion') + '</div>';
     return '<div class="pc-sub"><span class="ng-badge ng-badge--off">Offre expirée</span> Prix normal : ' + money(price) + '</div><div class="pc-sub ng-cd">' + negoLink(it, 'Renégocier') + '</div>';
@@ -66,13 +68,22 @@
     }, 30000);
   }
 
+  var shopOffers = [];
+  function priced(cart) {
+    return window.nsOffers.compute(cart.map(function (it) {
+      var live = it.offer && Number(it.offerPrice) > 0 && (!it.offerUntil || Number(it.offerUntil) > Date.now());
+      return { key: it.name, qty: it.quantity, price: Number((info[it.name] || {}).price) || 0, negotiated: live ? Number(it.offerPrice) : 0 };
+    }), shopOffers.filter(function (o) { return o.type !== 'promo'; }));
+  }
+
   function loadCatalogue() {
     if (catalogueState) return;
     catalogueState = 1;
     fetch('/api/catalogue', { headers: { Accept: 'application/json' } })
       .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
       .then(function (d) {
-        (d.products || []).forEach(function (p) { if (p && p.name) info[p.name] = { price: Number(p.price) || 0, img: p.imageUrl || '', stock: p.stock }; });
+        shopOffers = d.offers || [];
+        (d.products || []).forEach(function (p) { if (p && p.name) info[p.name] = { price: Number(p.price) || 0, img: p.imageUrl || '', stock: p.stock, oldPrice: p.oldPrice, offerEnd: p.offerEnd }; });
         catalogueState = 2;
         if (overlay && overlay.classList.contains('open')) render();
       })
@@ -129,7 +140,9 @@
       return;
     }
     var total = 0, normal = 0;
+    var deal = priced(cart);
     curBasket = window.nsBasket ? window.nsBasket.active(cart) : null;
+    if (curBasket && !(Number(curBasket.price) < deal.subtotal)) curBasket = null;
     var rows = cart.map(function (it, n) {
       var d = info[it.name] || {};
       var price = Number(d.price) || 0;
@@ -142,16 +155,18 @@
       return '<div class="pc-row">' +
         '<div class="pc-thumb">' + (d.img ? '<img src="' + esc(d.img) + '" alt="' + esc(it.name) + '">' : '') + '</div>' +
         '<div class="pc-info"><div class="pc-name">' + esc(it.name) + '</div>' +
-        (known ? (it.size ? '<div class="pc-sub">Taille : ' + esc(it.size) + '</div>' : '') + offerLines(it, price) + '<div class="pc-sub">Quantité : ' + it.quantity + ' · Sous-total : ' + money(lineTotal(it, price)) + '</div>'
+        (known ? (it.size ? '<div class="pc-sub">Taille : ' + esc(it.size) + '</div>' : '') + window.nsOffers.promoHtml({ price: price, oldPrice: d.oldPrice, offerEnd: d.offerEnd }) + offerLines(it, price) + '<div class="pc-sub">Quantité : ' + it.quantity + ' · Sous-total : ' + money(lineTotal(it, price)) + '</div>'
                : '<div class="pc-sub">Quantité : ' + it.quantity + '</div>') + limit + '</div>' +
         '<div class="pc-ctl"><button type="button" data-a="minus" data-i="' + n + '" aria-label="Diminuer">−</button><strong>' + it.quantity + '</strong>' +
         '<button type="button" data-a="plus" data-i="' + n + '" aria-label="Augmenter"' + (plusOn ? '' : ' disabled aria-disabled="true"') + '>+</button>' +
         '<button type="button" class="pc-rm" data-a="remove" data-i="' + n + '" aria-label="Retirer ' + esc(it.name) + '">×</button></div></div>';
     }).join('');
-    if (curBasket) total = Math.min(Number(curBasket.price), normal || Number(curBasket.price));
-    content.innerHTML = rows + basketNotice(cart, normal) +
+    total = curBasket ? Number(curBasket.price) : deal.subtotal;
+    var ship = window.nsOffers.delivery(cart.map(function (it) { return it.name; }), total, shopOffers);
+    var lotRows = curBasket ? '' : deal.lots.map(function (l) { return '<div class="pc-sub of-win">' + esc(l.name) + (l.times > 1 ? ' × ' + l.times : '') + ' : − ' + money(l.saving) + '</div>'; }).join('');
+    content.innerHTML = rows + basketNotice(cart, normal) + lotRows +
       '<div class="pc-total"><span>Total indicatif</span><span>' + money(total) + '</span></div>' +
-      '<p class="pc-note">Le montant définitif est recalculé à la validation. Frais de livraison : ' + money(DELIVERY_FEE) + ', à régler avant la livraison.</p>';
+      '<p class="pc-note">Le montant définitif est recalculé à la validation. ' + (ship.free ? '<span class="of-win">Livraison offerte</span>' : 'Frais de livraison : ' + money(DELIVERY_FEE) + ', à régler avant la livraison.' + (ship.missing > 0 ? ' <b>Ajoute ' + money(ship.missing) + ' d’articles pour la livraison offerte.</b>' : '')) + '</p>';
   }
 
   function open() {

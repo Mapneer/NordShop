@@ -170,3 +170,6 @@ html,body{margin:0!important;padding-top:0!important;background:#fff!important}
 #es .es-feats svg{flex:0 0 auto}
 /* « Voir tout » des produits à la une : bouton aux couleurs de la boutique */
 #es .es-title a.es-more{flex:0 0 auto;background:var(--c);color:#fff!important;border-radius:8px;padding:10px 16px;font-size:12px;line-height:1.2;white-space:nowrap}
+
+/* Offres */
+#es .of-item{margin-top:16px}#es .of-item+.of-item{border-top:1px solid #0001;padding-top:14px}#es .of-item p{margin:6px 0 10px}#es .of-item s{opacity:.6}

@@ -38,7 +38,19 @@
     for (k in h) { if (String(k).toLowerCase() === low) return String(h[k]); }
     return '';
   }
+  // Une promo terminée ne reste pas affichée à cause de la copie en mémoire.
+  function dropExpired(body) {
+    if (body.indexOf('"offerEnd":"') < 0) return body;
+    try {
+      var d = JSON.parse(body);
+      (d.products || []).forEach(function (p) {
+        if (p.offerEnd && Date.parse(p.offerEnd) <= Date.now()) { p.price = p.oldPrice; delete p.oldPrice; delete p.offerEnd; }
+      });
+      return JSON.stringify(d);
+    } catch (e) { return body; }
+  }
   function fromBody(body) {
+    body = dropExpired(body);
     return new Response(body, { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-CS-Cache': 'hit' } });
   }
 
