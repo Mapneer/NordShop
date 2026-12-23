@@ -173,3 +173,4 @@ html,body{margin:0!important;padding-top:0!important;background:#fff!important}
 
 /* Offres */
 #es .of-item{margin-top:16px}#es .of-item+.of-item{border-top:1px solid #0001;padding-top:14px}#es .of-item p{margin:6px 0 10px}#es .of-item s{opacity:.6}
+#es .of-card{display:flex;flex-direction:column;gap:2px;width:100%;margin-top:8px;padding:8px 10px;text-align:left;border:1px dashed #ff624c;border-radius:8px;font-size:11.5px;line-height:1.4}#es .of-card b{color:#c23d2a}#es .of-card s{opacity:.6;font-weight:500;color:#6c7278}#es .of-card u{font-weight:700;color:#ff624c}

@@ -88,16 +88,34 @@
   }, 3000);
   document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.es-car,.es-hero')) holdUntil = Date.now() + 7000; });
 
+  // Lot en cours contenant ce produit (seulement s'il est complet, en stock et vraiment moins cher).
+  function lotOf(p) {
+    var found = null;
+    O.forEach(function (o) {
+      if (found || o.type !== 'lot' || !window.nsOffers.live(o) || o.products.indexOf(p.name) < 0) return;
+      var each = o.qty > 0 ? Math.floor(o.qty) : 1, value = 0;
+      var ok = o.products.every(function (n) { var x = P.filter(function (i) { return i.name === n; })[0]; if (!x || Number(x.stock) < each) return false; value += x.price * each; return true; });
+      var price = o.price > 0 ? o.price : Math.round(value * (1 - o.pct / 100));
+      if (ok && price < value) found = { id: o.id, price: price, value: value, others: o.products.filter(function (n) { return n !== p.name; }) };
+    });
+    return found;
+  }
+  function lotHtml(p) {
+    var l = lotOf(p); if (!l) return '';
+    return '<button type="button" class="of-card" data-lot="' + esc(l.id) + '"><b>Offre lot : ' + money(l.price) + ' <s>' + money(l.value) + '</s></b>' +
+      (l.others.length ? '<span>avec ' + l.others.map(esc).join(' + ') + '</span>' : '') + '<u>Ajouter le lot</u></button>';
+  }
+
   function card(p) {
     var stock = Number(p.stock), href = p.slug ? '/produit/' + encodeURIComponent(p.slug) : '';
-    var badge = stock <= 0 ? 'Rupture' : stock <= 3 ? 'Stock limité' : '';
+    var badge = stock <= 0 ? 'Rupture' : lotOf(p) || Number(p.oldPrice) > Number(p.price) ? 'Offre' : stock <= 3 ? 'Stock limité' : '';
     var img = p.imageUrl ? '<img src="' + esc(p.imageUrl) + '" alt="' + esc(p.name) + '" loading="lazy">' : '<span class="es-noimg">Image à venir</span>';
     return '<article class="cs-pcard es-card" data-product-name="' + esc(norm(p.name)) + '">' + (badge ? '<span class="es-badge">' + badge + '</span>' : '') +
       (href ? '<a class="es-img" href="' + href + '">' + img + '</a>' : '<div class="es-img">' + img + '</div>') +
       '<div class="es-acts">' +
       '<button type="button" data-share="' + esc(href || '/') + '" aria-label="Partager" title="Partager">' + ico(I.share) + '</button></div>' +
       '<p class="cs-pcard-cat">' + esc(p.category || 'Produit') + '</p><h3 class="cs-pcard-name">' + (href ? '<a href="' + href + '">' + esc(p.name) + '</a>' : esc(p.name)) + '</h3>' +
-      '<p class="es-stars">☆☆☆☆☆ <small>(0 avis)</small></p><p class="es-price cs-hc-price">' + money(p.price) + '</p>' + window.nsOffers.promoHtml(p) + addBtn(p) + '</article>';
+      '<p class="es-stars">☆☆☆☆☆ <small>(0 avis)</small></p><p class="es-price cs-hc-price">' + money(p.price) + '</p>' + window.nsOffers.promoHtml(p) + lotHtml(p) + addBtn(p) + '</article>';
   }
   function fill() {
     var none = '<p class="es-empty">Aucun produit disponible pour le moment.</p>';
@@ -137,7 +155,7 @@
     var cats = []; P.forEach(function (p) { if (p.category && cats.indexOf(p.category) < 0) cats.push(p.category); });
     var items = '<li><button type="button" data-cat="all">Toutes les catégories</button></li>' + cats.map(function (c) { return '<li><button type="button" data-cat="' + esc(c) + '">' + esc(c) + '</button></li>'; }).join('');
     document.querySelectorAll('.es-dd ul:first-of-type:not(.es-menulist)').forEach(function (u) { u.innerHTML = items; });
-    $('#es-feat').innerHTML = P.slice(0, 5).map(card).join('') || '<p class="es-empty">Aucun produit disponible pour le moment.</p>';
+    $('#es-feat').innerHTML = P.slice().sort(function (a, b) { return inOffer(b) - inOffer(a); }).slice(0, 5).map(card).join('') || '<p class="es-empty">Aucun produit disponible pour le moment.</p>';
     hero();
     promoBox();
     fill(); total();
