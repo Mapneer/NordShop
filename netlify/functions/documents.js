@@ -392,14 +392,18 @@ async function nextInvoiceNumber(deliveryId) {
 // ---------------------------------------------------------------------------
 // Dessin des PDF.
 // ---------------------------------------------------------------------------
-const NAVY = rgb(12 / 255, 29 / 255, 57 / 255);
-const GOLD = rgb(217 / 255, 178 / 255, 56 / 255);
-const GOLD_SOFT = rgb(252 / 255, 246 / 255, 226 / 255);
-const GREY = rgb(0.38, 0.41, 0.46);
-const LINE = rgb(0.87, 0.89, 0.92);
-const PANEL = rgb(0.965, 0.972, 0.98);
+// Couleurs du site (public/css : corail #ff624c, encre #191c1f, rose pâle #fff1ef, gris #6c7278, vert #1f8a5b).
+const hex = value => rgb(parseInt(value.slice(1, 3), 16) / 255, parseInt(value.slice(3, 5), 16) / 255, parseInt(value.slice(5, 7), 16) / 255);
+const INK = hex('#191c1f');        // texte principal, en-tête du tableau, total à payer
+const CORAL = hex('#ff624c');      // couleur de la marque : filets, puces, titre
+const CORAL_DEEP = hex('#c8402c'); // corail foncé lisible sur fond clair : petits textes, badge, liens
+const CORAL_SOFT = hex('#fff1ef'); // rose pâle du site : bandeaux, encadrés « reste à payer »
+const CORAL_TINT = hex('#ffe4df'); // décor de l'en-tête
+const GREY = hex('#6c7278');       // libellés
+const LINE = hex('#f0dcd7');       // bordures des cartes et lignes du tableau
+const PANEL = hex('#fff8f6');      // lignes alternées
 const WHITE = rgb(1, 1, 1);
-const LINK_BLUE = rgb(0.05, 0.27, 0.78);
+const LINK = CORAL_DEEP;
 
 // Lien cliquable (annotation PDF) sur un rectangle de la page.
 function addLink(page, url, x, y, width, height) {
@@ -450,7 +454,7 @@ async function newDocument(title) {
   return { pdf, regular, bold, logo };
 }
 
-function drawText(page, text, x, y, { font, size = 10, color = NAVY, align = 'left', width = 0 } = {}) {
+function drawText(page, text, x, y, { font, size = 10, color = INK, align = 'left', width = 0 } = {}) {
   const value = safe(text);
   let px = x;
   if (align === 'right') px = x - font.widthOfTextAtSize(value, size);
@@ -458,129 +462,12 @@ function drawText(page, text, x, y, { font, size = 10, color = NAVY, align = 'le
   page.drawText(value, { x: px, y, size, font, color });
 }
 
-function drawHeader(page, ctx, title, number, dateText) {
-  const { regular, bold, logo } = ctx;
-  const bandH = 112;
-  page.drawRectangle({ x: 0, y: PAGE_H - bandH, width: PAGE_W, height: bandH, color: NAVY });
-  page.drawRectangle({ x: 0, y: PAGE_H - bandH - 3, width: PAGE_W, height: 3, color: GOLD });
-  page.drawImage(logo, { x: MARGIN, y: PAGE_H - bandH + 24, width: 64, height: 64 });
-  drawText(page, BUSINESS.name, MARGIN + 78, PAGE_H - 58, { font: bold, size: 22, color: WHITE });
-  const sub = [BUSINESS.tagline, BUSINESS.address, BUSINESS.phone, BUSINESS.email].filter(Boolean);
-  let sy = PAGE_H - 74;
-  for (const part of sub.length > 2 ? [sub.slice(0, 2).join('  |  '), sub.slice(2).join('  |  ')] : [sub.join('  |  ')]) {
-    drawText(page, part, MARGIN + 78, sy, { font: regular, size: 8.5, color: GOLD });
-    sy -= 11;
-  }
-  drawText(page, title, PAGE_W - MARGIN, PAGE_H - 54, { font: bold, size: 23, color: GOLD, align: 'right' });
-  if (number) drawText(page, number, PAGE_W - MARGIN, PAGE_H - 74, { font: bold, size: 10.5, color: WHITE, align: 'right' });
-  drawText(page, dateText, PAGE_W - MARGIN, PAGE_H - 88, { font: regular, size: 9, color: rgb(0.8, 0.84, 0.9), align: 'right' });
-  return PAGE_H - bandH - 26;
-}
-
-function drawFooter(pages, ctx, label) {
-  const { regular } = ctx;
-  pages.forEach((page, index) => {
-    page.drawLine({ start: { x: MARGIN, y: 52 }, end: { x: PAGE_W - MARGIN, y: 52 }, thickness: 0.8, color: GOLD });
-    const parts = [`${BUSINESS.name} - ${label}`, BUSINESS.taxId, BUSINESS.vatNote].filter(Boolean);
-    drawText(page, parts.join('  |  '), MARGIN, 38, { font: regular, size: 8, color: GREY });
-    drawText(page, `Page ${index + 1}/${pages.length}`, PAGE_W - MARGIN, 38, { font: regular, size: 8, color: GREY, align: 'right' });
-  });
-}
-
-// Bloc d'information (étiquette + lignes), renvoie sa hauteur.
-function infoBox(page, ctx, x, topY, width, heading, rows, measureOnly = false, forcedHeight = 0) {
-  const { regular, bold } = ctx;
-  const inner = width - 24;
-  const prepared = [];
-  for (const [label, value] of rows) {
-    if (!value) continue;
-    const lines = wrap(value, regular, 9.5, inner - (label ? 62 : 0));
-    prepared.push({ label, lines });
-  }
-  const height = Math.max(forcedHeight, 34 + prepared.reduce((sum, row) => sum + row.lines.length * 12.5 + 3, 0) + 6);
-  if (measureOnly) return height;
-  page.drawRectangle({ x, y: topY - height, width, height, color: PANEL, borderColor: LINE, borderWidth: 0.8 });
-  page.drawRectangle({ x, y: topY - height, width: 3, height, color: GOLD });
-  drawText(page, heading, x + 14, topY - 18, { font: bold, size: 8.5, color: GREY });
-  let y = topY - 34;
-  for (const row of prepared) {
-    if (row.label) drawText(page, row.label, x + 14, y, { font: bold, size: 9, color: GREY });
-    row.lines.forEach((line, i) => drawText(page, line, x + 14 + (row.label ? 62 : 0), y - i * 12.5, { font: regular, size: 9.5, color: NAVY }));
-    y -= row.lines.length * 12.5 + 3;
-  }
-  return height;
-}
-
-function infoRow(page, ctx, topY, left, right) {
-  const gap = 16;
-  const width = (CONTENT_W - gap) / 2;
-  const h = Math.max(
-    infoBox(page, ctx, MARGIN, topY, width, left.heading, left.rows, true),
-    infoBox(page, ctx, MARGIN + width + gap, topY, width, right.heading, right.rows, true)
-  );
-  infoBox(page, ctx, MARGIN, topY, width, left.heading, left.rows, false, h);
-  infoBox(page, ctx, MARGIN + width + gap, topY, width, right.heading, right.rows, false, h);
-  return topY - h - 22;
-}
-
-// Tableau paginé. columns : [{ title, width, align, get(item, index) }]
-function drawTable(state, ctx, columns, items, { rowMinHeight = 26, checkboxCols = [] } = {}) {
-  const { regular, bold } = ctx;
-  const drawHead = () => {
-    const page = state.page;
-    page.drawRectangle({ x: MARGIN, y: state.y - 24, width: CONTENT_W, height: 24, color: NAVY });
-    let x = MARGIN;
-    for (const col of columns) {
-      const pad = 8;
-      if (col.align === 'right') drawText(page, col.title, x + col.width - pad, state.y - 16, { font: bold, size: 8.5, color: WHITE, align: 'right' });
-      else if (col.align === 'center') drawText(page, col.title, x, state.y - 16, { font: bold, size: 8.5, color: WHITE, align: 'center', width: col.width });
-      else drawText(page, col.title, x + pad, state.y - 16, { font: bold, size: 8.5, color: WHITE });
-      x += col.width;
-    }
-    state.y -= 24;
-  };
-  drawHead();
-  items.forEach((item, index) => {
-    const nameCol = columns.find(col => col.wrap);
-    const nameLines = nameCol ? wrap(nameCol.get(item, index), regular, 9.5, nameCol.width - 16) : [''];
-    const rowH = Math.max(rowMinHeight, nameLines.length * 12.5 + 12);
-    if (state.y - rowH < 150) {
-      state.page = state.pdf.addPage([PAGE_W, PAGE_H]);
-      state.pages.push(state.page);
-      state.y = PAGE_H - 50;
-      drawHead();
-    }
-    const page = state.page;
-    if (index % 2 === 1) page.drawRectangle({ x: MARGIN, y: state.y - rowH, width: CONTENT_W, height: rowH, color: rgb(0.985, 0.987, 0.992) });
-    page.drawLine({ start: { x: MARGIN, y: state.y - rowH }, end: { x: MARGIN + CONTENT_W, y: state.y - rowH }, thickness: 0.6, color: LINE });
-    let x = MARGIN;
-    for (const col of columns) {
-      const textY = state.y - 17;
-      if (col.checkbox) {
-        page.drawRectangle({ x: x + col.width / 2 - 7, y: state.y - rowH / 2 - 7, width: 14, height: 14, borderColor: NAVY, borderWidth: 1 });
-      } else if (col.wrap) {
-        nameLines.forEach((line, i) => drawText(page, line, x + 8, textY - i * 12.5, { font: regular, size: 9.5, color: NAVY }));
-      } else if (col.align === 'right') {
-        drawText(page, col.get(item, index), x + col.width - 8, textY, { font: col.boldCell ? bold : regular, size: 9.5, color: NAVY, align: 'right' });
-      } else if (col.align === 'center') {
-        drawText(page, col.get(item, index), x, textY, { font: regular, size: 9.5, color: NAVY, align: 'center', width: col.width });
-      } else {
-        drawText(page, col.get(item, index), x + 8, textY, { font: regular, size: 9.5, color: NAVY });
-      }
-      x += col.width;
-    }
-    state.y -= rowH;
-  });
-}
-
 // ---------------------------------------------------------------------------
-// FACTURE : mise en page « premium » (marine + or, logo en filigrane, badge de statut, cartes arrondies).
+// FACTURE : mise en page aux couleurs du site (corail + encre, logo en filigrane, badge de statut, cartes arrondies).
 // La fiche de livraison utilise EXACTEMENT les mêmes éléments (en-tête, cartes, tableau, pied de page) : voir buildDeliverySlip.
 // ---------------------------------------------------------------------------
-const NAVY_SOFT = rgb(24 / 255, 49 / 255, 90 / 255);
-const GREEN = rgb(0.13, 0.55, 0.33);
-const GREEN_SOFT = rgb(0.9, 0.96, 0.92);
-const LIGHT_TEXT = rgb(0.8, 0.84, 0.9);
+const GREEN = hex('#1f8a5b');
+const GREEN_SOFT = hex('#e3f4ea');
 const INVOICE_COLS = [
   { title: 'N°', width: 30, align: 'center' },
   { title: 'DÉSIGNATION', width: 235 },
@@ -616,42 +503,42 @@ function drawInvoiceHeader(page, ctx, data, settled, opts = {}) {
   const badgeLabels = opts.badgeLabels || ['RÉGLÉE', 'À RÉGLER'];
   const { regular, bold, logo } = ctx;
   const bandH = 150;
-  page.drawRectangle({ x: 0, y: PAGE_H - bandH, width: PAGE_W, height: bandH, color: NAVY });
-  page.drawCircle({ x: PAGE_W - 40, y: PAGE_H + 10, size: 150, color: NAVY_SOFT });
-  page.drawRectangle({ x: 0, y: PAGE_H - bandH - 4, width: PAGE_W, height: 4, color: GOLD });
+  page.drawCircle({ x: PAGE_W - 40, y: PAGE_H + 10, size: 150, color: CORAL_SOFT });
+  page.drawRectangle({ x: 0, y: PAGE_H - 8, width: PAGE_W, height: 8, color: CORAL });
+  page.drawRectangle({ x: 0, y: PAGE_H - bandH - 3, width: PAGE_W, height: 3, color: CORAL });
 
-  roundedRect(page, MARGIN, PAGE_H - 32, 84, 84, 16, { color: WHITE });
-  const logoSize = fitImage(logo, 68);
+  roundedRect(page, MARGIN, PAGE_H - 32, 84, 84, 16, { color: WHITE, borderColor: LINE, borderWidth: 1 });
+  const logoSize = fitImage(logo, 70);
   page.drawImage(logo, { x: MARGIN + (84 - logoSize.width) / 2, y: PAGE_H - 32 - 84 + (84 - logoSize.height) / 2, width: logoSize.width, height: logoSize.height });
 
   const tx = MARGIN + 100;
-  drawText(page, BUSINESS.name, tx, PAGE_H - 62, { font: bold, size: 26, color: WHITE });
-  drawText(page, BUSINESS.tagline, tx, PAGE_H - 80, { font: regular, size: 10, color: GOLD });
+  drawText(page, BUSINESS.name, tx, PAGE_H - 62, { font: bold, size: 26, color: INK });
+  drawText(page, BUSINESS.tagline, tx, PAGE_H - 80, { font: bold, size: 10, color: CORAL_DEEP });
   let sy = PAGE_H - 98;
   for (const part of [BUSINESS.address, BUSINESS.phone, BUSINESS.email].filter(Boolean)) {
-    drawText(page, part, tx, sy, { font: regular, size: 8.5, color: LIGHT_TEXT });
+    drawText(page, part, tx, sy, { font: regular, size: 8.5, color: GREY });
     sy -= 12;
   }
 
-  drawText(page, title, PAGE_W - MARGIN, PAGE_H - 66, { font: bold, size: titleSize, color: GOLD, align: 'right' });
-  drawText(page, numberText, PAGE_W - MARGIN, PAGE_H - 88, { font: bold, size: 12, color: WHITE, align: 'right' });
-  drawText(page, dateText, PAGE_W - MARGIN, PAGE_H - 104, { font: regular, size: 9, color: LIGHT_TEXT, align: 'right' });
+  drawText(page, title, PAGE_W - MARGIN, PAGE_H - 66, { font: bold, size: titleSize, color: CORAL, align: 'right' });
+  drawText(page, numberText, PAGE_W - MARGIN, PAGE_H - 88, { font: bold, size: 12, color: INK, align: 'right' });
+  drawText(page, dateText, PAGE_W - MARGIN, PAGE_H - 104, { font: regular, size: 9, color: GREY, align: 'right' });
 
-  // Badge de statut : à cheval sur le bas du bandeau.
+  // Badge de statut : à cheval sur le filet corail du bas de l'en-tête.
   const badgeW = 112;
   const badgeX = PAGE_W - MARGIN - badgeW;
-  const badgeTop = PAGE_H - bandH + 16;
-  roundedRect(page, badgeX, badgeTop, badgeW, 30, 15, { color: settled ? GREEN : GOLD });
-  drawText(page, settled ? badgeLabels[0] : badgeLabels[1], badgeX, badgeTop - 20, { font: bold, size: 11, color: settled ? WHITE : NAVY, align: 'center', width: badgeW });
+  const badgeTop = PAGE_H - bandH + 14;
+  roundedRect(page, badgeX, badgeTop, badgeW, 30, 15, { color: settled ? GREEN : CORAL_DEEP });
+  drawText(page, settled ? badgeLabels[0] : badgeLabels[1], badgeX, badgeTop - 20, { font: bold, size: 11, color: WHITE, align: 'center', width: badgeW });
   return PAGE_H - bandH - 40;
 }
 
 function startInvoiceContinuation(state, ctx, data, label) {
   state.page = invoicePage(state, ctx);
-  state.page.drawRectangle({ x: 0, y: PAGE_H - 42, width: PAGE_W, height: 42, color: NAVY });
-  state.page.drawRectangle({ x: 0, y: PAGE_H - 45, width: PAGE_W, height: 3, color: GOLD });
-  drawText(state.page, BUSINESS.name, MARGIN, PAGE_H - 27, { font: ctx.bold, size: 13, color: WHITE });
-  drawText(state.page, label || `Facture N° ${data.invoiceNo}`, PAGE_W - MARGIN, PAGE_H - 27, { font: ctx.bold, size: 10.5, color: GOLD, align: 'right' });
+  state.page.drawRectangle({ x: 0, y: PAGE_H - 42, width: PAGE_W, height: 42, color: CORAL_SOFT });
+  state.page.drawRectangle({ x: 0, y: PAGE_H - 45, width: PAGE_W, height: 3, color: CORAL });
+  drawText(state.page, BUSINESS.name, MARGIN, PAGE_H - 27, { font: ctx.bold, size: 13, color: INK });
+  drawText(state.page, label || `Facture N° ${data.invoiceNo}`, PAGE_W - MARGIN, PAGE_H - 27, { font: ctx.bold, size: 10.5, color: CORAL_DEEP, align: 'right' });
   state.y = PAGE_H - 45 - 28;
 }
 
@@ -667,7 +554,7 @@ function invoiceCard(page, ctx, x, topY, width, heading, rows, measureOnly = fal
   const height = Math.max(forcedHeight, 38 + prepared.reduce((sum, row) => sum + row.lines.length * row.lineH + 4, 0) + 8);
   if (measureOnly) return height;
   roundedRect(page, x, topY, width, height, 9, { color: WHITE, borderColor: LINE, borderWidth: 0.9 });
-  page.drawCircle({ x: x + 17, y: topY - 19, size: 3.2, color: GOLD });
+  page.drawCircle({ x: x + 17, y: topY - 19, size: 3.2, color: CORAL });
   drawText(page, heading, x + 27, topY - 22, { font: bold, size: 8.5, color: GREY });
   page.drawLine({ start: { x: x + 14, y: topY - 31 }, end: { x: x + width - 14, y: topY - 31 }, thickness: 0.6, color: LINE });
   let y = topY - 48;
@@ -678,10 +565,10 @@ function invoiceCard(page, ctx, x, topY, width, heading, rows, measureOnly = fal
       const size = row.label ? 9.5 : 11;
       const lx = x + 14 + (row.label ? 62 : 0);
       const ly = y - i * row.lineH;
-      drawText(page, line, lx, ly, { font, size, color: row.link ? LINK_BLUE : NAVY });
-      if (row.link && line) { // texte bleu souligné + zone cliquable
+      drawText(page, line, lx, ly, { font, size, color: row.link ? LINK : INK });
+      if (row.link && line) { // texte corail souligné + zone cliquable
         const w = font.widthOfTextAtSize(safe(line), size);
-        page.drawLine({ start: { x: lx, y: ly - 1.6 }, end: { x: lx + w, y: ly - 1.6 }, thickness: 0.6, color: LINK_BLUE });
+        page.drawLine({ start: { x: lx, y: ly - 1.6 }, end: { x: lx + w, y: ly - 1.6 }, thickness: 0.6, color: LINK });
         addLink(page, row.link, lx, ly - 3, w, size + 3);
       }
     });
@@ -706,10 +593,10 @@ function drawInvoiceTable(state, ctx, data) {
   const { regular, bold } = ctx;
   const drawHead = () => {
     const page = state.page;
-    roundedRect(page, MARGIN, state.y, CONTENT_W, 28, 7, { color: NAVY });
+    roundedRect(page, MARGIN, state.y, CONTENT_W, 28, 7, { color: INK });
     let x = MARGIN;
     INVOICE_COLS.forEach((col, index) => {
-      const color = index === INVOICE_COLS.length - 1 ? GOLD : WHITE;
+      const color = index === INVOICE_COLS.length - 1 ? CORAL : WHITE;
       if (col.align === 'right') drawText(page, col.title, x + col.width - 10, state.y - 18, { font: bold, size: 8.5, color, align: 'right' });
       else if (col.align === 'center') drawText(page, col.title, x, state.y - 18, { font: bold, size: 8.5, color, align: 'center', width: col.width });
       else drawText(page, col.title, x + 10, state.y - 18, { font: bold, size: 8.5, color });
@@ -727,17 +614,17 @@ function drawInvoiceTable(state, ctx, data) {
     page.drawLine({ start: { x: MARGIN, y: state.y - rowH }, end: { x: MARGIN + CONTENT_W, y: state.y - rowH }, thickness: 0.6, color: LINE });
     const textY = state.y - rowH / 2 - 3;
     let x = MARGIN;
-    page.drawCircle({ x: x + INVOICE_COLS[0].width / 2, y: textY + 3.2, size: 9.5, color: GOLD_SOFT, borderColor: GOLD, borderWidth: 0.7 });
-    drawText(page, String(index + 1), x, textY, { font: bold, size: 8.5, color: NAVY, align: 'center', width: INVOICE_COLS[0].width });
+    page.drawCircle({ x: x + INVOICE_COLS[0].width / 2, y: textY + 3.2, size: 9.5, color: CORAL_SOFT, borderColor: CORAL, borderWidth: 0.7 });
+    drawText(page, String(index + 1), x, textY, { font: bold, size: 8.5, color: INK, align: 'center', width: INVOICE_COLS[0].width });
     x += INVOICE_COLS[0].width;
     const top = state.y - rowH / 2 + ((nameLines.length - 1) * 12.5) / 2 - 3;
-    nameLines.forEach((line, i) => drawText(page, line, x + 10, top - i * 12.5, { font: regular, size: 9.5, color: NAVY }));
+    nameLines.forEach((line, i) => drawText(page, line, x + 10, top - i * 12.5, { font: regular, size: 9.5, color: INK }));
     x += INVOICE_COLS[1].width;
-    drawText(page, String(item.quantity), x, textY, { font: bold, size: 9.5, color: NAVY, align: 'center', width: INVOICE_COLS[2].width });
+    drawText(page, String(item.quantity), x, textY, { font: bold, size: 9.5, color: INK, align: 'center', width: INVOICE_COLS[2].width });
     x += INVOICE_COLS[2].width;
-    drawText(page, fmt(item.unitPrice), x + INVOICE_COLS[3].width - 10, textY, { font: regular, size: 9.5, color: NAVY, align: 'right' });
+    drawText(page, fmt(item.unitPrice), x + INVOICE_COLS[3].width - 10, textY, { font: regular, size: 9.5, color: INK, align: 'right' });
     x += INVOICE_COLS[3].width;
-    drawText(page, fmt(item.total), x + INVOICE_COLS[4].width - 10, textY, { font: bold, size: 9.5, color: NAVY, align: 'right' });
+    drawText(page, fmt(item.total), x + INVOICE_COLS[4].width - 10, textY, { font: bold, size: 9.5, color: INK, align: 'right' });
     state.y -= rowH;
   });
 }
@@ -745,11 +632,11 @@ function drawInvoiceTable(state, ctx, data) {
 function drawInvoiceFooter(pages, ctx) {
   const { regular, bold } = ctx;
   pages.forEach((page, index) => {
-    page.drawRectangle({ x: 0, y: 0, width: PAGE_W, height: 34, color: NAVY });
-    page.drawRectangle({ x: 0, y: 34, width: PAGE_W, height: 2.5, color: GOLD });
+    page.drawRectangle({ x: 0, y: 0, width: PAGE_W, height: 34, color: CORAL_SOFT });
+    page.drawRectangle({ x: 0, y: 34, width: PAGE_W, height: 2.5, color: CORAL });
     const parts = [BUSINESS.name, BUSINESS.taxId, BUSINESS.vatNote].filter(Boolean);
-    drawText(page, parts.join('  |  '), MARGIN, 13, { font: regular, size: 8, color: LIGHT_TEXT });
-    drawText(page, `Page ${index + 1}/${pages.length}`, PAGE_W - MARGIN, 13, { font: bold, size: 8, color: GOLD, align: 'right' });
+    drawText(page, parts.join('  |  '), MARGIN, 13, { font: regular, size: 8, color: GREY });
+    drawText(page, `Page ${index + 1}/${pages.length}`, PAGE_W - MARGIN, 13, { font: bold, size: 8, color: CORAL_DEEP, align: 'right' });
   });
 }
 
@@ -786,20 +673,20 @@ async function buildInvoice(data) {
   rows.forEach(([label, value], i) => {
     const ry = top - 24 - i * 21;
     drawText(page, label, boxX + 14, ry, { font: regular, size: 9.5, color: GREY });
-    drawText(page, value, boxX + boxW - 14, ry, { font: regular, size: 9.5, color: NAVY, align: 'right' });
+    drawText(page, value, boxX + boxW - 14, ry, { font: regular, size: 9.5, color: INK, align: 'right' });
   });
   let y = top - cardH - 12;
-  roundedRect(page, boxX, y, boxW, 46, 10, { color: NAVY });
-  drawText(page, 'TOTAL À PAYER', boxX + 14, y - 28, { font: bold, size: 10, color: GOLD });
+  roundedRect(page, boxX, y, boxW, 46, 10, { color: INK });
+  drawText(page, 'TOTAL À PAYER', boxX + 14, y - 28, { font: bold, size: 10, color: CORAL });
   drawText(page, money(data.total), boxX + boxW - 14, y - 29, { font: bold, size: 16, color: WHITE, align: 'right' });
   y -= 46 + 22;
   drawText(page, 'Déjà payé', boxX + 14, y, { font: regular, size: 9.5, color: GREY });
-  drawText(page, money(data.paid), boxX + boxW - 14, y, { font: regular, size: 9.5, color: NAVY, align: 'right' });
+  drawText(page, money(data.paid), boxX + boxW - 14, y, { font: regular, size: 9.5, color: INK, align: 'right' });
   y -= 14;
-  roundedRect(page, boxX, y, boxW, 36, 9, { color: settled ? GREEN_SOFT : GOLD_SOFT, borderColor: settled ? GREEN : GOLD, borderWidth: 1.1 });
-  drawText(page, settled ? 'FACTURE RÉGLÉE' : 'RESTE À PAYER', boxX + 14, y - 22, { font: bold, size: 10, color: settled ? GREEN : NAVY });
+  roundedRect(page, boxX, y, boxW, 36, 9, { color: settled ? GREEN_SOFT : CORAL_SOFT, borderColor: settled ? GREEN : CORAL, borderWidth: 1.1 });
+  drawText(page, settled ? 'FACTURE RÉGLÉE' : 'RESTE À PAYER', boxX + 14, y - 22, { font: bold, size: 10, color: settled ? GREEN : INK });
   if (!settled) {
-    drawText(page, money(data.remaining), boxX + boxW - 14, y - 23, { font: bold, size: 13, color: NAVY, align: 'right' });
+    drawText(page, money(data.remaining), boxX + boxW - 14, y - 23, { font: bold, size: 13, color: INK, align: 'right' });
   }
   const bottomRight = y - 36;
 
@@ -811,19 +698,19 @@ async function buildInvoice(data) {
     const hint = wrap(`Indiquez la référence ${data.invoiceNo} lors du paiement.`, regular, 8, leftW - 28);
     const h = 40 + methods.length * 24 + hint.length * 10 + 10;
     roundedRect(page, MARGIN, top, leftW, h, 9, { color: WHITE, borderColor: LINE, borderWidth: 0.9 });
-    page.drawCircle({ x: MARGIN + 17, y: top - 19, size: 3.2, color: GOLD });
+    page.drawCircle({ x: MARGIN + 17, y: top - 19, size: 3.2, color: CORAL });
     drawText(page, 'PAYER PAR MOBILE MONEY', MARGIN + 27, top - 22, { font: bold, size: 8.5, color: GREY });
     page.drawLine({ start: { x: MARGIN + 14, y: top - 31 }, end: { x: MARGIN + leftW - 14, y: top - 31 }, thickness: 0.6, color: LINE });
     methods.forEach((method, i) => {
       const my = top - 52 - i * 24;
-      const dot = /orange/i.test(method) ? rgb(1, 0.47, 0) : (/mtn/i.test(method) ? rgb(1, 0.8, 0) : GOLD);
+      const dot = /orange/i.test(method) ? rgb(1, 0.47, 0) : (/mtn/i.test(method) ? rgb(1, 0.8, 0) : CORAL);
       const match = /^(.*?)(\+?\d[\d\s]*)$/.exec(method);
       page.drawCircle({ x: MARGIN + 20, y: my + 3.2, size: 5, color: dot });
       if (match && match[1].trim()) {
         drawText(page, match[1].trim(), MARGIN + 34, my, { font: regular, size: 9.5, color: GREY });
-        drawText(page, match[2].trim(), MARGIN + leftW - 14, my, { font: bold, size: 10.5, color: NAVY, align: 'right' });
+        drawText(page, match[2].trim(), MARGIN + leftW - 14, my, { font: bold, size: 10.5, color: INK, align: 'right' });
       } else {
-        drawText(page, method, MARGIN + 34, my, { font: bold, size: 10, color: NAVY });
+        drawText(page, method, MARGIN + 34, my, { font: bold, size: 10, color: INK });
       }
     });
     hint.forEach((part, i) => drawText(page, part, MARGIN + 14, top - 40 - methods.length * 24 - i * 10, { font: regular, size: 8, color: GREY }));
@@ -833,12 +720,12 @@ async function buildInvoice(data) {
     const h = 40 + lines.length * 13 + 8;
     roundedRect(page, MARGIN, top, leftW, h, 9, { color: GREEN_SOFT, borderColor: GREEN, borderWidth: 0.9 });
     drawText(page, 'PAIEMENT REÇU', MARGIN + 14, top - 22, { font: bold, size: 9, color: GREEN });
-    lines.forEach((part, i) => drawText(page, part, MARGIN + 14, top - 40 - i * 13, { font: regular, size: 9.5, color: NAVY }));
+    lines.forEach((part, i) => drawText(page, part, MARGIN + 14, top - 40 - i * 13, { font: regular, size: 9.5, color: INK }));
     leftBottom = top - h;
   }
   const thanksY = Math.min(leftBottom - 34, bottomRight + 6);
-  drawText(page, 'Merci pour votre confiance !', MARGIN, thanksY, { font: bold, size: 13, color: NAVY });
-  page.drawRectangle({ x: MARGIN, y: thanksY - 9, width: 46, height: 2.5, color: GOLD });
+  drawText(page, 'Merci pour votre confiance !', MARGIN, thanksY, { font: bold, size: 13, color: INK });
+  page.drawRectangle({ x: MARGIN, y: thanksY - 9, width: 46, height: 2.5, color: CORAL });
   drawText(page, `L'équipe ${BUSINESS.name}`, MARGIN, thanksY - 24, { font: regular, size: 9, color: GREY });
 
   drawInvoiceFooter(state.pages, ctx);
@@ -853,15 +740,15 @@ const SLIP_COLS = [
   { title: 'REMIS', width: 75, align: 'center' }
 ];
 
-// Même tableau que la facture (cercles dorés, lignes alternées), avec deux cases à cocher.
+// Même tableau que la facture (puces corail, lignes alternées), avec deux cases à cocher.
 function drawSlipTable(state, ctx, data, slipLabel) {
   const { regular, bold } = ctx;
   const drawHead = () => {
     const page = state.page;
-    roundedRect(page, MARGIN, state.y, CONTENT_W, 28, 7, { color: NAVY });
+    roundedRect(page, MARGIN, state.y, CONTENT_W, 28, 7, { color: INK });
     let x = MARGIN;
     SLIP_COLS.forEach((col, index) => {
-      const color = index >= 3 ? GOLD : WHITE;
+      const color = index >= 3 ? CORAL : WHITE;
       if (col.align === 'center') drawText(page, col.title, x, state.y - 18, { font: bold, size: 8.5, color, align: 'center', width: col.width });
       else drawText(page, col.title, x + 10, state.y - 18, { font: bold, size: 8.5, color });
       x += col.width;
@@ -878,16 +765,16 @@ function drawSlipTable(state, ctx, data, slipLabel) {
     page.drawLine({ start: { x: MARGIN, y: state.y - rowH }, end: { x: MARGIN + CONTENT_W, y: state.y - rowH }, thickness: 0.6, color: LINE });
     const textY = state.y - rowH / 2 - 3;
     let x = MARGIN;
-    page.drawCircle({ x: x + SLIP_COLS[0].width / 2, y: textY + 3.2, size: 9.5, color: GOLD_SOFT, borderColor: GOLD, borderWidth: 0.7 });
-    drawText(page, String(index + 1), x, textY, { font: bold, size: 8.5, color: NAVY, align: 'center', width: SLIP_COLS[0].width });
+    page.drawCircle({ x: x + SLIP_COLS[0].width / 2, y: textY + 3.2, size: 9.5, color: CORAL_SOFT, borderColor: CORAL, borderWidth: 0.7 });
+    drawText(page, String(index + 1), x, textY, { font: bold, size: 8.5, color: INK, align: 'center', width: SLIP_COLS[0].width });
     x += SLIP_COLS[0].width;
     const top = state.y - rowH / 2 + ((nameLines.length - 1) * 12.5) / 2 - 3;
-    nameLines.forEach((line, i) => drawText(page, line, x + 10, top - i * 12.5, { font: regular, size: 9.5, color: NAVY }));
+    nameLines.forEach((line, i) => drawText(page, line, x + 10, top - i * 12.5, { font: regular, size: 9.5, color: INK }));
     x += SLIP_COLS[1].width;
-    drawText(page, String(item.quantity), x, textY, { font: bold, size: 9.5, color: NAVY, align: 'center', width: SLIP_COLS[2].width });
+    drawText(page, String(item.quantity), x, textY, { font: bold, size: 9.5, color: INK, align: 'center', width: SLIP_COLS[2].width });
     x += SLIP_COLS[2].width;
     for (const col of [SLIP_COLS[3], SLIP_COLS[4]]) {
-      roundedRect(page, x + col.width / 2 - 8, state.y - rowH / 2 + 8, 16, 16, 4, { color: WHITE, borderColor: NAVY, borderWidth: 1 });
+      roundedRect(page, x + col.width / 2 - 8, state.y - rowH / 2 + 8, 16, 16, 4, { color: WHITE, borderColor: CORAL_DEEP, borderWidth: 1 });
       x += col.width;
     }
     state.y -= rowH;
@@ -920,9 +807,9 @@ async function buildDeliverySlip(data) {
   let y = state.y - 26;
 
   // Montant à encaisser (le livreur doit le voir en premier) : même bloc que « RESTE À PAYER » de la facture.
-  roundedRect(page, MARGIN, y, CONTENT_W, 66, 9, { color: settled ? GREEN_SOFT : GOLD_SOFT, borderColor: settled ? GREEN : GOLD, borderWidth: 1.1 });
-  drawText(page, settled ? 'COMMANDE DÉJÀ RÉGLÉE' : 'MONTANT À ENCAISSER À LA LIVRAISON', MARGIN + 14, y - 20, { font: bold, size: 10.5, color: settled ? GREEN : NAVY });
-  drawText(page, settled ? '0 FCFA' : money(data.remaining), PAGE_W - MARGIN - 14, y - 22, { font: bold, size: 15, color: settled ? GREEN : NAVY, align: 'right' });
+  roundedRect(page, MARGIN, y, CONTENT_W, 66, 9, { color: settled ? GREEN_SOFT : CORAL_SOFT, borderColor: settled ? GREEN : CORAL, borderWidth: 1.1 });
+  drawText(page, settled ? 'COMMANDE DÉJÀ RÉGLÉE' : 'MONTANT À ENCAISSER À LA LIVRAISON', MARGIN + 14, y - 20, { font: bold, size: 10.5, color: settled ? GREEN : INK });
+  drawText(page, settled ? '0 FCFA' : money(data.remaining), PAGE_W - MARGIN - 14, y - 22, { font: bold, size: 15, color: settled ? GREEN : INK, align: 'right' });
   drawText(page, `Frais de livraison : ${money(data.deliveryFee)}`, MARGIN + 14, y - 40, { font: regular, size: 8.5, color: GREY });
   drawText(page, `Total commande ${money(data.total)}  -  déjà payé ${money(data.paid)}`, MARGIN + 14, y - 54, { font: regular, size: 8.5, color: GREY });
   y -= 66 + 20;
