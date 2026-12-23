@@ -22,17 +22,20 @@ a{color:#b8341f}
 img{width:52px;height:52px;border-radius:10px;object-fit:cover;background:#eee}
 details{border-top:1px solid #eee4da;padding:10px 0}details:first-child{border:0}summary{cursor:pointer;font-weight:600;min-height:28px}
 .muted{opacity:.7;font-size:13px}
+.liens{padding:2px 14px}.liens a{display:flex;justify-content:space-between;align-items:center;min-height:50px;color:inherit;font-weight:600;text-decoration:none;border-top:1px solid #eee4da}.liens a:first-child{border:0}.liens span{color:#c8381f;font-size:20px}
 </style>
 </head>
 <body>
 <main>
 <a href="/">‹ Boutique</a>
 <h1>Mon espace</h1>
+<h2>Mes achats</h2>
+<nav class="card liens" aria-label="Mes achats"><a href="/#panier">Mon panier <span>›</span></a><a href="/#negociations">Mes négociations <span>›</span></a><a href="/suivi">Suivre une commande <span>›</span></a></nav>
 <h2>Mes commandes</h2><div id="orders"></div>
-<a class="btn" href="/suivi">Suivre une commande avec sa référence</a>
 <h2>Mes favoris</h2><div id="favs"></div>
 <div id="addr-box" hidden><h2>Dernière adresse de livraison</h2><div class="card" id="addr"></div></div>
-<p><a href="/blog">Blog</a> · <a href="/#contact">Contact</a></p>
+<h2>Aide</h2>
+<nav class="card liens" aria-label="Aide"><a href="/#contact">Nous contacter <span>›</span></a><a href="/blog">Blog <span>›</span></a></nav>
 <h2>Questions fréquentes</h2>
 <div class="card">
 <details><summary>Faut-il créer un compte ?</summary><p>Non. Vous commandez avec votre nom, votre numéro de téléphone et votre adresse.</p></details>
@@ -45,8 +48,8 @@ details{border-top:1px solid #eee4da;padding:10px 0}details:first-child{border:0
 <div class="actions"><button class="btn plein" id="install" hidden>Ajouter à l’écran d’accueil</button></div></div>
 </main>
 <script src="/js/theme.js?v=4"></script>
-<script src="/js/mon-espace.js?v=1"></script>
+<script src="/js/mon-espace.js?v=1-r"></script>
 <link rel="stylesheet" href="/css/mobile-app.css?v=ux">
-<script src="/js/mobile-app.js?v=ux-m"></script>
+<script src="/js/mobile-app.js?v=ux-m-r"></script>
 </body>
 </html>

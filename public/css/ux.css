@@ -6,9 +6,8 @@ html body .ux-chips button[aria-pressed="true"]{background:#1e1b18;border-color:
 @media (max-width:760px){
   html body #es .es-top{display:none}
   html body #es .es-head{padding-top:12px}
-  html body #es .es-head .es-act:not([data-go="menu"]){display:none}
-  html body #es .es-head [data-go="menu"]{order:3;margin-left:10px;min-height:44px;flex:none;white-space:nowrap}
-  html body #es .es-head [data-go="menu"] i{display:none}
+  html body #es .es-head .es-act:not(.ux-gear){display:none}
+  html body #es#es .es-head .ux-gear{order:3;margin-left:10px}
   html body #es .es-head::after{content:"📍 Garoua";order:2;margin-left:auto;font:500 12px Poppins,sans-serif;opacity:.75}
   html body #es .es-hero{margin-top:6px}
 }
@@ -50,3 +49,29 @@ html body #es#es .ux-deal s{color:#c9c2ba!important}
 html body #es#es .ux-deal button{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:#c8381f;color:#fff!important;font:600 13px Poppins,sans-serif}
 html[data-theme="dark"] body #es#es .ux-chips button,body.dark #es .ux-chips button{background:#25221f;border-color:#3a3530;color:#f3efe9}
 html body #es#es .ux-chips a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;color:inherit;font:500 13px Poppins,sans-serif;text-decoration:none}
+/* Bouton et fenêtre « Réglages » */
+html body #es#es .es-head .ux-gear{display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #e3dbd2;background:#fff;color:#1e1b18}
+html body #es#es .ux-gear b{font:600 13px Poppins,sans-serif;color:inherit}
+.ux-gear svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.ux-set{position:fixed;inset:0;z-index:200;background:rgba(20,16,12,.5);display:flex;align-items:flex-end;justify-content:center}
+.ux-set[hidden]{display:none}
+.ux-set-box{width:100%;max-width:460px;background:#fff;color:#1e1b18;border-radius:24px 24px 0 0;padding:16px 18px calc(24px + env(safe-area-inset-bottom,0px));font:14px Poppins,sans-serif}
+.ux-set-head{display:flex;justify-content:space-between;align-items:center}
+.ux-set-head h2{margin:0;font-size:19px}
+.ux-set-x{width:44px;height:44px;border:0;border-radius:50%;background:#f3efea;color:#1e1b18;font-size:22px}
+.ux-set-box p{margin:14px 0 6px;font-size:12px;font-weight:600;opacity:.65;text-transform:uppercase;letter-spacing:.06em}
+html body .ux-set-box .ns-theme-btn{min-height:54px;padding:0 14px;border:1px solid #e3dbd2;border-radius:16px;background:#f7f3ee;color:#1e1b18;font:600 14px Poppins,sans-serif}
+.ux-set-me{display:none;margin-top:10px;padding:14px;color:#b8341f;font-weight:600;text-decoration:none}
+@media (min-width:761px){.ux-set{align-items:center}.ux-set-box{border-radius:24px}.ux-set-me{display:block}}
+@media (max-width:760px){
+  html body #es#es .es-head .es-logo{font-size:19px!important;flex:none}
+  html body #es#es .es-head .es-logo :is(img,svg){width:36px!important;height:36px!important}
+  html body #es#es .es-head::after{font-size:11px;white-space:nowrap}
+  html body #es#es .es-head .ux-gear{padding:0 10px;margin-left:8px}
+}
+@media (max-width:380px){html body #es#es .es-head::after{content:"📍";padding-left:4px}}
+/* Bouton « Réglages » discret (la zone tactile reste de 44 px) */
+html body #es#es .es-head .ux-gear{position:relative;min-height:0;height:32px;padding:0 10px;gap:4px;border-radius:16px}
+html body #es#es .es-head .ux-gear::before{content:"";position:absolute;inset:-6px}
+html body #es#es .es-head .ux-gear b{font-size:11px}
+html body #es#es .es-head .ux-gear svg{width:14px;height:14px}

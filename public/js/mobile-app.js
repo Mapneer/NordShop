@@ -66,9 +66,7 @@
       var c = document.querySelector('.ux-chips');
       if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); else location.href = '/#categories';
     } else if (id === 'me') {
-      // Menu simplifié « Mon espace » (avec le mode sombre / clair).
-      var menu = document.getElementById('cs-menu-launch');
-      if (menu && document.getElementById('cs-menu-overlay')) menu.click(); else location.href = '/#menu';
+      location.href = '/mon-espace';
     } else if (id === 'cart') {
       if (typeof window.csOpenProductCart === 'function') window.csOpenProductCart();
       else if (typeof window.csOpenCart === 'function') window.csOpenCart();

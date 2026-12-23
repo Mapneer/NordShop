@@ -28,18 +28,28 @@
     if (btn.textContent !== t) btn.textContent = t;
   }, 300);
 })();
-// Menu « Mon espace » (ordinateur) : accès à la page complète.
+// Fenêtre « Réglages » (accueil) : apparence de la boutique. Le compte est dans la page « Mon espace ».
 (function () {
-  var m = document.querySelector('#cs-menu-panel .cs-menu-links'); if (!m) return;
-  var a = document.createElement('a'); a.href = '/mon-espace'; a.textContent = 'Commandes, favoris et questions';
-  a.style.cssText = 'display:block;padding:13px 14px;font-size:14px;color:inherit;text-decoration:none';
-  m.appendChild(a);
+  var opener = null;
+  var bg = document.createElement('div'); bg.className = 'ux-set'; bg.hidden = true;
+  bg.innerHTML = '<div class="ux-set-box" role="dialog" aria-modal="true" aria-labelledby="ux-set-t">' +
+    '<div class="ux-set-head"><h2 id="ux-set-t">Réglages</h2><button type="button" class="ux-set-x" aria-label="Fermer">×</button></div>' +
+    '<p>Apparence</p><button type="button" class="ns-theme-btn">🌙 Mode sombre</button>' +
+    '<a class="ux-set-me" href="/mon-espace">Mon espace ›</a></div>';
+  document.body.appendChild(bg);
+  function close() { bg.hidden = true; if (opener) opener.focus(); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-reglages]');
+    if (b) { opener = b; bg.hidden = false; bg.querySelector('.ux-set-x').focus(); return; }
+    if (e.target === bg || e.target.closest('.ux-set-x')) close();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !bg.hidden) close(); });
 })();
-// Arrivée depuis une autre page avec #menu : ouvrir le menu « Mon espace ».
+// Arrivée depuis « Mon espace » : ouvrir les négociations.
 window.addEventListener('load', function () {
-  if (location.hash !== '#menu') return;
+  if (location.hash !== '#negociations') return;
   setTimeout(function () {
-    var b = document.getElementById('cs-menu-launch'); if (b) b.click();
+    if (window.nsNegocier) window.nsNegocier();
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-  }, 300);
+  }, 600);
 });
