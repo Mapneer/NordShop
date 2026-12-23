@@ -9,8 +9,11 @@ Boutique en ligne connectée à Airtable, hébergée sur Render : https://nordsh
 2. **Bot Livraison (Telegram)** : l'équipe valide la preuve (MTN MoMo / Orange Money) ou la refuse.
    À la validation, le bot écrit lui-même l'écriture du JOURNAL FINANCIER, confirme la commande si le stock suffit,
    met à jour « Statut paiement » et horodate « Confirmée le ».
-3. **Fiche LIVRAISONS** : créée par l'automatisation Airtable « Créer livraison » (qui propose aussi les
-   regroupements de commandes d'un même client). Si elle n'a pas tourné, le bot crée la fiche lui-même.
+3. **Fiche LIVRAISONS ou demande de regroupement** (bot) : si une fiche « En attente » existe déjà pour le même
+   client, le même jour, le même téléphone et une position GPS à moins de 300 m (ou la même adresse sans GPS), le bot
+   crée une demande dans DEMANDES DE REGROUPEMENT et envoie la carte « Regrouper / Garder séparées » au propriétaire.
+   La décision appartient au propriétaire et aux membres qui ont le droit `regroupement` (ou `tout`). Sinon, le bot
+   crée une fiche LIVRAISONS séparée.
 4. **Documents** : le site génère la facture et la fiche de livraison en PDF et les range dans LIVRAISONS.
 5. **E-mail** : le site appelle le scénario Make « NordShop – Notifications e-mail commandes »
    (`action` = `confirmed`, `refuse` ou `documents_error`). Make sert uniquement aux e-mails.
@@ -21,15 +24,16 @@ Boutique en ligne connectée à Airtable, hébergée sur Render : https://nordsh
 
 Le stock se calcule par formules dans PRODUITS (stock initial + mouvements validés − ventes terminées − réservations).
 
-### Automatisations Airtable conservées
+### Automatisations Airtable
 
-Elles doivent être allumées dans Airtable (onglet Automatisations) :
+À allumer dans Airtable (onglet Automatisations) :
 
-- **Créer livraison** : fiche LIVRAISONS et demandes de regroupement à la confirmation.
 - **Retours stock** : remise en stock des quantités revendables retournées.
 - **Entrée stock achats** : entrée en stock à la réception approuvée d'une ligne d'achat.
 
-Les autres (journaux, comptes, statut de paiement, réception) ont été supprimées : les bots font ce travail.
+**Créer livraison doit rester éteinte** : le bot crée désormais les fiches et les demandes de regroupement ;
+l'allumer créerait des demandes en double. Les autres automatisations (journaux, comptes, statut de paiement,
+réception) ont été supprimées : les bots font ce travail.
 
 ## Structure
 

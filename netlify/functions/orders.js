@@ -679,13 +679,14 @@ function rememberTelegramUpdate(update) {
 // Un seul traitement à la fois par paiement (double clic sur « Valider »).
 const paymentLocks = new Set();
 
-// ===== Filet de sécurité sans quota Airtable ======================================================
-// Le journal des paiements est écrit par le bot lui-même (ensureJournalEntry). Pour la fiche LIVRAISONS, l'automatisation
-// Airtable « Créer livraison » reste la voie normale (elle seule propose les regroupements) ; si elle n'a pas tourné
-// (quota atteint, automatisation coupée), le bot crée la fiche lui-même (API : ne consomme aucune exécution).
-const DELIVERY_FALLBACK_WAIT_MS = Number(process.env.DELIVERY_FALLBACK_WAIT_MS) >= 0 ? Number(process.env.DELIVERY_FALLBACK_WAIT_MS) : 8000;
-const DELIVERY_DEFAULT_COST = 500; // FCFA, identique à l'automatisation
-const DELIVERY_GUARD_EXTRA_WAIT_MS = Number(process.env.DELIVERY_GUARD_EXTRA_WAIT_MS) >= 0 ? Number(process.env.DELIVERY_GUARD_EXTRA_WAIT_MS) : 12000;
+// ===== Fiche LIVRAISONS et journal écrits par le bot (aucune automatisation Airtable) ===================
+// Le bot écrit lui-même l'écriture du journal (ensureJournalEntry) et la fiche LIVRAISONS (ensureDeliveryRecord).
+// Avant de créer une fiche, il cherche une fiche « En attente » du même client pour proposer un regroupement
+// (proposeRegroupement). L'automatisation Airtable « Créer livraison » doit rester éteinte : sinon deux demandes.
+// Attentes facultatives (ms) : utiles seulement si une automatisation Airtable crée encore des fiches.
+const DELIVERY_FALLBACK_WAIT_MS = Number(process.env.DELIVERY_FALLBACK_WAIT_MS) >= 0 ? Number(process.env.DELIVERY_FALLBACK_WAIT_MS) : 0;
+const DELIVERY_DEFAULT_COST = 500; // FCFA, coût d'un trajet
+const DELIVERY_GUARD_EXTRA_WAIT_MS = Number(process.env.DELIVERY_GUARD_EXTRA_WAIT_MS) >= 0 ? Number(process.env.DELIVERY_GUARD_EXTRA_WAIT_MS) : 0;
 const ORDER_GROUP_GUARD_FIELD = 'fldPBHpY0lVcI0epZ'; // COMMANDES : « Proposition de regroupement traitée ? »
 const ORDER_PAYMENT_CONTROL_FIELD = 'fldGMQuyzzxdKfjky'; // COMMANDES : formule « Contrôle paiement »
 const ORDER_PHONE_LOOKUP_FIELD = 'fldsy09l8dHsLXZIx'; // COMMANDES : « Téléphone client (Lookup) »
@@ -723,6 +724,12 @@ async function ensureDeliveryRecord(orderId, knownFields, options = {}) {
       if (Date.now() + 2000 > deadline) break;
       await sleep(2000);
     }
+    // Même client, même jour, même téléphone, position proche, fiche pas encore partie : demande de regroupement
+    // (décision dans Telegram) au lieu d'une fiche séparée. Jamais après un refus (options.noRegroupement).
+    if (!options.noRegroupement) {
+      const requestId = await proposeRegroupement(orderId, fields);
+      if (requestId) { options.pendingRegroupementId = requestId; return ''; }
+    }
     const reference = clean(fields[F.orderReference], 100) || orderId;
     const created = await airtable(TABLES.deliveries, 'POST', { fields: {
       [DELIVERY_FIELDS.ref]: `LIV-${reference}`,
@@ -734,10 +741,9 @@ async function ensureDeliveryRecord(orderId, knownFields, options = {}) {
       ...(textOf(fields[ORDER_PHONE_LOOKUP_FIELD]) ? { [DELIVERY_FIELDS.groupPhone]: textOf(fields[ORDER_PHONE_LOOKUP_FIELD]) } : {}),
       ...(fields[F.address] ? { [DELIVERY_FIELDS.groupAddress]: String(fields[F.address]) } : {})
     } });
-    // Même effet que l'automatisation : commande « À expédier » + garde-fou anti-doublon coché
-    // (ainsi « Créer livraison » ne consommera aucune exécution pour cette commande).
+    // Commande « À expédier » + garde-fou « Proposition de regroupement traitée ? » coché.
     await airtable(`${TABLES.orders}/${orderId}`, 'PATCH', { fields: { [F.deliveryStatus]: 'À expédier', [ORDER_GROUP_GUARD_FIELD]: true } });
-    console.log('[AIRTABLE] Fiche LIVRAISONS créée par le bot (automatisation non exécutée) :', created.id, reference);
+    console.log('[AIRTABLE] Fiche LIVRAISONS créée par le bot :', created.id, reference);
     return created.id;
   } catch (error) {
     console.error('[AIRTABLE] Fiche LIVRAISONS non créée par le bot :', orderId, error.message);
@@ -950,9 +956,9 @@ function formatFcfa(value) {
 }
 
 // ===== Demandes de regroupement ====================================================================
-// L'automatisation Airtable « Créer livraison » crée une demande (table DEMANDES DE REGROUPEMENT, décision « En attente »)
-// quand une commande confirmée peut partir avec une fiche LIVRAISONS déjà en attente (même client, même date, même
-// téléphone, même adresse). La demande reprend TOUTES les commandes regroupables.
+// Le bot crée une demande (table DEMANDES DE REGROUPEMENT, décision « En attente ») quand une commande confirmée peut
+// partir avec une fiche LIVRAISONS encore « En attente » : même client, même jour, même téléphone, et positions GPS
+// à moins de REGROUP_MAX_DISTANCE_M (ou même texte d'adresse sans GPS). Voir proposeRegroupement.
 // Ici, on l'accepte (les commandes partent ensemble sur la fiche proposée) ou on la refuse (chaque commande a sa fiche).
 // Tant qu'elle est en attente, le bot ne crée aucune fiche séparée pour ces commandes (voir ensureDeliveryRecord).
 // callback_data : x:rec = accepter · y:rec = refuser · m:regroupement = ouvrir le tableau.
@@ -987,8 +993,96 @@ async function pendingRegroupementIdFor(orderFields) {
   return '';
 }
 
+// Distance maximale (mètres) entre deux positions GPS pour proposer un regroupement.
+const REGROUP_MAX_DISTANCE_M = Number(process.env.REGROUP_MAX_DISTANCE_M) > 0 ? Number(process.env.REGROUP_MAX_DISTANCE_M) : 300;
+const ORDER_CLIENT_REF_FIELD = 'fldy17TIXDkbamMoJ';      // COMMANDES : « Référence client » (recherche)
+const DELIVERY_CLIENT_REF_FIELD = 'fldshTUCow1Xys0Pz';   // LIVRAISONS : « Référence client (Lookup commandes) »
+const GRP_ORDER_DATE_FIELD = 'fldfXI22ufnFIsa5y';        // DEMANDES DE REGROUPEMENT : « Date commande »
+const phoneKey = value => String(value || '').replace(/\D/g, '').slice(-9);
+const addressKey = value => String(value || '').toLowerCase().replace(/\s+/g, ' ').trim();
+// Position GPS contenue dans l'adresse (« …maps?q=10.101378,14.454829 (±20 m)… ») : { lat, lon } ou null.
+function gpsOf(value) {
+  const match = String(value || '').match(/[?&]q=(-?\d{1,2}(?:\.\d+)?),\s*(-?\d{1,3}(?:\.\d+)?)/);
+  if (!match) return null;
+  const lat = Number(match[1]); const lon = Number(match[2]);
+  return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
+}
+function distanceMeters(a, b) {
+  const rad = deg => deg * Math.PI / 180;
+  const dLat = rad(b.lat - a.lat); const dLon = rad(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+// Deux adresses désignent-elles le même lieu ? GPS des deux côtés : distance ; sans GPS des deux côtés : même texte.
+function sameDeliveryPlace(addressA, addressB) {
+  const a = gpsOf(addressA); const b = gpsOf(addressB);
+  if (a && b) return distanceMeters(a, b) <= REGROUP_MAX_DISTANCE_M;
+  if (a || b) return false;
+  return Boolean(addressKey(addressA)) && addressKey(addressA) === addressKey(addressB);
+}
+
+// Cherche une fiche LIVRAISONS « En attente » compatible avec la commande et crée (ou complète) la demande de
+// regroupement. Renvoie l'identifiant de la demande, ou '' s'il n'y a rien à regrouper. Ne lève jamais d'erreur :
+// en cas de doute, la commande reçoit simplement sa propre fiche.
+async function proposeRegroupement(orderId, fields) {
+  try {
+    if (!GROUPABLE_ORDER_STATUSES.includes(selectName(fields[F.orderStatus]))) return '';
+    const date = String(fields[F.orderDate] || '').slice(0, 10);
+    const clientRefs = asTextList(fields[ORDER_CLIENT_REF_FIELD]);
+    const phone = phoneKey(textOf(fields[ORDER_PHONE_LOOKUP_FIELD]));
+    const address = String(fields[F.address] || '');
+    if (!date || clientRefs.length !== 1 || !phone || !address.trim()) return '';
+    invalidateAirtableTableCache(); // fiches et demandes : lecture fraîche (une fiche a pu être créée il y a quelques secondes)
+    const pending = await listAirtableRecords(TABLES.deliveries, `{Statut}='En attente'`);
+    const candidate = pending.find(record => {
+      const df = record.fields || {};
+      const linked = Array.isArray(df[DELIVERY_FIELDS.order]) ? df[DELIVERY_FIELDS.order] : [];
+      if (!linked.length || linked.includes(orderId)) return false;
+      const refs = [...new Set(asTextList(df[DELIVERY_CLIENT_REF_FIELD]))];
+      return String(df[DELIVERY_FIELDS.groupDate] || '').slice(0, 10) === date
+        && refs.length === 1 && refs[0] === clientRefs[0]
+        && phoneKey(df[DELIVERY_FIELDS.groupPhone]) === phone
+        && sameDeliveryPlace(df[DELIVERY_FIELDS.groupAddress], address);
+    });
+    if (!candidate) return '';
+
+    // Une demande « En attente » vise déjà cette fiche : on y ajoute la commande plutôt que d'en créer une deuxième.
+    const existing = (await loadPendingRegroupements()).find(record => firstOf(record.fields?.[GRP.delivery]) === candidate.id);
+    if (existing) {
+      const current = (Array.isArray(existing.fields?.[GRP.orders]) ? existing.fields[GRP.orders] : []).filter(isRecordId);
+      if (!current.includes(orderId)) {
+        await airtable(`${TABLES.regroupRequests}/${existing.id}`, 'PATCH', { fields: { [GRP.orders]: [...current, orderId] } });
+      }
+      await airtable(`${TABLES.orders}/${orderId}`, 'PATCH', { fields: { [ORDER_GROUP_GUARD_FIELD]: true } })
+        .catch(error => console.warn('[REGROUPEMENT] Garde-fou non coché :', orderId, error.message));
+      console.log('[REGROUPEMENT] Commande ajoutée à la demande existante :', existing.id, orderId);
+      return existing.id;
+    }
+
+    const orderIds = [...new Set([...(candidate.fields[DELIVERY_FIELDS.order] || []).filter(isRecordId), orderId])];
+    const reference = clean(fields[F.orderReference], 80) || orderId;
+    const created = await airtable(TABLES.regroupRequests, 'POST', { fields: {
+      [GRP.ref]: `GRP-${reference}`,
+      [GRP.orders]: orderIds,
+      [GRP.decision]: 'En attente',
+      [GRP.requestedAt]: new Date().toISOString(),
+      [GRP_ORDER_DATE_FIELD]: date,
+      [GRP.phone]: textOf(fields[ORDER_PHONE_LOOKUP_FIELD]),
+      [GRP.address]: address,
+      [GRP.delivery]: [candidate.id]
+    } });
+    await airtable(`${TABLES.orders}/${orderId}`, 'PATCH', { fields: { [ORDER_GROUP_GUARD_FIELD]: true } })
+      .catch(error => console.warn('[REGROUPEMENT] Garde-fou non coché :', orderId, error.message));
+    console.log('[REGROUPEMENT] Demande créée par le bot :', created.id, `GRP-${reference}`, '→ fiche', candidate.id);
+    return created.id;
+  } catch (error) {
+    console.error('[REGROUPEMENT] Proposition impossible, fiche séparée :', orderId, error.message);
+    return '';
+  }
+}
+
 async function loadPendingRegroupements() {
-  invalidateAirtableTableCache(TABLES.regroupRequests); // la demande est créée par une automatisation : lecture toujours fraîche
+  invalidateAirtableTableCache(TABLES.regroupRequests); // lecture toujours fraîche (demande créée ou décidée à l'instant)
   const records = await listAirtableRecords(TABLES.regroupRequests);
   return records.filter(record => grpDecision(record) === 'En attente')
     .sort((a, b) => String(a.fields?.[GRP.requestedAt] || '').localeCompare(String(b.fields?.[GRP.requestedAt] || '')));
@@ -1038,7 +1132,7 @@ async function sendRegroupementCard(requestId, chatId, threadId) {
   try {
     const card = await buildRegroupementCard(requestId);
     const target = chatId ? { chat_id: chatId, ...(threadId ? { message_thread_id: threadId } : {}) } : notifyTarget('regroupements');
-    if (!target.chat_id || !process.env.TELEGRAM_BOT_TOKEN) { console.warn('[REGROUPEMENT] Telegram non configuré : demande visible dans Airtable uniquement.'); return false; }
+    if (!target.chat_id || !(unifiedBotToken() || process.env.TELEGRAM_BOT_TOKEN)) { console.warn('[REGROUPEMENT] Telegram non configuré : demande visible dans Airtable uniquement.'); return false; }
     await telegram('sendMessage', { ...target, text: card.text, reply_markup: card.markup });
     return true;
   } catch (error) {
@@ -1159,7 +1253,7 @@ async function rejectRegroupement(requestId) {
       const orderRef = clean(of[F.orderReference], 60) || order.id.slice(-6);
       if (!GROUPABLE_ORDER_STATUSES.includes(selectName(of[F.orderStatus]))) { skipped.push(orderRef); continue; }
       if (firstOf(of[ORDER_DELIVERIES_FIELD])) { skipped.push(orderRef); continue; } // elle a déjà sa fiche
-      const deliveryId = await ensureDeliveryRecord(order.id, of, { waitMs: 0 });
+      const deliveryId = await ensureDeliveryRecord(order.id, of, { waitMs: 0, noRegroupement: true });
       if (deliveryId) created.push({ id: order.id, ref: orderRef, status: selectName(of[F.orderStatus]) });
       else failed.push(orderRef);
     } catch (error) {
