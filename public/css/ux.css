@@ -6,8 +6,10 @@ html body .ux-chips button[aria-pressed="true"]{background:#1e1b18;border-color:
 @media (max-width:760px){
   html body #es .es-top{display:none}
   html body #es .es-head{padding-top:12px}
-  html body #es .es-head .es-act{display:none}
-  html body #es .es-head::after{content:"📍 Garoua";margin-left:auto;font:500 12px Poppins,sans-serif;opacity:.75}
+  html body #es .es-head .es-act:not([data-go="menu"]){display:none}
+  html body #es .es-head [data-go="menu"]{order:3;margin-left:10px;min-height:44px;flex:none;white-space:nowrap}
+  html body #es .es-head [data-go="menu"] i{display:none}
+  html body #es .es-head::after{content:"📍 Garoua";order:2;margin-left:auto;font:500 12px Poppins,sans-serif;opacity:.75}
   html body #es .es-hero{margin-top:6px}
 }
 html body #es .es-hero.ux-offer{display:block;background:#1e1b18!important;border-radius:18px;padding:16px;min-height:0}

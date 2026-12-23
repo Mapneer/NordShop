@@ -35,3 +35,11 @@
   a.style.cssText = 'display:block;padding:13px 14px;font-size:14px;color:inherit;text-decoration:none';
   m.appendChild(a);
 })();
+// Arrivée depuis une autre page avec #menu : ouvrir le menu « Mon espace ».
+window.addEventListener('load', function () {
+  if (location.hash !== '#menu') return;
+  setTimeout(function () {
+    var b = document.getElementById('cs-menu-launch'); if (b) b.click();
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  }, 300);
+});
