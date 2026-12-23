@@ -64,4 +64,3 @@ html body #es#es .es-head .ux-gear::before{content:"";position:absolute;inset:-6
 /* Mêmes boutons que les autres pages : corail, forme arrondie, Poppins gras */
 html body #es#es .ux-deal button,html body .ux-duo button,html body .ux-buy button{background:#ff624c;border-radius:999px;font-family:Poppins,system-ui,sans-serif;font-weight:700}
 html body .ux-buy button:disabled{background:#b8bec8}
-@media (max-width:760px){html body #es#es .ux-chips a.ux-desk{display:none}}

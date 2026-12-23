@@ -39,10 +39,11 @@
     var feats = [[I.head, 'Disponible', 'Service client sur WhatsApp'], [I.shield, 'Sécurisé', 'MTN MoMo, Orange Money'], [I.truck, 'Livraison', 'Livraison à domicile']];
     
     $('#root').innerHTML = '<div id="es">' +
-      '<div class="es-top es-wrap"><span>' + ico(I.pin) + esc(CFG.adresse) + '</span>' + (wa ? '<a class="es-wa" href="' + waUrl + '" target="_blank" rel="noopener">' + ico(I.chat) + 'WhatsApp</a>' : '') + '</div>' +
+      '<div class="es-top es-wrap"><span>' + ico(I.pin) + esc(CFG.adresse) + '</span>' + (wa ? '<a class="es-wa" href="' + waUrl + '" target="_blank" rel="noopener">' + ico(I.chat) + 'WhatsApp</a>' : '') + '<nav class="es-links" aria-label="Liens utiles"><a href="/suivi">Suivre ma commande</a></nav></div>' +
       '<header class="es-head es-wrap"><a class="es-logo" href="/"><img src="/favicon.svg?v=2" alt="" width="34" height="34">' + esc(B.name || 'NordShop') + '<b>.</b></a>' +
       '<form class="es-search" role="search"><input type="search" placeholder="Rechercher un produit…" aria-label="Rechercher un produit"><button aria-label="Rechercher">' + ico(I.search) + '</button></form>' +
-      '<button type="button" class="es-act" data-go="cart">' + ico(I.cart) + '<em id="es-n">0</em><span>Panier<strong id="es-total">0 FCFA</strong></span></button>' +
+      '<a class="es-act es-me" href="/mon-espace">' + ico(I.user) + '<span>Mon<strong>espace</strong></span></a>' +
+      '<button type="button" class="es-act es-cartbtn" data-go="cart">' + ico(I.cart) + '<em id="es-n">0</em><span>Panier<strong id="es-total">0 FCFA</strong></span></button>' +
       '<button type="button" class="es-act ux-gear" data-theme-toggle>🌙 Mode sombre</button></header>' +
       '<nav class="ux-chips es-wrap" aria-label="Rayons"></nav>' +
       '<section class="es-hero es-wrap"><div><h1>' + CFG.heroTitre + '</h1><p>' + esc(CFG.heroTexte) + '</p></div><div class="es-art"></div></section>' +
@@ -50,7 +51,7 @@
       '<section class="es-wrap"><div class="es-title"><h2>Produits à la une</h2><a class="es-btn es-more" href="#boutique">Voir tout ⟶</a></div><div class="es-grid es-feat" id="es-feat"></div></section>' +
       '<section class="es-banners es-wrap"><div><h3>Livraison<br>à domicile</h3><p>Frais et délais confirmés à la commande.</p><a class="es-btn" href="#boutique">Commander</a></div>' +
       '<div id="es-promo"><h3>Grande<br>promotion</h3><p>Aucune promotion en cours.</p></div></section>' +
-      '<section class="es-wrap" id="boutique"><div class="es-title"><h2 id="es-h">Tous les produits</h2><div class="es-dd es-cats" id="categories"><button type="button" data-dd aria-label="Choisir une catégorie"><span id="es-cat-label">Toutes les catégories</span> ⌄</button><ul class="es-catlist"></ul></div></div><div class="es-grid" id="es-all"></div></section>' +
+      '<section class="es-wrap" id="boutique"><div class="es-title"><h2 id="es-h">Tous les produits</h2><div class="es-dd es-cats" id="categories"><button type="button" data-dd aria-label="Choisir une catégorie"><span id="es-cat-label">Toutes les catégories</span> ⌄</button><ul class="es-catlist"></ul></div></div><aside class="es-side" aria-label="Rayons"></aside><div class="es-grid" id="es-all"></div></section>' +
             '<section id="contact" class="es-wrap es-contact"><h2>Contact</h2><ul>' +
       (wa ? '<li><b>Écrire</b><a class="es-btn" href="' + waUrl + '" target="_blank" rel="noopener">' + ico(I.chat) + 'WhatsApp</a></li>' : '') +
       '<li><b>Nous trouver</b><span>' + esc(CFG.adresse) + '</span></li>' +
@@ -70,7 +71,8 @@
     lot.forEach(function (o) { if (top) return; var p = P.filter(function (x) { return x.name === o.products[0]; })[0]; var l = p && lotOf(p); if (l) top = { o: o, l: l }; });
     $('.es-hero').classList.toggle('ux-offer', !!top);
     if (top) {
-      box.innerHTML = '<div class="ux-deal">' + (top.o.end ? '<small>' + window.nsOffers.endText(top.o.end) + '</small>' : '') + '<b>' + esc(top.o.name) + '</b><p>' + money(top.l.price) + ' <s>' + money(top.l.value) + '</s></p><button type="button" data-lot="' + esc(top.l.id) + '">Ajouter le lot</button></div>';
+      var pics = top.o.products.map(function (n) { var x = P.filter(function (i) { return i.name === n; })[0]; return x && x.imageUrl ? '<img src="' + esc(x.imageUrl) + '" alt="' + esc(n) + '">' : ''; }).join('');
+      box.innerHTML = '<div class="ux-deal">' + (pics ? '<span class="ux-deal-img">' + pics + '</span>' : '') + (top.o.end ? '<small>' + window.nsOffers.endText(top.o.end) + '</small>' : '') + '<b>' + esc(top.o.name) + '</b><p>' + money(top.l.price) + ' <s>' + money(top.l.value) + '</s></p><button type="button" data-lot="' + esc(top.l.id) + '">Ajouter le lot</button></div>';
       return;
     }
     if (CFG.heroImage) { box.innerHTML = '<img src="' + esc(CFG.heroImage) + '" alt="">'; return; }
@@ -162,7 +164,10 @@
     var list = [['data-cat', 'all', 'Tout']].concat(cats.map(function (c) { return ['data-cat', c, c]; }));
     if (hasOffers()) list.push(['data-go', 'low', 'Offres']);
     list.push(['data-go', 'new', 'Nouveautés'], ['data-go', 'best', 'Meilleures ventes']);
-    $('.ux-chips').innerHTML = list.map(function (x) { return '<button type="button" ' + x[0] + '="' + esc(x[1]) + '" aria-pressed="' + (on === x[1]) + '">' + esc(x[2]) + '</button>'; }).join('') + '<a href="/blog">Blog</a><a href="#contact">Contact</a><a class="ux-desk" href="/mon-espace">Mon espace</a>';
+    $('.ux-chips').innerHTML = list.map(function (x) { return '<button type="button" ' + x[0] + '="' + esc(x[1]) + '" aria-pressed="' + (on === x[1]) + '">' + esc(x[2]) + '</button>'; }).join('') + '<a href="/blog">Blog</a><a href="#contact">Contact</a>';
+    var side = $('.es-side');
+    if (side) side.innerHTML = '<h3>Rayons</h3>' + [['all', 'Tous les produits', P.length]].concat(cats.map(function (c) { return [c, c, P.filter(function (p) { return p.category === c; }).length]; })).map(function (x) { return '<button type="button" data-cat="' + esc(x[0]) + '" aria-pressed="' + (on === x[0]) + '"><span>' + esc(x[1]) + '</span><small>' + x[2] + '</small></button>'; }).join('') +
+      '<h3>Sélections</h3>' + (hasOffers() ? [['low', 'Offres']] : []).concat([['new', 'Nouveautés'], ['best', 'Meilleures ventes']]).map(function (x) { return '<button type="button" data-go="' + x[0] + '" aria-pressed="' + (on === x[0]) + '"><span>' + x[1] + '</span></button>'; }).join('');
   }
   function render() {
     var cats = []; P.forEach(function (p) { if (p.category && cats.indexOf(p.category) < 0) cats.push(p.category); });

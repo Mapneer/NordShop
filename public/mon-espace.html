@@ -28,17 +28,20 @@ details{border-top:1px solid #eee4da;padding:10px 0}details:first-child{border:0
 .muted{opacity:.7;font-size:13px}
 .card a.row{justify-content:flex-start;color:inherit;font-weight:600;text-decoration:none}
 .liens{padding:2px 14px}.liens a{display:flex;justify-content:space-between;align-items:center;min-height:50px;color:inherit;font-weight:600;text-decoration:none;border-top:1px solid #eee4da}.liens a:first-child{border:0}.liens span{color:#ff624c;font-size:20px}
+@media (min-width:1024px){main{max-width:1080px;padding:24px 24px 64px}h1{font-size:30px}.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:32px;align-items:start}}
 </style>
 </head>
 <body>
 <main>
 <header class="top"><a class="logo" href="/">NordShop<i>.</i></a><a class="back" href="/">‹ Boutique</a></header>
 <h1>Mon espace</h1>
+<div class="cols"><div>
 <h2>Mes achats</h2>
 <nav class="card liens" aria-label="Mes achats"><a href="/#panier">Mon panier <span>›</span></a><a href="/#negociations">Mes négociations <span>›</span></a><a href="/suivi">Suivre une commande <span>›</span></a></nav>
 <h2>Mes commandes</h2><div id="orders"></div>
 <h2>Mes favoris</h2><div id="favs"></div>
 <div id="addr-box" hidden><h2>Dernière adresse de livraison</h2><div class="card" id="addr"></div></div>
+</div><div>
 <h2>Aide</h2>
 <nav class="card liens" aria-label="Aide"><a href="/#contact">Nous contacter <span>›</span></a><a href="/blog">Blog <span>›</span></a></nav>
 <h2>Questions fréquentes</h2>
@@ -51,10 +54,12 @@ details{border-top:1px solid #eee4da;padding:10px 0}details:first-child{border:0
 <h2>Garder la boutique sous la main</h2>
 <div class="card">Dans le menu de votre navigateur, choisissez « Ajouter à l’écran d’accueil ».
 <div class="actions"><button class="btn plein" id="install" hidden>Ajouter à l’écran d’accueil</button></div></div>
+</div></div>
 </main>
 <script src="/js/theme.js?v=4"></script>
 <script src="/js/mon-espace.js?v=1-r"></script>
 <link rel="stylesheet" href="/css/mobile-app.css?v=ux">
 <script src="/js/mobile-app.js?v=ux-m-r"></script>
+<link rel="stylesheet" href="/css/boutons.css?v=1">
 </body>
 </html>

@@ -1,0 +1,99 @@
+/* NordShop — mise en page ordinateur (à partir de 1024 px). Le mobile n'est pas concerné. */
+.es-links,.es-side,.ux-deal-img,html body #es#es .es-head a.es-me{display:none}
+@media (min-width:1024px){
+  html body #cs-cart-float:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){display:none!important}
+  html body #es#es .es-wrap{max-width:1280px;width:100%;padding-left:32px;padding-right:32px;margin-left:auto;margin-right:auto}
+
+  /* barre d'information */
+  html body #es#es .es-top{background:#1e1b18;color:#fff;box-shadow:0 0 0 100vmax #1e1b18;clip-path:inset(0 -100vmax);border:0;font-size:12px}
+  html body #es#es .es-links{display:flex;gap:24px;margin-left:auto}
+  html body #es#es .es-top a{color:#fff}
+  /* en-tête fixe : logo, grande recherche, compte, panier */
+  html body #es#es .es-head{position:sticky;top:0;z-index:50;background:#fff;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax -1px);gap:28px;padding-top:14px;padding-bottom:14px;margin-top:0;margin-bottom:0}
+  html body #es#es .es-head .es-logo{margin:0;font-size:25px}
+  html body #es#es .es-head .es-search{flex:1;width:auto;max-width:620px;margin:0 auto;border-radius:999px;padding:6px 8px 6px 22px;border:2px solid #ff624c;background:#fff;align-items:center}
+  html body #es#es .es-search input{font-size:14px}
+  html body #es#es .es-search button{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#ff624c;color:#fff}
+  html body #es#es .es-head a.es-me{display:flex}
+  html body #es#es .es-head .es-act{gap:10px;font-size:11px}
+  html body #es#es .es-head .es-act span{display:block}
+  html body #es#es .es-head .es-act svg{width:24px;height:24px}
+  html body #es#es .es-head .es-cartbtn{background:#ff624c;color:#fff;border-radius:999px;padding:8px 20px 8px 16px}
+  html body #es#es .es-head .es-cartbtn strong{color:#fff;font-size:13px}
+  html body #es#es .es-head .es-cartbtn em{background:#1e1b18;left:28px}
+  html body #es#es .es-head .ux-gear{height:40px;font-size:12px;border-radius:20px;padding:0 14px}
+  /* rayons : mêmes pastilles que sur mobile */
+  html body #es#es .ux-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;margin-bottom:0;padding-bottom:0}
+
+  /* bannière : texte à gauche, offre à droite */
+  html body #es#es .es-hero,html body #es#es .es-hero.ux-offer{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;width:calc(100% - 64px);max-width:1216px;margin-top:24px;padding:44px 48px;min-height:360px;border-radius:24px}
+  html body #es#es .es-hero.ux-offer>div:first-child{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
+  html body #es#es .es-hero h1{font-size:40px;line-height:1.2}
+  html body #es#es .es-hero p{font-size:15px;max-width:440px}
+  html body #es#es .es-hero.ux-offer h1{color:#fff}
+  html body #es#es .es-hero.ux-offer>div:first-child p{color:#d8d1c9}
+  html body #es#es .es-hero.ux-offer .es-art{width:100%}
+  html body #es#es .ux-deal{background:#2d2925;border-radius:18px;padding:22px 24px;justify-content:space-between}
+  html body #es#es .ux-deal-img{display:flex;gap:12px;width:100%;margin-bottom:8px}
+  html body #es#es .es-art .ux-deal-img img{flex:1;width:0;height:170px;aspect-ratio:auto;object-fit:contain;background:#fff;border-radius:12px;box-shadow:none;transform:none}
+  html body #es#es .ux-deal p{font-size:24px}
+
+  /* réassurance en trois cartes */
+  html body #es#es .es-feats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;overflow:visible;padding-top:16px;padding-bottom:36px}
+  html body #es#es .es-feats li{background:#fff;border:1px solid #ece4dc;border-radius:16px;padding:16px 20px;font-size:12.5px}
+  html body #es#es h2{font-size:26px}
+
+  /* catalogue : colonne de rayons + grille */
+  html body #es#es section#boutique{display:grid;grid-template-columns:220px minmax(0,1fr);column-gap:28px;align-items:start;max-width:1280px!important;padding:0 32px!important}
+  html body #es#es #boutique .es-title{grid-column:1/-1}
+  html body #es#es #boutique .es-cats{display:none}
+  html body #es#es .es-side{display:flex;flex-direction:column;gap:2px;position:sticky;top:96px;background:#fff;border:1px solid #ece4dc;border-radius:16px;padding:14px}
+  html body #es#es .es-side h3{font-size:12px;color:#6c7278;margin:10px 8px 4px;font-weight:600}
+  html body #es#es .es-side h3:first-child{margin-top:0}
+  html body #es#es .es-side button{display:flex;justify-content:space-between;gap:8px;text-align:left;padding:9px 10px;border-radius:10px;font-size:13.5px}
+  html body #es#es .es-side button:hover{background:#f7f3ee}
+  html body #es#es .es-side button[aria-pressed=true]{background:#ff624c;color:#fff}
+  html body #es#es .es-side small{opacity:.65}
+  html body #es#es #es-all{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  html body #es#es .es-feat{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+  html body #es#es article.es-card:hover{box-shadow:0 14px 30px rgba(30,27,24,.12)!important}
+
+  /* contact : bandeau de bas de page */
+  html body #es#es #contact.es-contact{max-width:1280px;margin-top:56px;padding-top:36px;padding-bottom:24px;background:#1e1b18;box-shadow:0 0 0 100vmax #1e1b18;clip-path:inset(0 -100vmax);color:#fff}
+  html body #es#es #contact h2{color:#fff}
+  html body #es#es #contact ul{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:32px;margin-top:16px}
+  html body #es#es #contact li{background:none;border:0;padding:0;box-shadow:none;color:#d8d1c9}
+  html body #es#es #contact li b{display:block;color:#fff;margin-bottom:6px}
+  html body #es#es #contact li :is(a,span){color:#d8d1c9}
+  html body #es#es #contact .es-btn{background:#ff624c;color:#fff}
+  html body #es#es footer{max-width:1280px;background:#1e1b18;box-shadow:0 0 0 100vmax #1e1b18;clip-path:inset(0 -100vmax);padding-bottom:32px;border-top:1px solid #3a342f}
+
+  /* fiche produit */
+  html body .product-page h1,html body .wrap .pinfo h1{font-size:32px}
+  html body .site-footer{background:#1e1b18!important;border-radius:20px;padding:28px 32px}
+  html body .site-footer :is(h2,h3,h4,p,a,span,strong,div){color:#fff!important}
+  /* suivi : deux commandes par ligne */
+  html body .history-list:has(>.oc:nth-child(2)){grid-template-columns:1fr 1fr;align-items:start}
+  html body .history-list:not(:has(>.oc:nth-child(2))){max-width:640px}
+}
+html.ns-dark body #es#es .es-head{box-shadow:0 0 0 100vmax #1d1f23;background:#1d1f23!important}
+@media (max-width:1023px){html.ns-dark body #es#es .es-head{box-shadow:none;background:transparent!important}}
+@media (min-width:1024px){
+  html body #es#es #contact.es-contact li:not(#a):not(#b):not(#c){background:transparent!important;border:0!important;box-shadow:none!important;padding:0}
+  html body #es#es .es-head .es-act{white-space:nowrap;flex:none}
+  html body #es#es .es-head :is(.es-logo,.ux-gear){flex:none}
+}
+@media (min-width:1024px){
+  html body footer.site-footer:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){background:#1e1b18!important}
+  html body .wrap h1:not(.page-title):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){font-size:32px!important;line-height:1.25!important}
+}
+
+/* Éléments repris du mobile : recherche claire, cœur et partage toujours visibles */
+@media (min-width:1024px){
+  html body #es#es .es-head .es-search{border:1px solid #e3dbd2;border-radius:12px;background:#faf8f5}
+  html body #es#es .es-search button{background:transparent;color:#1e1b18}
+  html body #es#es article.es-card .es-acts button,html body #es#es article.es-card>.cs-fav-btn{opacity:1!important}
+}
+
+/* tablettes : garder l’accès à « Mon espace » */
+@media (min-width:801px) and (max-width:1023px){html body #es#es .es-head a.es-me{display:flex}}
