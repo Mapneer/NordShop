@@ -277,6 +277,38 @@ async function getProducts() {
   return records;
 }
 
+// Classement des ventes (commandes non annulées). Seul le rang est envoyé à la boutique, jamais les quantités.
+async function getBestSellers() {
+  try {
+    const all = async table => {
+      const records = [];
+      let offset;
+      do {
+        const query = new URLSearchParams({ pageSize: '100', returnFieldsByFieldId: 'true' });
+        if (offset) query.set('offset', offset);
+        const page = await airtable(`${table}?${query}`, 'GET');
+        records.push(...(page.records || []));
+        offset = page.offset;
+      } while (offset && records.length < 2000);
+      return records;
+    };
+    const cancelled = new Set((await all(TABLES.orders)).filter(r => /annul/i.test(selectName(r.fields?.[F.orderStatus]))).map(r => r.id));
+    const sold = new Map();
+    for (const line of await all(TABLES.lines)) {
+      const fields = line.fields || {};
+      const order = firstOf(fields[F.lineOrder]);
+      const product = firstOf(fields[F.lineProduct]);
+      const id = typeof product === 'string' ? product : product?.id;
+      if (!id || cancelled.has(typeof order === 'string' ? order : order?.id)) continue;
+      sold.set(id, (sold.get(id) || 0) + (Number(fields[F.lineQuantity]) || 0));
+    }
+    return [...sold].filter(([, quantity]) => quantity > 0).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([id]) => id);
+  } catch (error) {
+    console.error('Meilleures ventes indisponibles:', error.message);
+    return [];
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Offres (table OFFRES) : prix promo, lots, livraison offerte. Calcul commun avec le navigateur : public/js/offres.js
 // ---------------------------------------------------------------------------
@@ -2162,7 +2194,8 @@ exports.handler = async event => {
           description: clean(fields[F.productDescription], 12000),
           price: Number(fields[F.productSalePrice]),
           stock: Number(fields[F.productNetStock]),
-          imageUrl: image ? image.url : null
+          imageUrl: image ? image.url : null,
+          added: Date.parse(record.createdTime) || 0
         };
       }).filter(product => {
         const record = records.find(item => item.id === product.id);
@@ -2172,7 +2205,10 @@ exports.handler = async event => {
           Number.isFinite(product.stock) && product.stock > 0;
       });
       const list = await getOffersSafe();
-      return json(200, { products: published.map(p => withPromo(p, list)), offers: publicOffers(list, published) });
+      const best = await getBestSellers();
+      const recent = Date.now() - 30 * 864e5;
+      const shown = published.map(p => ({ ...withPromo(p, list), isNew: p.added > recent, bestRank: best.indexOf(p.id) + 1 }));
+      return json(200, { products: shown, offers: publicOffers(list, published) });
     } catch (error) {
       console.error('Catalogue public indisponible:', error.message);
       return json(502, { error: 'Catalogue temporairement indisponible.' });

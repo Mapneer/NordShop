@@ -43,7 +43,7 @@ function addToCart(p){
  toast.textContent='✓ '+p.name+' ajouté au panier';toast.classList.add('show');
  setTimeout(()=>toast.classList.remove('show'),2600);
 }
-function card(p){return `<a class="card" href="/produit/${encodeURIComponent(p.slug)}"><div class="card-image">${p.imageUrl?`<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy">`:`<div class="image-placeholder">Image bientôt disponible</div>`}</div><div class="card-body"><div class="card-category">${esc(p.category||'Boutique')}</div><div class="card-name">${esc(p.name)}</div><div class="card-price">${money(p.price)}</div>${window.nsOffers.promoHtml(p)}</div></a>`}
+function card(p){const href='/produit/'+encodeURIComponent(p.slug),out=Number(p.stock)<=0;return `<article class="card rel-card"><a class="card-image" href="${href}">${p.imageUrl?`<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy">`:`<div class="image-placeholder">Image bientôt disponible</div>`}</a><div class="card-body"><div class="card-category">${esc(p.category||'Boutique')}</div><a class="card-name" href="${href}">${esc(p.name)}</a><div class="card-price">${money(p.price)}</div>${window.nsOffers.promoHtml(p)}<button type="button" class="rel-add" data-rel="${esc(p.id)}"${out?' disabled':''}>${out?'Rupture de stock':'Ajouter au panier'}</button></div></article>`}
 fetch('/api/catalogue',{headers:{Accept:'application/json'}})
 .then(r=>{if(!r.ok)throw Error('catalogue');return r.json()})
 .then(d=>{
@@ -127,6 +127,7 @@ fetch('/api/catalogue',{headers:{Accept:'application/json'}})
 
  const refresh=()=>{if(V.length){syncVariantUi();return}refreshAddState(p)};refresh();window.addEventListener('pageshow',refresh);window.addEventListener('storage',refresh);window.addEventListener('cs-cart-changed',refresh);
  const rail=document.getElementById('related-cards');
+ rail?.addEventListener('click',e=>{const b=e.target.closest('[data-rel]');if(!b)return;const r=related.find(x=>x.id===b.dataset.rel);if(r){addToCart(r);window.dispatchEvent(new Event('cs-cart-changed'))}});
  document.getElementById('prev')?.addEventListener('click',()=>rail.scrollBy({left:-rail.clientWidth*.8,behavior:'smooth'}));
  document.getElementById('next')?.addEventListener('click',()=>rail.scrollBy({left:rail.clientWidth*.8,behavior:'smooth'}));
 })

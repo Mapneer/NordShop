@@ -104,3 +104,22 @@
     build(); labels();
   });
 })();
+
+/* Confort visuel (mode clair) : fond blanc cassé, moins agressif pour les yeux ; boutons WhatsApp corail ; « Mon espace » lisible. */
+(function () {
+  var L = 'html:not(.ns-dark)', M = 'html body #cs-menu-overlay #cs-menu-panel';
+  var st = document.createElement('style');
+  st.textContent =
+    L + ' body,' + L + ' #root,' + L + ' body #es{background:#f3efea!important}' +
+    L + ' body #es article.es-card,' + L + ' body .card,' + L + ' body .cs-pcard,' + L + ' body .es-search,' + L + ' body .es-contact li,' + L + ' body #cs-menu-panel,' + L + ' body #pc-panel,' + L + ' body .cs-cart,' + L + ' body .site-footer{background-color:#fbf9f6!important}' +
+    L + ' body #es .es-hero,' + L + ' body #es .es-banners>div{background:#eae5de!important}' +
+    'html body a[href*="wa.me/"].ico,html body .ico-wa,html body .btn-wa,html body .es-wa,html body .foot-wa,html body .ns-foot-wa,html body #hp.hp-inner .hp-wa,html body #hp#hp .hp-wa{background:#ff624c!important;border-color:#ff624c!important;color:#fff!important}' +
+    M + ' .cs-menu-links #cs-menu-cats{display:block}' +
+    M + ' .cs-menu-links :is(a,button):not(.ns-theme-btn){display:flex!important;align-items:center;gap:8px;font-weight:700!important;font-size:14px!important;border-bottom:1px solid rgba(128,128,128,.18)!important;border-radius:0!important;margin:0 8px;width:auto!important;padding:11px 6px!important;box-sizing:border-box;align-self:stretch;width:calc(100% - 16px)!important}' +
+    M + ' .cs-menu-links :is(a,button):not(.ns-theme-btn)::after{content:"›";margin-left:auto;color:#ff624c;font-size:18px;line-height:1}' +
+    M + ' :is(.cs-menu-label,.cs-menu-history-heading):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){color:#ff624c!important;background:rgba(255,98,76,.12);border-radius:8px;padding:6px 10px!important;margin:12px 8px 2px!important}' +
+    '#es .es-contact{padding-top:30px;padding-bottom:24px;scroll-margin-top:12px}#es .es-contact h2{font-size:20px;margin-bottom:12px}#es .es-contact ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}#es .es-contact li{border-radius:10px;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}#es .es-contact .es-btn{display:inline-flex;gap:8px;align-items:center}' +
+    'html body .rel-card .card-image{display:block;overflow:hidden}html body .rel-card .card-image img{border-radius:0!important;margin:0!important}.rel-card a{text-decoration:none}html body .rel-card .card-name{display:block;color:#191c1f!important}html body .rel-card .card-price{color:#191c1f!important}html body .rel-card .card-category{color:#6c7278!important}html.ns-dark body .rel-card :is(.card-name,.card-price){color:#f2f2f3!important}' +
+    '.rel-add{margin-top:10px;width:100%;border:0;border-radius:999px;background:#ff624c;color:#fff;font:600 13px/1 Poppins,sans-serif;padding:11px;cursor:pointer}.rel-add:disabled{background:#b8bec8}';
+  (document.body || document.documentElement).appendChild(st);
+})();

@@ -12,7 +12,7 @@
   };
   var wa = String((B.payment && B.payment.whatsapp) || '').replace(/\D/g, '') || '237000000000';
   var waUrl = 'https://wa.me/' + wa + '?text=' + encodeURIComponent('Bonjour, je voudrais commander.');
-  var P = [], cat = 'all', q = '', low = false, O = [];
+  var P = [], cat = 'all', q = '', low = false, view = '', O = [];
   function inOffer(p) { return Number(p.oldPrice) > Number(p.price) || O.some(function (o) { return o.type === 'lot' && window.nsOffers.live(o) && o.products.indexOf(p.name) > -1; }); }
   function hasOffers() { return P.some(inOffer); }
 
@@ -23,6 +23,7 @@
   function ico(d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; }
   var I = {
     pin: 'M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 8v4m-2-2h4', tel: 'M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',
+    chat: 'M3 21l1.700-5A8.500 8.500 0 1 1 8 19.300zM8.500 10h.01M12 10h.01M15.500 10h.01',
     search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4', cart: 'M3 4h2l2.500 11h10L20 7H6M9 20h.01M17 20h.01', user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 6 0 0 1 16 0',
     menu: 'M4 7h16M4 12h16M4 17h16', head: 'M4 14v-3a8 8 0 0 1 16 0v3M4 13h3v6H4zM17 13h3v6h-3z', shield: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6',
     truck: 'M3 6h11v11H3zM14 10h4l3 3v4h-7M7 19h.01M17 19h.01', back: 'M4 12a8 8 0 1 0 3-6M4 4v5h5', share: 'M6 12h.01M18 6h.01M18 18h.01M8 11l8-4M8 13l8 4'
@@ -38,7 +39,7 @@
     var feats = [[I.head, 'Disponible', 'Service client sur WhatsApp'], [I.shield, 'Sécurisé', 'MTN MoMo, Orange Money'], [I.truck, 'Livraison', 'Livraison à domicile']];
     
     $('#root').innerHTML = '<div id="es">' +
-      '<div class="es-top es-wrap"><span>' + ico(I.pin) + esc(CFG.adresse) + '</span><a class="es-wa" href="' + waUrl + '" target="_blank" rel="noopener">' + ico(I.tel) + 'WhatsApp</a></div>' +
+      '<div class="es-top es-wrap"><span>' + ico(I.pin) + esc(CFG.adresse) + '</span><a class="es-wa" href="' + waUrl + '" target="_blank" rel="noopener">' + ico(I.chat) + 'WhatsApp</a></div>' +
       '<header class="es-head es-wrap"><a class="es-logo" href="/"><img src="/favicon.svg?v=2" alt="" width="34" height="34">' + esc(B.name || 'NordShop') + '<b>.</b></a>' +
       '<form class="es-search" role="search"><input type="search" placeholder="Rechercher un produit…" aria-label="Rechercher un produit"><button aria-label="Rechercher">' + ico(I.search) + '</button></form>' +
       '<button type="button" class="es-act" data-go="cart">' + ico(I.cart) + '<em id="es-n">0</em><span>Panier<strong id="es-total">0 FCFA</strong></span></button>' +
@@ -47,14 +48,19 @@
       '<li><a href="/">Accueil</a></li><li><a href="#boutique">Toute la boutique</a></li><li><button type="button" class="cs-fav-open">Mes favoris</button></li>' +
       '<li><a href="/suivi">Suivre une commande</a></li><li><a href="#contact">Nous contacter</a></li><li><button type="button" data-theme-toggle>Mode sombre</button></li></ul></div>' +
       soon('Blog') + '<a href="#contact">Contact</a><i></i>' +
-      '<button type="button" data-go="low">Offres limitées</button>' + soon('Meilleures ventes') + soon('Nouveautés') + '</div></nav>' +
-      '<section class="es-hero es-wrap"><div><h1>' + CFG.heroTitre + '</h1><p>' + esc(CFG.heroTexte) + '</p><a class="es-btn" href="#boutique">Acheter maintenant</a></div><div class="es-art"></div></section>' +
+      '<button type="button" data-go="low">Offres limitées</button><button type="button" data-go="best">Meilleures ventes</button><button type="button" data-go="new">Nouveautés</button></div></nav>' +
+      '<section class="es-hero es-wrap"><div><h1>' + CFG.heroTitre + '</h1><p>' + esc(CFG.heroTexte) + '</p></div><div class="es-art"></div></section>' +
       '<ul class="es-feats es-wrap">' + feats.map(function (f) { return '<li>' + ico(f[0]) + '<p><b>' + f[1] + '</b>' + f[2] + '</p></li>'; }).join('') + '</ul>' +
       '<section class="es-wrap"><div class="es-title"><h2>Produits à la une</h2><a class="es-btn es-more" href="#boutique">Voir tout ⟶</a></div><div class="es-grid es-feat" id="es-feat"></div></section>' +
       '<section class="es-banners es-wrap"><div><h3>Livraison<br>à domicile</h3><p>Frais et délais confirmés à la commande.</p><a class="es-btn" href="#boutique">Commander</a></div>' +
       '<div id="es-promo"><h3>Grande<br>promotion</h3><p>Aucune promotion en cours.</p></div></section>' +
       '<section class="es-wrap" id="boutique"><div class="es-title"><h2 id="es-h">Tous les produits</h2><div class="es-dd es-cats" id="categories"><button type="button" data-dd aria-label="Choisir une catégorie"><span id="es-cat-label">Toutes les catégories</span> ⌄</button><ul class="es-catlist"></ul></div></div><div class="es-grid" id="es-all"></div></section>' +
-            '<footer id="contact" class="es-wrap"><b>' + esc(B.name || 'NordShop') + '.</b><p>' + esc(CFG.adresse) + '</p><a class="es-btn" href="' + waUrl + '" target="_blank" rel="noopener">Discuter sur WhatsApp</a><a href="/suivi">Suivre ma commande</a></footer></div>';
+            '<section id="contact" class="es-wrap es-contact"><h2>Contact</h2><ul>' +
+      '<li><b>Écrire</b><a class="es-btn" href="' + waUrl + '" target="_blank" rel="noopener">' + ico(I.chat) + 'WhatsApp</a></li>' +
+      '<li><b>Nous trouver</b><span>' + esc(CFG.adresse) + '</span></li>' +
+      '<li><b>Paiement mobile</b><span>' + [['Orange Money', 'orangeMoney'], ['MTN MoMo', 'mtnMomo']].filter(function (m) { return B.payment && B.payment[m[1]]; }).map(function (m) { return m[0] + ' : ' + esc(B.payment[m[1]]); }).join('<br>') + '</span></li>' +
+      '<li><b>Ma commande</b><a href="/suivi">Suivre son avancement ⟶</a></li></ul></section>' +
+      '<footer class="es-wrap"><b>' + esc(B.name || 'NordShop') + '.</b></footer></div>';
   }
 
   function addBtn(p) {
@@ -96,8 +102,10 @@
   function fill() {
     var none = '<p class="es-empty">Aucun produit disponible pour le moment.</p>';
     var list = P.filter(function (p) { return (cat === 'all' || p.category === cat) && (!low || (hasOffers() ? inOffer(p) : Number(p.stock) <= 3)) && norm(p.name + ' ' + p.category).indexOf(norm(q)) > -1; });
+    if (view === 'best') { list = list.filter(function (p) { return p.bestRank; }).sort(function (a, b) { return a.bestRank - b.bestRank; }); none = '<p class="es-empty">Le classement apparaîtra après les premières ventes.</p>'; }
+    if (view === 'new') { list = list.slice().sort(function (a, b) { return (b.added || 0) - (a.added || 0); }).slice(0, 8); }
     $('#es-all').innerHTML = list.map(card).join('') || none;
-    $('#es-h').textContent = low ? (hasOffers() ? 'Offres en cours' : 'Offres limitées') : 'Tous les produits';
+    $('#es-h').textContent = low ? (hasOffers() ? 'Offres en cours' : 'Offres limitées') : view === 'best' ? 'Meilleures ventes' : view === 'new' ? 'Nouveautés' : 'Tous les produits';
     $('#es-cat-label').textContent = cat === 'all' ? 'Toutes les catégories' : cat;
   }
   // Encart des offres : lots (avec bouton d'ajout), livraison offerte, promos.
@@ -142,7 +150,7 @@
     if ($('#es-n')) { $('#es-n').textContent = n; $('#es-total').textContent = money(t); }
   }
   function goShop() { fill(); $('#boutique').scrollIntoView({ behavior: 'smooth' }); }
-  function choose(c) { cat = c || 'all'; low = false; goShop(); }
+  function choose(c) { cat = c || 'all'; low = false; view = ''; goShop(); }
 
   document.addEventListener('click', function (e) {
     var el = e.target.closest ? e.target.closest('[data-lot],[data-slide],[data-add],[data-soon],[data-go],[data-dd],[data-cat],[data-share],.es-ar') : null;
@@ -156,7 +164,8 @@
     if (el.dataset.cat) choose(el.dataset.cat);
     if (el.dataset.go === 'cart') $('#cs-cart-launch').click();
     if (el.dataset.go === 'menu') { var m = $('#cs-menu-launch'); if (m) m.click(); }
-    if (el.dataset.go === 'low') { low = true; cat = 'all'; goShop(); }
+    if (el.dataset.go === 'low') { low = true; view = ''; cat = 'all'; goShop(); }
+    if (el.dataset.go === 'best' || el.dataset.go === 'new') { view = el.dataset.go; low = false; cat = 'all'; q = ''; $('.es-search input').value = ''; goShop(); }
     if (el.classList.contains('es-ar')) el.parentNode.querySelector('.es-track').scrollBy({ left: el.classList.contains('es-next') ? 420 : -420, behavior: 'smooth' });
     if (el.dataset.share) {
       var url = location.origin + el.dataset.share;
@@ -171,7 +180,7 @@
 
   shell();
   $('.es-search').addEventListener('submit', function (e) { e.preventDefault(); goShop(); });
-  $('.es-search input').addEventListener('input', function (e) { q = e.target.value; low = false; fill(); });
+  $('.es-search input').addEventListener('input', function (e) { q = e.target.value; low = false; view = ''; fill(); });
   document.addEventListener('DOMContentLoaded', function () {
     var c = document.getElementById('cs-float-count'); if (c) new MutationObserver(total).observe(c, { childList: true, characterData: true, subtree: true });
     total();
