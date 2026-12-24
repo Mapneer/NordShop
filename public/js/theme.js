@@ -99,7 +99,7 @@
   function labels() {
     Array.prototype.forEach.call(document.querySelectorAll('.ns-theme-btn,[data-theme-toggle]'), function (b) {
       if (b.classList.contains('ns-theme-btn')) b.textContent = '🌙 Mode sombre';
-      else { // interrupteur : le rond glisse à droite avec une lune en mode sombre
+      else { // interrupteur : lune en mode clair, soleil en mode sombre (l'icône montre le mode proposé)
         if (!b.querySelector('svg')) { b.innerHTML = ROND; b.setAttribute('role', 'switch'); }
         b.setAttribute('aria-label', 'Mode sombre'); b.title = dark() ? 'Passer en mode clair' : 'Passer en mode sombre';
       }
