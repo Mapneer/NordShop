@@ -192,3 +192,18 @@ html body .es-mark:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n):not(.z),html body .ux-back 
 html.ns-dark body .es-mark:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n):not(.z),html.ns-dark body .ux-back .ns-marque-logo:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n):not(.z),html.ns-dark body .hp-logo:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n):not(.z),html.ns-dark body .cs-brand-mark:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n):not(.z){border-color:#fff!important}
 html body :is(.es-mark,.ns-marque-logo,.hp-logo,.cs-brand-mark) svg:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;margin:0!important;transform:none!important;position:static!important}
 html body :is(.es-mark,.ns-marque-logo,.hp-logo,.cs-brand-mark):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){display:block!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex:0 0 42px!important;overflow:hidden!important;line-height:0!important}
+/* Ordinateur : la colonne des rayons reste sur le côté tout le long de la page. */
+@media (min-width:900px){
+ html body #es#es{--ns-side:232px;padding-left:var(--ns-side)!important;box-sizing:border-box}
+ html body #es#es>.es-top,html body #es#es>.es-head{margin-left:calc(-1 * var(--ns-side))!important;margin-right:0!important;width:calc(100% + var(--ns-side))!important;max-width:none!important}
+ html body #es#es section#boutique{grid-template-columns:minmax(0,1fr)!important}
+ html body #es#es .es-side:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){position:fixed!important;left:0;top:var(--ns-side-top,120px);bottom:0;width:var(--ns-side);z-index:40;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:8px 22px 24px!important;background:#faf7f2!important;border-right:1px solid #e3dbd2!important}
+ html.ns-dark body #es#es .es-side:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){background:#18191e!important;border-color:#2c2d33!important}
+ html.ns-dark body #es#es .es-side :is(h3,button,span,small):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#e9e3dc!important;border-color:#55524e!important}
+ html.ns-dark body #es#es .es-side button[aria-pressed=true] :is(span,small):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#ff8a78!important}
+}
+@media (min-width:900px) and (max-width:1099px){html body #es#es{--ns-side:190px}html body #es#es .es-side:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){padding-left:14px!important;padding-right:14px!important}}
+@media (min-width:900px) and (max-width:1199px){
+ html body #es#es #es-feat:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ html body #es#es #es-feat>article:nth-child(n+5):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:none!important}
+}

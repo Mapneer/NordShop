@@ -205,7 +205,15 @@
     if (side) side.innerHTML = '<h3>Rayons</h3>' + [['all', 'Tous les produits', P.length]].concat(cats.map(function (c) { return [c, c, P.filter(function (p) { return p.category === c; }).length]; })).map(function (x) { return '<button type="button" data-cat="' + esc(x[0]) + '" aria-pressed="' + (on === x[0]) + '"><span>' + esc(x[1]) + '</span><small>' + x[2] + '</small></button>'; }).join('') +
       '<h3>Sélections</h3>' + (hasOffers() ? [['low', 'Offres']] : []).concat([['new', 'Nouveautés'], ['best', 'Meilleures ventes']]).map(function (x) { return '<button type="button" data-go="' + x[0] + '" aria-pressed="' + (on === x[0]) + '"><span>' + x[1] + '</span></button>'; }).join('');
   }
+  // La colonne fixe des rayons commence juste sous l'en-tête, qu'on soit en haut de page ou non.
+  function placeSide() {
+    var head = $('.es-head'), es = $('#es');
+    if (head && es) es.style.setProperty('--ns-side-top', Math.max(0, head.getBoundingClientRect().bottom) + 'px');
+  }
+  addEventListener('scroll', placeSide, { passive: true });
+  addEventListener('resize', placeSide);
   function render() {
+    setTimeout(placeSide, 0);
     var cats = []; P.forEach(function (p) { if (p.category && cats.indexOf(p.category) < 0) cats.push(p.category); });
     var items = '<li><button type="button" data-cat="all">Toutes les catégories</button></li>' + cats.map(function (c) { return '<li><button type="button" data-cat="' + esc(c) + '">' + esc(c) + '</button></li>'; }).join('');
     document.querySelectorAll('.es-dd ul:first-of-type:not(.es-menulist)').forEach(function (u) { u.innerHTML = items; });

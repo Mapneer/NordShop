@@ -37,7 +37,7 @@
     });
     courant = trouve; b.hidden = !trouve;
     if (!trouve) return;
-    b.style.left = (Math.min(rect.right, window.innerWidth) - b.offsetWidth - 6) + 'px';
+    b.style.left = (Math.min(rect.right, window.innerWidth) - b.offsetWidth) + 'px';
     b.style.top = (Math.min(rect.bottom, window.innerHeight) - b.offsetHeight - 18) + 'px';
   }
   document.body.appendChild(b);
