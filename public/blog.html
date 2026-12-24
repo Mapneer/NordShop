@@ -3,15 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" href="/fonts/poppins-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/fonts/poppins-500.woff" as="font" type="font/woff" crossorigin>
 <title>Blog | NordShop</title>
 <meta name="description" content="Conseils beauté et maison de NordShop, à Garoua.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/css/blog.css?v=1">
 <script src="/js/api-cache.js?v=3-of"></script>
 <script src="/js/offres.js?v=1"></script>
 <script src="/brand.js?v=4"></script>
 <script src="/js/theme.js?v=6"></script>
+<!-- Tous les styles restent dans l’en-tête : placés plus bas, ils font apparaître un ancien affichage au chargement. -->
+<meta name="ns-sombre">
+<link rel="stylesheet" href="/css/mobile-app.css?v=ux">
+<link rel="stylesheet" href="/css/epure-mobile.css?v=2">
+<link rel="stylesheet" href="/css/police.css?v=2">
+<link rel="stylesheet" href="/css/fond.css?v=27">
+<link rel="stylesheet" href="/css/panier.css?v=9">
+<script>window.nsTheme&&window.nsTheme()</script>
 </head>
 <body class="ns-blog">
 <header class="bl-head"><a class="bl-logo" href="/" aria-label="Accueil"><span class="es-mark" id="bl-mark" aria-hidden="true"></span><span>NordShop<b>.</b></span></a><a class="bl-cart" href="/#panier">Panier <em id="bl-n">0</em></a></header>
@@ -24,12 +33,9 @@
 </main>
 <div id="bl-toast" role="status"></div>
 <script src="/js/blog.js?v=2"></script>
-<link rel="stylesheet" href="/css/mobile-app.css?v=ux">
+
 <script src="/js/mobile-app.js?v=suivi-tab4"></script>
-<link rel="stylesheet" href="/css/epure-mobile.css?v=2">
-<link rel="stylesheet" href="/css/police.css?v=2">
-<link rel="stylesheet" href="/css/fond.css?v=27">
-<link rel="stylesheet" href="/css/panier.css?v=9">
+
 <script src="/js/repere-defiler.js?v=4" defer></script>
 </body>
 </html>

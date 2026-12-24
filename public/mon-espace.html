@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f7f3ee">
+<link rel="preload" href="/fonts/poppins-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/fonts/poppins-500.woff" as="font" type="font/woff" crossorigin>
 <title>Mon espace | NordShop</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="manifest" href="/site.webmanifest?v=2">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#f7f3ee;color:#1e1b18;font:14px/1.5 Poppins,system-ui,sans-serif}
 main{max-width:620px;margin:0 auto;padding:16px 16px 120px}
@@ -31,6 +31,14 @@ details{border-top:1px solid #eee4da;padding:10px 0}details:first-child{border:0
 @media (min-width:900px){main{max-width:1080px;padding:24px 24px 64px}h1{font-size:30px}.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:32px;align-items:start}}
 body{background:#fff}h1,h2{color:#111;font-weight:500;text-transform:uppercase;letter-spacing:.14em}h1{font-size:28px}h2{font-size:14px;border-bottom:1px solid #111;padding-bottom:8px}.card{border:0;border-radius:0;border-bottom:1px solid #e7e7e7;padding-left:0;padding-right:0}.liens{padding:0}.btn{border-radius:0;border-color:#111;color:#111}.btn.plein{background:#111}
 </style>
+<!-- Tous les styles restent dans l’en-tête : placés plus bas, ils font apparaître un ancien affichage au chargement. -->
+<meta name="ns-sombre">
+<link rel="stylesheet" href="/css/mobile-app.css?v=ux">
+<link rel="stylesheet" href="/css/epure-mobile.css?v=2">
+<link rel="stylesheet" href="/css/police.css?v=2">
+<link rel="stylesheet" href="/css/fond.css?v=27">
+<link rel="stylesheet" href="/css/panier.css?v=9">
+<script>window.nsTheme&&window.nsTheme()</script>
 </head>
 <body class="ns-espace">
 <main>
@@ -60,12 +68,9 @@ body{background:#fff}h1,h2{color:#111;font-weight:500;text-transform:uppercase;l
 <script src="/js/theme.js?v=6"></script>
 <script src="/brand.js?v=4"></script>
 <script src="/js/mon-espace.js?v=2"></script>
-<link rel="stylesheet" href="/css/mobile-app.css?v=ux">
+
 <script src="/js/mobile-app.js?v=suivi-tab4"></script>
-<link rel="stylesheet" href="/css/epure-mobile.css?v=2">
-<link rel="stylesheet" href="/css/police.css?v=2">
-<link rel="stylesheet" href="/css/fond.css?v=27">
-<link rel="stylesheet" href="/css/panier.css?v=9">
+
 <script src="/js/repere-defiler.js?v=4" defer></script>
 <script src="/js/suggestions.js?v=3" defer></script>
 </body>

@@ -71,5 +71,6 @@
     dernierN = n;
   }
   var dernierN = null;
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+  // Le script est placé juste après l'ancien en-tête : le nouveau le remplace avant le premier affichage.
+  if (document.readyState !== 'loading' || document.querySelector('header.site-header')) build(); else document.addEventListener('DOMContentLoaded', build);
 })();

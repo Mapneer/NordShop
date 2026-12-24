@@ -4,11 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
+<link rel="preload" href="/fonts/poppins-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/fonts/poppins-500.woff" as="font" type="font/woff" crossorigin>
 <title>Page introuvable | NordShop</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
 <script src="/js/theme.js?v=6"></script>
 <script src="/brand.js?v=4"></script>
+<!-- Tous les styles restent dans l’en-tête : placés plus bas, ils font apparaître un ancien affichage au chargement. -->
+<meta name="ns-sombre">
+<link rel="stylesheet" href="/css/police.css?v=2">
+<link rel="stylesheet" href="/css/fond.css?v=27">
+<script>window.nsTheme&&window.nsTheme()</script>
 </head>
 <body class="ns-404">
 <header class="bl-head"><a class="bl-logo" href="/" aria-label="Accueil"><span class="es-mark" id="bl-mark" aria-hidden="true"></span><span>NordShop<b>.</b></span></a></header>
@@ -19,8 +25,7 @@
 <div class="nf-liens"><a href="/#boutique">Voir la boutique</a><a href="/suivi">Suivre mes commandes</a></div>
 </main>
 <script>(function(){var m=document.getElementById('bl-mark');if(m&&window.BRAND&&window.BRAND.logoSvg)m.innerHTML=window.BRAND.logoSvg})();</script>
-<link rel="stylesheet" href="/css/police.css?v=2">
-<link rel="stylesheet" href="/css/fond.css?v=27">
+
 <script src="/js/suggestions.js?v=3" defer></script>
 </body>
 </html>

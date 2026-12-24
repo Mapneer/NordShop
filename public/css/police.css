@@ -1,7 +1,10 @@
 /* NordShop — une seule police partout : Poppins, celle de l'en-tête. Les fichiers /fonts servent de secours. */
 @font-face{font-family:'NS Poppins';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/poppins-400.woff') format('woff')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/poppins-400.woff') format('woff')}
 @font-face{font-family:'NS Poppins';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/poppins-500.woff') format('woff')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/poppins-500.woff') format('woff')}
 @font-face{font-family:'NS Poppins';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/poppins-700.woff') format('woff')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/poppins-700.woff') format('woff')}
 html body,
 html body *:not(#ns):not(#ns):not(#ns):not(#ns):not(code):not(pre),
 html body *:not(#ns):not(#ns):not(#ns):not(#ns)::before,

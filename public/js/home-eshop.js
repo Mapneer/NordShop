@@ -59,6 +59,7 @@
       '<li><b>Paiement mobile</b><span>' + [['Orange Money', 'orangeMoney'], ['MTN MoMo', 'mtnMomo']].filter(function (m) { return B.payment && B.payment[m[1]]; }).map(function (m) { return m[0] + ' : ' + esc(B.payment[m[1]]); }).join('<br>') + '</span></li>' +
       '<li><b>Mes commandes</b><a href="/suivi">Suivre mes commandes ⟶</a></li></ul></section>' +
       '<footer class="es-wrap"><b>' + esc(B.name || 'NordShop') + '.</b><a class="es-regles" href="/livraison-retours">Livraison et retours</a></footer></div>';
+    if (window.nsThemeLabels) window.nsThemeLabels();
   }
 
   function addBtn(p) {

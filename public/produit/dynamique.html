@@ -4,10 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff">
+<link rel="preload" href="/fonts/poppins-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/fonts/poppins-500.woff" as="font" type="font/woff" crossorigin>
 <title>Produit | NordShop</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/product.css?v=titre-1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23ffffff%22%2F%3E%3Cpath%20d%3D%22M16%2011h9v35h-9zM39%2011h9v35h-9z%22%20fill%3D%22%23ee5540%22%2F%3E%3Cpath%20d%3D%22M16%2011h9l23%2035h-9z%22%20fill%3D%22%23ff624c%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2251%22%20width%3D%2232%22%20height%3D%223.5%22%20rx%3D%221.75%22%20fill%3D%22%23ff624c%22%2F%3E%3C%2Fsvg%3E">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADGUlEQVR4nM2Xz2sTURDHP/OyyW6SNk0sSMX6A/HqoVCxIFIQROtBRAqCIBQET/pnePImCkVQrAdBQUE8eNBTPUgt2AoWkR6UgoIiorZJsz+fh5c0bW02yVqpA4+F3dmd75vvvO/MitZas4WmtjL4fwHAaukRhbCaJBFQTXDrCKJ1jKZSsZ+XRDWgtQGyCbZxBmoBtOfC8yeI55qdeC7s2Q+Dh9eCiCJQCn9ulmB2CpwsBCFi29gjZxDbaQo6lgLtVqneu0nOXQbLgjAC24Yr47B730pgakn0Z6dYHr+KlHqh6iKFHuyjJ8F2msaILUJRCtfO4eW6oFCCUq8JdueaqQ0Ds+FvZ5HiNqSnhBRLSE+xJVXxp0CDRBGVcgUd+BD4kMvD3Aw8fWR2H0Wr/CMIw7WrhbU+hgJRFLHsumY3YQhdBXg4AZ8WQKVM4ITWlg6ICFXPx/d9s2uVArcKE9dW+P+nAAAEqLge2vMM//kueDMNzx6Dlf73ABBF6Pu4xd4aFRHku+HBbfi8YDKxXoQ2FYBSUFlCD5+Ag0dg6SdkMlApw8R1AyqBNnWQARp8n7toCtFzzfX1S5h+AYViW5WfDACYLCxXoLsHzl6ActkAy+bh/i2Yf2dEpwMqOu+GqZTJxLFTMDAEi7/AceD7N6zpSSPDHRzLBO1YauomMHbJCFMQgFKkMxmcdBqtddv1kHweCHzo64fRMSgvrvSErGOTUqpteUgOoC7Dx0/DgUEoL4FSiAg5x2btEPE3AETWrsaD2kXB2OVa8Rnu0+k0dibTFoTWAMLAcFxfqwtMKaOK/XvhzHn49cMUaBiQsyyU1rSad+JHMhEk392YA6IQyazr7XUqRkbh7Qx8eA92FgkD8rbTsh3Hj2Raoxd/Nlqu1uA4f4IAw0gQQGWp1iG1AddViAWRbCbcRGtOQR3Xq0nTbKx0e8No3SfwYccuODRs7jd5L3YoxXPh7g34ON+ZxCoB1zVz48CQebcJ+BgKNCDw5RN8+wopi3bPNog5Pb3boW9n41sbef6/NVA3rZOPXX+I1wYuW52BLf85/Q2S7kFoEJoSdAAAAABJRU5ErkJggg==">
@@ -31,7 +30,26 @@ if(B.name){document.title=B.name+' \u2014 Boutique en ligne'}
 <link rel="stylesheet" href="/css/redesign.css?v=1-nv">
 <link rel="stylesheet" href="/css/header-pro.css?v=suivi-2">
 <script src="/js/theme.js?v=6"></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<!-- Tous les styles restent dans l’en-tête : placés plus bas, ils font apparaître un ancien affichage au chargement. -->
+<meta name="ns-sombre">
+<link rel="stylesheet" href="/css/mobile-app.css?v=ux">
+<link rel="stylesheet" href="/css/float-cart-mobile.css?v=13">
+<link rel="stylesheet" href="/css/negociation.css?v=10-nv">
+<link rel="stylesheet" href="/css/negociation-align.css?v=1-nv">
+<link rel="stylesheet" href="/css/cart-negociation.css?v=4-nv">
+<link rel="stylesheet" href="/css/ux-polish.css?v=4-nv">
+<link rel="stylesheet" href="/css/chat-style.css?v=4-nv">
+<style>/* Une seule police partout : celle du petit menu */
+html body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g),html body *:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g),html body *:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g)::before,html body *:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g)::after{font-family:Poppins,system-ui,sans-serif!important}</style>
+<link rel="stylesheet" href="/css/footer.css?v=1">
+<link rel="stylesheet" href="/css/ux.css?v=9">
+<link rel="stylesheet" href="/css/desktop.css?v=12">
+<link rel="stylesheet" href="/css/epure-mobile.css?v=2">
+<link rel="stylesheet" href="/css/police.css?v=2">
+<link rel="stylesheet" href="/css/fond.css?v=27">
+<link rel="stylesheet" href="/css/panier.css?v=9">
+<link rel="stylesheet" href="/css/favorites.css?v=2">
+<script>window.nsTheme&&window.nsTheme()</script>
 </head>
 <body>
 <header class="site-header hdr-simple">
@@ -41,6 +59,7 @@ if(B.name){document.title=B.name+' \u2014 Boutique en ligne'}
  </div>
  <nav class="site-nav" aria-label="Navigation principale"><a href="/?cat=maison">Maison &amp; Pratique</a><a href="/?cat=beaut">Beauté &amp; Soins</a><a href="/?go=contact">Contact</a></nav>
 </header>
+<script src="/js/header-pages.js?v=5" charset="utf-8"></script>
 <div class="wrap">
 <main id="content">
 <div class="crumb"><a href="/">Accueil</a> › Boutique</div>
@@ -62,32 +81,21 @@ if(B.name){document.title=B.name+' \u2014 Boutique en ligne'}
 
 <script>(function(){var B=window.BRAND||{};if(!B.name)return;document.title='Produit | '+B.name;var m=document.getElementById('cs-brand-mark');if(m&&B.logoSvg)m.innerHTML=B.logoSvg;var num=String((B.payment&&B.payment.whatsapp)||'').replace(/\D/g,''),cta=document.querySelector('.foot-cta');if(cta){if(num){cta.querySelector('.foot-wa').href='https://wa.me/'+num+'?text='+encodeURIComponent('Bonjour, je voudrais commander.');cta.hidden=false}else cta.remove()}document.querySelectorAll('[data-brand-name]').forEach(function(e){e.textContent=B.name})})();</script>
 <script src="/js/redesign.js?v=2" charset="utf-8"></script>
-<script src="/js/header-pages.js?v=4" charset="utf-8"></script>
 
 <script src="/js/dock-offset.js?v=1-nv" charset="utf-8" defer></script>
-<link rel="stylesheet" href="/css/mobile-app.css?v=ux">
-<link rel="stylesheet" href="/css/float-cart-mobile.css?v=13">
+
 <script src="/js/mobile-app.js?v=suivi-tab4" charset="utf-8"></script>
-<link rel="stylesheet" href="/css/negociation.css?v=10-nv">
-<link rel="stylesheet" href="/css/negociation-align.css?v=1-nv">
+
 <script src="/js/negociation.js?v=15" charset="utf-8"></script>
-<link rel="stylesheet" href="/css/cart-negociation.css?v=4-nv">
+
 <script src="/js/cart-negociation.js?v=3-nv-ux" charset="utf-8" defer></script>
-<link rel="stylesheet" href="/css/ux-polish.css?v=4-nv">
-<link rel="stylesheet" href="/css/chat-style.css?v=4-nv">
-<style>/* Une seule police partout : celle du petit menu */
-html body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g),html body *:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g),html body *:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g)::before,html body *:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g)::after{font-family:Poppins,system-ui,sans-serif!important}</style>
-<link rel="stylesheet" href="/css/footer.css?v=1">
+
 <script src="/js/footer.js?v=3" charset="utf-8"></script>
-<link rel="stylesheet" href="/css/ux.css?v=9">
+
 <script src="/js/ux.js?v=10" charset="utf-8"></script>
-<link rel="stylesheet" href="/css/desktop.css?v=12">
-<link rel="stylesheet" href="/css/epure-mobile.css?v=2">
-<link rel="stylesheet" href="/css/police.css?v=2">
-<link rel="stylesheet" href="/css/fond.css?v=27">
-<link rel="stylesheet" href="/css/panier.css?v=9">
+
 <script src="/js/repere-defiler.js?v=4" defer></script>
 <script src="/js/suggestions.js?v=3" defer></script>
-<link rel="stylesheet" href="/css/favorites.css?v=2">
+
 <script src="/js/favorites.js?v=1-ux" defer></script>
 </body></html>

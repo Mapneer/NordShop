@@ -5,6 +5,9 @@ const express = require('express');
 const path = require('path');
 const ordersFunction = require('./netlify/functions/orders');
 const seo = require('./lib/seo');
+const pages = require('./lib/pages');
+// Une page est toujours revérifiée auprès du serveur : une nouvelle publication se voit dès l'actualisation.
+const envoyer = (res, html) => { res.setHeader('Cache-Control', 'no-cache'); res.type('html').send(html); };
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -20,7 +23,7 @@ app.use((req, res, next) => {
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
-  res.setHeader('Cache-Control', req.path.startsWith('/api/') ? 'no-store' : 'public, max-age=300');
+  res.setHeader('Cache-Control', req.path.startsWith('/api/') ? 'no-store' : pages.cache(req.path, req.query.v));
   next();
 });
 // Les captures de preuve de paiement (images réduites) ont besoin d'une limite plus large que le reste.
@@ -156,30 +159,30 @@ app.get('/api/catalogue', runFunction);
 app.get('/api/negociation', runNegociation);
 app.post('/api/negociation', runNegociation);
 app.post('/api/negociation-admin', runNegociation);
-app.get('/negociations', (_req, res) => { res.setHeader('X-Robots-Tag', 'noindex'); res.sendFile(path.join(__dirname, 'public', 'negociations.html')); });
-app.get('/mon-espace', (_req, res) => { res.setHeader('X-Robots-Tag', 'noindex'); res.sendFile(path.join(__dirname, 'public', 'mon-espace.html')); });
-app.get('/suivi', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'suivi.html')));
+app.get('/negociations', (_req, res) => { res.setHeader('X-Robots-Tag', 'noindex'); envoyer(res, pages.lire('negociations.html')); });
+app.get('/mon-espace', (_req, res) => { res.setHeader('X-Robots-Tag', 'noindex'); envoyer(res, pages.lire('mon-espace.html')); });
+app.get('/suivi', (_req, res) => envoyer(res, pages.lire('suivi.html')));
 // Référencement (lib/seo.js) : le serveur écrit titre, description et données produit avant d'envoyer la page.
 async function loadProducts() {
   const result = await ordersFunction.handler({ httpMethod: 'GET', path: '/api/catalogue', headers: {} });
   if (result.statusCode !== 200) throw new Error('catalogue indisponible');
   return JSON.parse(result.body).products || [];
 }
-const home = (_req, res) => res.type('html').send(seo.render('index.html', { ...seo.HOME, data: seo.STORE }));
+const home = (_req, res) => envoyer(res, seo.render('index.html', { ...seo.HOME, data: seo.STORE }));
 app.get(['/', '/index.html'], home);
-app.get('/blog', (_req, res) => res.type('html').send(seo.render('blog.html', seo.BLOG)));
-app.get('/livraison-retours', (_req, res) => res.type('html').send(seo.render('livraison-retours.html', seo.REGLES)));
+app.get('/blog', (_req, res) => envoyer(res, seo.render('blog.html', seo.BLOG)));
+app.get('/livraison-retours', (_req, res) => envoyer(res, seo.render('livraison-retours.html', seo.REGLES)));
 app.get('/robots.txt', (_req, res) => res.type('text/plain').send(seo.robots()));
 app.get('/sitemap.xml', async (_req, res) => {
   try { res.type('application/xml').send(seo.sitemap(await loadProducts())); }
   catch (error) { console.error('Sitemap indisponible:', error.message); res.status(503).send('Indisponible.'); }
 });
 app.get('/produit/:slug', async (req, res) => {
-  const plain = () => res.sendFile(path.join(__dirname, 'public', 'produit', 'dynamique.html'));
+  const plain = () => envoyer(res, pages.lire('produit/dynamique.html'));
   try {
     const product = (await loadProducts()).find(p => p.slug === req.params.slug);
     if (!product) return plain();
-    res.type('html').send(seo.render('produit/dynamique.html', seo.productMeta(product)));
+    envoyer(res, seo.render('produit/dynamique.html', seo.productMeta(product)));
   } catch (error) { console.error('Fiche sans référencement:', error.message); plain(); }
 });
 // Adresse stable des photos : les liens Airtable expirent, Google et WhatsApp en ont besoin plus longtemps.
@@ -205,8 +208,9 @@ app.get('/api/documents', rateLimit, runDocuments);
 
 // Ne pas exposer les sources serveur ni les fichiers de dépendances via le site statique.
 app.get(['/server.js', '/package.json', '/package-lock.json', '/README.md', '/netlify/functions/orders.js', '/netlify/functions/documents.js', '/netlify/functions/documents-logo.js', '/netlify/functions/documents-polices.js', '/netlify/functions/compta.js', '/netlify/functions/admin.js', '/netlify/functions/livraison.js'], (_req, res) => res.status(404).send('Page introuvable.'));
+app.get(/\.html$/, (req, res, next) => { const file = req.path.slice(1); return pages.existe(file) ? envoyer(res, pages.lire(file)) : next(); });
 app.use(express.static(path.join(__dirname, 'public'), { index: 'index.html', dotfiles: 'ignore' }));
-app.use((req, res) => res.status(404).sendFile(path.join(__dirname, 'public', '404.html')));
+app.use((req, res) => envoyer(res.status(404), pages.lire('404.html')));
 app.use((error, _req, res, _next) => {
   if (error.type === 'entity.too.large') return res.status(413).json({ error: 'Requête trop volumineuse.' });
   if (error instanceof SyntaxError && 'body' in error) return res.status(400).json({ error: 'JSON invalide.' });

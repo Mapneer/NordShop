@@ -85,8 +85,15 @@
       try { css += convert(s.cssRules); } catch (e) {} /* polices externes */
     });
     if (auto.textContent !== css) auto.textContent = css;
-    if (document.head.lastChild !== fixed) document.head.append(auto, fixed);
+    placer();
   }
+  // Place des règles sombres : juste avant le repère <meta name="ns-sombre">, donc avant les feuilles écrites pour les deux modes.
+  function placer() {
+    var repere = document.querySelector('meta[name="ns-sombre"]');
+    if (repere) { if (repere.previousSibling !== fixed) repere.before(auto, fixed); }
+    else if (document.head.lastChild !== fixed) document.head.append(auto, fixed);
+  }
+  window.nsTheme = function () { placer(); build(); }; // appelé à la fin de l'en-tête : la première image est déjà la bonne
   function later() { clearTimeout(timer); timer = setTimeout(build, 60); }
   document.head.append(auto, fixed);
   build();
@@ -106,6 +113,7 @@
       b.setAttribute(b.getAttribute('role') === 'switch' ? 'aria-checked' : 'aria-pressed', String(dark()));
     });
   }
+  window.nsThemeLabels = labels;
   document.addEventListener('click', function (e) {
     if (!e.target.closest || !e.target.closest('.ns-theme-btn,[data-theme-toggle]')) return;
     root.classList.toggle('ns-dark');
