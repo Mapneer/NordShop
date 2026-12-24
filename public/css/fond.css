@@ -122,3 +122,25 @@ html body #es#es .es-banners:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){grid-template-col
 html body #product-actions:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n)>.cs-fav-wide{display:none!important}
 html body #es#es .es-offres .es-of-more:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:block;width:100%;max-width:340px;margin:14px auto 0;min-height:44px;border:1px solid #c23d2a;border-radius:0;background:transparent;color:#c23d2a;text-transform:uppercase;letter-spacing:.06em;font:400 12px Poppins,sans-serif;cursor:pointer}
 html.ns-dark body #es#es .es-offres .es-of-more:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){border-color:#ff8a78;color:#ff8a78}
+
+/* Fiche produit rangée : réduction bien visible, stock discret, un seul bouton d'achat. */
+html body .product-layout .main-photo:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){position:relative;background:#fff!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden}
+html body .product-layout .main-photo img:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){width:100%!important;height:100%!important;object-fit:contain;border:0!important;border-radius:0!important;padding:0!important;margin:0!important}
+html body .product-layout .pd-off:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){position:absolute;left:0;top:14px;z-index:2;background:#ff624c;color:#fff;font-size:22px;font-weight:600;line-height:1;padding:10px 14px}
+html body .product-layout .price-row:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:inline-flex!important;margin:8px 10px 0 0!important;padding:0!important;vertical-align:middle;background:none!important;border:0!important}
+html body .product-layout .price:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){font-size:30px!important;line-height:1.1;color:#c23d2a!important}
+html body .product-layout .price-label:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:none!important}
+html body .product-layout .of-line:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:inline-flex!important;vertical-align:middle;margin:8px 0 0!important;gap:10px;font-size:15px}
+html body .product-layout .of-line s:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#777!important;opacity:1}
+html body .product-layout .of-line em:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){font-size:18px!important;font-weight:600!important;border-radius:0!important;padding:4px 10px!important;background:#ff624c!important;color:#fff!important}
+html body .product-layout .of-line span:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){flex-basis:100%;font-size:13px;color:#c23d2a!important}
+html body .product-layout .stock:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:flex!important;align-items:center;gap:7px;width:auto!important;margin:12px 0 0!important;padding:0!important;min-height:0!important;background:none!important;border:0!important;box-shadow:none!important;font-size:13px!important;font-weight:300!important;color:#6b6560!important}
+html body .product-layout .stock.stock-low:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n),html body .product-layout .stock.stock-out:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#c23d2a!important}
+html body .product-layout .stock .stock-dot:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){width:7px!important;height:7px!important;border-radius:50%!important;margin:0!important}
+html body .product-layout #product-actions:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){width:100%!important;max-width:420px;margin:16px 0 0!important}
+html body .product-layout #add-cart:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){width:100%!important;max-width:none!important;min-height:52px}
+html body .product-layout .ns-paybox:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:flex;flex-direction:column;gap:10px;max-width:420px;margin:16px 0 0!important;padding:14px 0 0!important;background:none!important;border:0!important;border-top:1px solid rgba(0,0,0,.1)!important;border-radius:0!important;font-size:13px!important;font-weight:300!important;color:#4d4843!important;text-align:left!important}
+html body .product-layout .ns-paybox span:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:flex;align-items:center;gap:10px;color:inherit!important;font-size:13px!important}
+html.ns-dark body .product-layout .stock:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n),html.ns-dark body .product-layout .ns-paybox:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#c9c2bb!important}
+html.ns-dark body .product-layout .price:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#ff8a78!important}
+html body .product-layout .details-note:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin-top:12px!important;font-size:12px!important;font-weight:300!important;color:#8a837d!important}

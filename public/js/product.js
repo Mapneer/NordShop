@@ -58,15 +58,15 @@ fetch('/api/catalogue',{headers:{Accept:'application/json'}})
  root.innerHTML=`
  <div class="crumb"><a href="/">Accueil</a> › <a href="/?cat=${encodeURIComponent(String(p.category||'').toLowerCase())}">${esc(p.category||'Boutique')}</a> › ${esc(p.name)}</div>
  <article class="product-layout">
-  <div class="gallery"><div class="main-photo" style="background:${String(p.category||"").includes("Maison")?"#fff1ef":"#fff1ef"}">${p.imageUrl?`<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}">`:'<div class="image-placeholder">Image bientôt disponible</div>'}</div><div class="actions" id="product-actions"><button class="btn btn-primary" id="add-cart" ${Number(p.stock)<=0?'disabled':''}>Ajouter au panier</button></div></div>
+  <div class="gallery"><div class="main-photo" style="background:#fff">${Number(p.oldPrice)>Number(p.price)?`<span class="pd-off">-${Math.round((1-p.price/p.oldPrice)*100)}%</span>`:''}${p.imageUrl?`<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}">`:'<div class="image-placeholder">Image bientôt disponible</div>'}</div><div class="actions" id="product-actions"><button class="btn btn-primary" id="add-cart" ${Number(p.stock)<=0?'disabled':''}>Ajouter au panier</button></div></div>
   <div class="product-info">
-   <div class="eyebrow">${esc(p.category||'Boutique')}</div>
+   <div class="eyebrow">${esc(p.category||'Boutique')}${p.isNew?' · Nouveau':''}</div>
    <h1 class="product-title">${esc(p.name)}</h1>
    ${p.sku?`<div class="sku">Référence : ${esc(p.sku)}</div>`:''}
    <div class="price-row"><span class="price">${money(p.price)}</span><span class="price-label">Prix affiché en FCFA</span></div>${window.nsOffers.promoHtml(p)}${(d.offers||[]).filter(o=>o.type==='lot'&&o.products.includes(p.name)&&window.nsOffers.live(o)).map(o=>{const others=o.products.filter(n=>n!==p.name);return `<button type="button" class="pd-lot" data-lot-names="${esc(JSON.stringify(o.products))}" data-lot-qty="${Number(o.qty)>0?Math.floor(o.qty):1}"><b>Offre lot : ${Number(o.price)>0?money(o.price):esc(o.name)}</b>${others.length?`<span>avec ${others.map(esc).join(' + ')}</span>`:''}<u>Ajouter le lot</u></button>`}).join('')}
-   ${p.isNew?'<span class="cs-new-badge">Nouveau</span> ':''}<div class="stock ${Number(p.stock)<=0?'stock-out':(Number(p.stock)<=3?'stock-low':'')}"><span class="stock-dot"></span>${Number(p.stock)<=0?'Rupture de stock':(Number(p.stock)<=3?'Stock limité':'En stock')}</div>
+   <div class="stock ${Number(p.stock)<=0?'stock-out':(Number(p.stock)<=3?'stock-low':'')}"><span class="stock-dot"></span>${Number(p.stock)<=0?'Rupture de stock':(Number(p.stock)<=3?'Stock limité':'En stock')}</div>
    <section class="pd" aria-labelledby="pd-title"><h2 id="pd-title">Description</h2><div class="pd-body" id="pd-body">${descHtml(p.description)}</div><button type="button" class="pd-more" id="pd-more" aria-expanded="false" aria-controls="pd-body" hidden>Lire la suite</button></section>
-      <div class="details-note">Une question ? Écrivez-nous sur WhatsApp. Disponibilité et livraison sont confirmées à la commande.</div>
+      <div class="details-note">Disponibilité et livraison sont confirmées à la commande.</div>
   </div>
  </article>
  ${reviewsHtml}
@@ -108,7 +108,7 @@ fetch('/api/catalogue',{headers:{Accept:'application/json'}})
   }
   infoCol.insertBefore(actions,anchor.nextSibling);
   const wa=document.createElement('a');wa.id='ns-wa';wa.className='btn btn-wa';wa.target='_blank';wa.rel='noreferrer';wa.textContent='WhatsApp';wa.setAttribute('aria-label','Commander sur WhatsApp');if(waNum){wa.href=waNum+'?text='+encodeURIComponent(waText());actions.appendChild(wa)}
-  const pay=document.createElement('div');pay.className='ns-paybox';pay.innerHTML='Paiement Orange Money / MTN MoMo<br>Livraison dans votre ville';actions.insertAdjacentElement('afterend',pay);
+  const pay=document.createElement('div');pay.className='ns-paybox';const ic=d=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';pay.innerHTML='<span>'+ic('<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>')+'Paiement Orange Money / MTN MoMo</span><span>'+ic('<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>')+'Livraison dans votre ville</span>';actions.insertAdjacentElement('afterend',pay);
   syncVariantUi();
  }
  addBtn?.addEventListener('click',()=>{

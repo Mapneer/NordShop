@@ -17,20 +17,6 @@
   var find = document.createElement('form'); find.className = 'ux-find'; find.action = '/'; find.method = 'get'; find.setAttribute('role', 'search');
   find.innerHTML = '<input type="search" name="q" placeholder="Rechercher un produit…" aria-label="Rechercher un produit" required>';
   back.parentNode.insertBefore(find, back.nextSibling);
-  var bar = document.createElement('div'); bar.className = 'ux-buy'; bar.hidden = true;
-  bar.innerHTML = '<button type="button"></button>';
-  document.body.appendChild(bar);
-  var btn = bar.firstChild;
-  btn.addEventListener('click', function () { var a = document.getElementById('add-cart'); if (a) a.click(); });
-  setInterval(function () {
-    var a = document.getElementById('add-cart'), price = document.querySelector('.price');
-    var r = a && a.getBoundingClientRect();
-    bar.hidden = !a || (r.top < window.innerHeight - 150 && r.bottom > 0);
-    if (!a) return;
-    btn.disabled = a.disabled;
-    var t = a.disabled ? a.textContent : a.textContent + (price ? ' · ' + price.textContent : '');
-    if (btn.textContent !== t) btn.textContent = t;
-  }, 300);
 })();
 // Arrivée depuis « Mon espace » : ouvrir les négociations.
 window.addEventListener('load', function () {
