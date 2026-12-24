@@ -121,3 +121,46 @@ test('paiement validé : la facture est synchronisée après la création de la 
   assert.ok(fiche && fiche.length, 'la fiche LIVRAISONS doit exister avant la synchro');
   assert.strictEqual(sync.mock.callCount(), 1);
 });
+
+test('carte du jour : regroupe, échappe, isole les commandes sans GPS', () => {
+  const { carteLivraisons } = require('../lib/carte-livraisons');
+  const base = { client: 'A & <B>', phone: '+237600000000', orderStatus: 'En préparation', articles: ['Crème × 1'], reception: '' };
+  const c = carteLivraisons([
+    { ...base, ref: 'C1', amountDue: 5500, address: 'GPS : https://www.google.com/maps?q=9.312010,13.362343 (±25 m)\nSOUARI' },
+    { ...base, ref: 'C2', amountDue: 3000, phone: '600000000', address: 'GPS : https://www.google.com/maps?q=9.312157,13.362241 (±20 m)\nSOUARI' },
+    { ...base, ref: 'C3', amountDue: null, address: 'GPS : https://www.google.com/maps?q=9.314067,13.409359\nTasha', orderStatus: 'En cours de livraison' },
+    { ...base, ref: 'C4', amountDue: 0, address: 'Près du marché' }
+  ]);
+  assert.strictEqual(c.points, 2);
+  assert.deepStrictEqual(c.sansGps.map(o => o.ref), ['C4']);
+  assert.match(c.kml, /2\. A &amp; &lt;B&gt; - 8 500 FCFA/);
+  assert.match(c.kml, /<coordinates>13\.362241,9\.312157<\/coordinates>/);
+  assert.match(c.kml, /1\. A &amp; &lt;B&gt; - montant à vérifier/);
+  assert.deepStrictEqual(c.fiches.map(f => f.couleur), ['red', 'orange']);
+  assert.match(c.fiches[1].texte, /COLIS 2 SUR 2[\s\S]*Reste à encaisser : <b>3 000 FCFA/);
+  assert.match(c.fiches[1].texte, /tel:\+237600000000/);
+  assert.ok(!c.fiches[1].texte.includes('<B>'));
+});
+
+test('carte du jour : un livreur ne reçoit que ses livraisons', async t => {
+  const { sendDeliveryMap, keyboardAction, persistentKeyboard } = bot._test;
+  const { [ORDER]: o } = records;
+  const cmd = (id, livreur, ref) => ({ id, fields: { ...o.fields, fldBr8SDbD4CXJit6: ref, fld6Bp9v43cYNxI95: livreur, fldIasbMvAEakke08: 'GPS : https://www.google.com/maps?q=9.31,13.36 (±20 m)\nX', fldsy09l8dHsLXZIx: [ref === 'REF-A' ? '611111111' : '622222222'] } });
+  process.env.TELEGRAM_LIVRAISON_BOT_TOKEN = 'test';
+  const envois = [];
+  t.mock.method(global, 'fetch', async (url, options = {}) => {
+    if (String(url).includes('api.telegram.org')) { envois.push([String(url).split('/').pop(), options.body]); return reply(200, { ok: true, result: {} }); }
+    return reply(200, { records: String(url).includes('tblXE4ct4uX24SKDi') ? [cmd('recA', 'Alifa', 'REF-A'), cmd('recB', 'Abacar', 'REF-B')] : [{ id: DELIVERY, fields: { [STATUT_FICHE]: 'En attente' } }] });
+  });
+  const livreur = name => ({ role: 'livreur', name, perms: new Set(['livraisons']) });
+  await sendDeliveryMap(1, livreur('Alifa'));
+  const kml = await envois[0][1].get('document').text();
+  assert.strictEqual(envois[0][0], 'sendDocument');
+  assert.ok(kml.includes('REF-A') && !kml.includes('REF-B') && !kml.includes('622222222'));
+  await sendDeliveryMap(1, { role: 'owner', name: '' });
+  assert.match(await envois[1][1].get('document').text(), /REF-A[\s\S]*REF-B/);
+  await sendDeliveryMap(1, livreur('Ahidjo'));
+  assert.match(envois[2][1], /ne t’est attribuée/);
+  assert.strictEqual(keyboardAction('🗺️ Carte du jour'), 'carte');
+  assert.match(JSON.stringify(persistentKeyboard(livreur('Alifa'))), /Carte du jour/);
+});

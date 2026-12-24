@@ -5,7 +5,7 @@ const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 
 const FILES = [
-  'server.js', 'lib/telegram-boutons.js', 'lib/negociation.js',
+  'server.js', 'lib/telegram-boutons.js', 'lib/negociation.js', 'lib/carte-livraisons.js',
   'netlify/functions/negociation.js', 'netlify/functions/orders.js', 'netlify/functions/documents.js',
   'netlify/functions/compta.js', 'netlify/functions/admin.js', 'netlify/functions/livraison.js',
   'bots/NordShop_Compta/bot-comptable.js', 'bots/NordShop_Admin/bot-admin.js', 'bots/NordShop_Livraison/bot-livraison.js',

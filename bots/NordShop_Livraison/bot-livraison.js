@@ -393,6 +393,10 @@ function rememberTelegramUpdate(update) {
 // callback_data : t:Nom = tout cocher un livreur · s:rec = cocher/décocher · g:rec = partir (une commande) · k:rec = livré · L:g = partir avec la sélection · L:u = actualiser
 const BOARD_MAX_A = 20;   // lignes affichées « à envoyer » (3 boutons chacune : cocher, fiche, partir)
 const BOARD_MAX_B = 15;   // lignes affichées « en cours » (2 lignes de 1 bouton : fiche + encaissement) -> 3×20 + 2×15 + ~6 = 96 boutons (< 100)
+const ORDER_GPS_FIELD = process.env.AIRTABLE_GPS_FIELD || 'fldTrezEDwCoqcZJw'; // COMMANDES : « Position GPS » (facultatif)
+const ORDER_PAID_FIELD = 'fldlj481IcpY0R7F7';      // COMMANDES : « Paiements confirmés (FCFA) »
+const ORDER_CREATED_FIELD = 'fldoUHwG5tNkyP7Wy';   // COMMANDES : « Créé le (Make) »
+const ORDER_ARTICLES_FIELD = 'fld8muWb0gfEeQJ2l';  // COMMANDES : « Produits et quantités (Lookup) »
 const ORDER_LIVREUR_FIELD = 'fld6Bp9v43cYNxI95';   // COMMANDES : colonne « Livreur » (26e champ) : Abacar / Alifa / Ahidjo / Aucun
 const BOARD_ORDER_STATUS_NAME = 'Statut commande'; // nom exact de COMMANDES.fldcLnBwBFdhhVpOA, utilisé seulement dans filterByFormula
 const sameName = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
@@ -467,6 +471,7 @@ const BUTTON_LABELS = {
   livraisonsToutes: '🚚 Toutes les livraisons',
   remise: '💸 Argent à remettre à Ahidjo',
   fiches: '📄 Fiches de livraison',
+  carte: '🗺️ Carte du jour',
   actualiser: '🔄 Actualiser',
   actualiserPreparation: '🔄 Actualiser la préparation',
   actualiserLivraisons: '🔄 Actualiser'
@@ -482,7 +487,7 @@ function renderMenu(actor) {
   if (can(actor, 'regroupement')) buttons.push({ text: BUTTON_LABELS.regroupement, callback_data: 'm:regroupement' });
   if (can(actor, 'stock_bas')) buttons.push({ text: BUTTON_LABELS.stock_bas, callback_data: 'm:stock_bas' });
   if (can(actor, 'livraisons') || seesAll(actor)) buttons.push({ text: BUTTON_LABELS.remise, callback_data: 'm:remise' });
-  if (can(actor, 'livraisons') || can(actor, 'preparation')) buttons.push({ text: BUTTON_LABELS.fiches, callback_data: 'm:fiches' });
+  if (can(actor, 'livraisons') || can(actor, 'preparation')) buttons.push({ text: BUTTON_LABELS.fiches, callback_data: 'm:fiches' }, { text: BUTTON_LABELS.carte, callback_data: 'm:carte' });
   if (can(actor, 'recherche')) buttons.push({ text: BUTTON_LABELS.recherche, callback_data: 'm:recherche_produit' });
   if (can(actor, 'bilan')) buttons.push({ text: BUTTON_LABELS.bilan, callback_data: 'm:bilan' });
   buttons.push({ text: BUTTON_LABELS.actualiser, callback_data: 'm:actualiser' });
@@ -505,7 +510,7 @@ function persistentKeyboard(actor) {
   if (can(actor, 'regroupement')) parts.push({ text: BUTTON_LABELS.regroupement });
   if (can(actor, 'stock_bas')) parts.push({ text: BUTTON_LABELS.stock_bas });
   if (can(actor, 'livraisons') || seesAll(actor)) parts.push({ text: BUTTON_LABELS.remise });
-  if (can(actor, 'livraisons') || can(actor, 'preparation')) parts.push({ text: BUTTON_LABELS.fiches });
+  if (can(actor, 'livraisons') || can(actor, 'preparation')) parts.push({ text: BUTTON_LABELS.fiches }, { text: BUTTON_LABELS.carte });
   if (can(actor, 'recherche')) parts.push({ text: BUTTON_LABELS.recherche });
   if (can(actor, 'bilan')) parts.push({ text: BUTTON_LABELS.bilan });
   parts.push({ text: BUTTON_LABELS.actualiser });
@@ -543,6 +548,7 @@ function keyboardAction(text) {
   if (/^(mes|toutes les) livraisons$/.test(plain)) return 'livraisons';
   if (/^argent à remettre à ahidjo$/.test(plain)) return 'remise';
   if (/^fiches? de livraison$/.test(plain)) return 'fiches';
+  if (/^carte( du jour)?$/.test(plain)) return 'carte';
   if (/^actualiser$/.test(plain)) return 'actualiser';
   return '';
 }
@@ -778,6 +784,17 @@ async function loadDeliveryBoard() {
     livreur: selectName(record.fields?.[ORDER_LIVREUR_FIELD]) || 'Aucun',
     orderStatus: selectName(record.fields?.[F.orderStatus]),
     amountDue: amountDueFromOrder(record.fields),
+    phone: asTextList(record.fields?.[F.orderClientPhone])[0] || '',
+    address: String(record.fields?.[F.address] || ''),
+    gps: record.fields?.[ORDER_GPS_FIELD] || '',
+    articles: asTextList(record.fields?.[ORDER_ARTICLES_FIELD]),
+    reception: selectName(record.fields?.[F.reception]),
+    clientId: String(firstOf(record.fields?.[F.linkedClient]) || ''),
+    total: record.fields?.[F.orderTotal] ?? null,
+    frais: Number(record.fields?.[F.deliveryFee]) || 0,
+    paye: Number(record.fields?.[ORDER_PAID_FIELD]) || 0,
+    paiement: selectName(record.fields?.[F.paymentMethod]),
+    createdAt: record.fields?.[ORDER_CREATED_FIELD] || record.createdTime || '',
     delivStatus: ''
   })).sort((a, b) => a.date.localeCompare(b.date));
 
@@ -1399,6 +1416,48 @@ async function sendSlipBoard(chatId, actor, threadId) {
   }
 }
 
+// Bouton « 🗺️ Carte du jour » : fichier KML à ouvrir avec MAPS.ME (carte hors ligne). Chacun reçoit seulement ses livraisons.
+async function sendDeliveryMap(chatId, actor, threadId) {
+  const topic = threadId ? { message_thread_id: threadId } : {};
+  try {
+    const board = boardFor(await loadDeliveryBoard(), actor);
+    const items = board.items.filter(item => ['En attente', 'En cours de livraison', ''].includes(item.delivStatus));
+    // Ville et WhatsApp viennent de la fiche client ; sans eux, la carte part quand même.
+    const clients = new Map();
+    const clientIds = [...new Set(items.map(item => item.clientId).filter(id => /^rec\w+$/.test(id)))];
+    for (const part of chunkOf(clientIds, 30)) {
+      await listAirtableRecords(TABLES.clients, `OR(${part.map(id => `RECORD_ID()='${id}'`).join(',')})`)
+        .then(list => list.forEach(record => clients.set(record.id, record.fields || {})))
+        .catch(error => console.warn('[LIVRAISON] Carte, fiches clients :', error.message));
+    }
+    const carte = require('../../lib/carte-livraisons').carteLivraisons(items.map(item => ({
+      ...item, date: item.createdAt, ville: clean(clients.get(item.clientId)?.[F.clientCity], 80), whatsapp: clean(clients.get(item.clientId)?.[F.clientWhatsApp], 30)
+    })));
+    const manquantes = carte.sansGps.length
+      ? ['', `📍 Sans position GPS (${carte.sansGps.length}), absentes de la carte :`,
+        ...carte.sansGps.slice(0, 20).map(o => `• ${o.ref} — ${o.client}${o.phone ? ` · ${o.phone}` : ''}${o.repere ? ` · ${clean(o.repere, 80)}` : ''}`),
+        ...(carte.sansGps.length > 20 ? [`… et ${carte.sansGps.length - 20} autre(s) : voir « ${BUTTON_LABELS.fiches} ».`] : [])]
+      : [];
+    if (!carte.points) {
+      const vide = items.length ? '🗺️ Aucune livraison avec position GPS pour le moment.'
+        : seesAll(actor) ? '🗺️ Aucune commande en préparation ou en cours de livraison.' : '🗺️ Aucune livraison ne t’est attribuée pour le moment.';
+      await telegram('sendMessage', { chat_id: chatId, text: [vide, ...manquantes].join('\n').slice(0, 3900), ...topic });
+      return;
+    }
+    const form = new FormData();
+    form.append('chat_id', String(chatId));
+    if (threadId) form.append('message_thread_id', String(threadId));
+    form.append('caption', [`🗺️ Carte du jour : ${carte.points} point${carte.points > 1 ? 's' : ''} à livrer`,
+      'Ouvre le fichier et choisis MAPS.ME.', '🔴 en cours · 🟠 à livrer, argent à encaisser', '🟢 à livrer, rien à encaisser · 🟣 montant à vérifier', 'Avant une nouvelle carte, supprime l’ancienne liste dans MAPS.ME.'].join('\n'));
+    form.append('document', new Blob([carte.kml], { type: 'application/vnd.google-earth.kml+xml' }), carte.nomFichier);
+    await telegram('sendDocument', null, form);
+    if (manquantes.length) await telegram('sendMessage', { chat_id: chatId, text: manquantes.slice(1).join('\n').slice(0, 3900), ...topic });
+  } catch (error) {
+    console.error('[LIVRAISON] Carte du jour :', error.message);
+    await telegram('sendMessage', { chat_id: chatId, text: `⚠️ Carte indisponible (${clean(error.message, 160)}). Réessaie dans un instant.`, ...topic }).catch(() => {});
+  }
+}
+
 // Bouton « 📄 Fiche » : génère la fiche de livraison à jour (avec le lien GPS cliquable du client) et l'envoie en PDF.
 // Un livreur ne peut recevoir que les fiches de SES commandes ; le propriétaire / « livraisons_toutes » les voit toutes.
 const escapeHtml = value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1595,6 +1654,9 @@ async function processTelegramWebhook(event) {
         } else if (kbAction === 'fiches') {
           if (can(actor, 'livraisons') || can(actor, 'preparation')) await sendSlipBoard(chat, actor, threadId);
           else await telegram('sendMessage', { chat_id: chat, text: 'Cette partie ne t’est pas attribuée.' });
+        } else if (kbAction === 'carte') {
+          if (can(actor, 'livraisons') || can(actor, 'preparation')) await sendDeliveryMap(chat, actor, threadId);
+          else await telegram('sendMessage', { chat_id: chat, text: 'Cette partie ne t’est pas attribuée.' });
         } else if (!can(actor, kbAction)) {
           await telegram('sendMessage', { chat_id: chat, text: 'Cette partie ne t’est pas attribuée.' });
         } else if (kbAction === 'paiements') await commercial().sendPaymentBoard(chat, actor, threadId);
@@ -1656,12 +1718,12 @@ async function processTelegramWebhook(event) {
     await commercial().handlePaymentCallback(callback, ack, paymentButton[1], paymentButton[2], actor);
     return json(200, { ok: true });
   }
-  const menuClick = /^m:(paiements|encaissement|regroupement|stock_bas|recherche_produit|bilan|preparation|livraisons|remise|fiches|actualiser)$/.exec(data);
+  const menuClick = /^m:(paiements|encaissement|regroupement|stock_bas|recherche_produit|bilan|preparation|livraisons|remise|fiches|carte|actualiser)$/.exec(data);
   if (menuClick) { // bouton du /menu : ouvre la partie demandée si elle est attribuée à la personne
     const part = menuClick[1];
     const chatId = callback.message?.chat?.id;
     const threadId = callback.message?.is_topic_message ? callback.message.message_thread_id : undefined;
-    const permission = part === 'actualiser' ? '' : part === 'fiches' ? '' : part === 'remise' ? 'livraisons' : part === 'recherche_produit' ? 'recherche' : part;
+    const permission = part === 'actualiser' ? '' : part === 'fiches' || part === 'carte' ? '' : part === 'remise' ? 'livraisons' : part === 'recherche_produit' ? 'recherche' : part;
     if (permission && !can(actor, permission)) {
       await ack({ callback_query_id: callback.id, text: 'Cette partie ne t’est pas attribuée.', show_alert: true });
     } else {
@@ -1676,6 +1738,7 @@ async function processTelegramWebhook(event) {
       else if (part === 'livraisons') await sendDeliveryBoard(chatId, actor, threadId);
       else if (part === 'remise') await sendHandoverBoard(chatId, actor, threadId);
       else if (part === 'fiches') { if (can(actor, 'livraisons') || can(actor, 'preparation')) await sendSlipBoard(chatId, actor, threadId); else await telegram('sendMessage', { chat_id: chatId, text: 'Cette partie ne t’est pas attribuée.' }); }
+      else if (part === 'carte') { if (can(actor, 'livraisons') || can(actor, 'preparation')) await sendDeliveryMap(chatId, actor, threadId); else await telegram('sendMessage', { chat_id: chatId, text: 'Cette partie ne t’est pas attribuée.' }); }
       else if (part === 'actualiser') { airtableCache.clearAll(); const menu = renderMenu(actor); await telegram('sendMessage', { chat_id: chatId, text: '🔄 Menu actualisé.\n' + menu.text, reply_markup: menu.markup }); }
     }
     return json(200, { ok: true });
@@ -1742,4 +1805,4 @@ exports.handler = async event => {
 };
 exports.announceConfirmedOrder = announceConfirmedOrder;
 exports.isConfigured = isConfigured;
-exports._test = { setOrderAndDeliveryInTransit, finalizeDeliveryCollection }; // tests/corrections.test.js
+exports._test = { sendDeliveryMap, persistentKeyboard, keyboardAction, setOrderAndDeliveryInTransit, finalizeDeliveryCollection }; // tests/corrections.test.js

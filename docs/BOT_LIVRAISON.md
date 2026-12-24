@@ -32,3 +32,7 @@ Module partagé `lib/airtable-cache.js` : listes gardées 60 s (catalogue produi
 - **Menu flottant** : le bouton « Menu » de Telegram, à gauche du champ de saisie, liste les commandes. Il est enregistré automatiquement au premier message reçu après chaque démarrage du site (`setMyCommands` + `setChatMenuButton`), rien à configurer.
 - Les menus à boutons sous les messages (inline) restent disponibles.
 - Limite de Telegram : l'utilisateur peut toujours replier le clavier avec l'icône en forme de carré dans le champ de saisie ; un bot ne peut pas l'en empêcher. Un seul `/start` le ré-affiche.
+
+## Carte du jour (MAPS.ME)
+
+Bouton « 🗺️ Carte du jour » : envoie un fichier KML des commandes « En préparation » et « En cours de livraison » ayant une position GPS (`lib/carte-livraisons.js`). Un livreur ne reçoit que les commandes dont la colonne « Responsable actuel » (COMMANDES) porte son nom. Les commandes sans position sont listées dans un message séparé.
