@@ -230,3 +230,16 @@ html.ns-dark body.ns-suivi .track-form-wrap input:not(#a#b#c#d#e#f#g#h#i#j#k#l#m
 
 html body.ns-suivi.ns-cherche #selected-order:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){display:none!important}
 html.ns-dark body #ns-tabbar :is(a,button):not(.on):not([aria-current]):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o),html.ns-dark body #ns-tabbar :is(a,button):not(.on):not([aria-current]) :is(span,svg):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){color:#e9e3dc!important;opacity:1!important}
+
+/* Ordinateur : le menu du haut reste sous l'en-tête ; la colonne des rayons s'arrête à sa ligne. */
+@media (min-width:900px){
+ html body #es#es>.ux-chips:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){position:sticky!important;top:var(--ns-head-h,96px)!important;z-index:45;margin-left:calc(-1 * var(--ns-side))!important;margin-right:0!important;width:calc(100% + var(--ns-side))!important;max-width:none!important;background:#f3efea!important}
+ html.ns-dark body #es#es>.ux-chips:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){background:#121316!important}
+ html body #es#es :is(section,#boutique,#contact,#es-offres){scroll-margin-top:160px}
+}
+@media (min-width:900px){
+ html.ns-dark body #es#es>.ux-chips a:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n),html.ns-dark body #es#es .es-head .ux-gear:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n),html.ns-dark body #es#es .es-search svg:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#e9e3dc!important}
+ html.ns-dark body #es#es .es-head .ux-gear:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){border-color:#8a837d!important}
+ html.ns-dark body #es#es .es-search button:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#e9e3dc!important}
+ html.ns-dark body #es#es>.ux-chips:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){border-bottom-color:#55524e!important}
+}

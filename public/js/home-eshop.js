@@ -130,7 +130,7 @@
     if (view === 'best') { list = list.filter(function (p) { return p.bestRank; }).sort(function (a, b) { return a.bestRank - b.bestRank; }); none = '<p class="es-empty">Le classement apparaîtra après les premières ventes.</p>'; }
     if (view === 'new') { list = list.slice().sort(function (a, b) { return (b.added || 0) - (a.added || 0); }).slice(0, 8); }
     $('#es-all').innerHTML = list.map(card).join('') || none;
-    $('#es-h').textContent = low ? (hasOffers() ? 'Offres en cours' : 'Offres limitées') : view === 'best' ? 'Meilleures ventes' : view === 'new' ? 'Nouveautés' : 'Tous les produits';
+    $('#es-h').textContent = low ? (hasOffers() ? 'Offres en cours' : 'Offres limitées') : view === 'best' ? 'Meilleures ventes' : view === 'new' ? 'Nouveautés' : cat !== 'all' ? cat : 'Tous les produits';
     $('#es-cat-label').textContent = cat === 'all' ? 'Toutes les catégories' : cat;
   }
   var offresOuvertes = false;
@@ -205,12 +205,14 @@
     if (side) side.innerHTML = '<h3>Rayons</h3>' + [['all', 'Tous les produits', P.length]].concat(cats.map(function (c) { return [c, c, P.filter(function (p) { return p.category === c; }).length]; })).map(function (x) { return '<button type="button" data-cat="' + esc(x[0]) + '" aria-pressed="' + (on === x[0]) + '"><span>' + esc(x[1]) + '</span><small>' + x[2] + '</small></button>'; }).join('') +
       '<h3>Sélections</h3>' + (hasOffers() ? [['low', 'Offres']] : []).concat([['new', 'Nouveautés'], ['best', 'Meilleures ventes']]).map(function (x) { return '<button type="button" data-go="' + x[0] + '" aria-pressed="' + (on === x[0]) + '"><span>' + x[1] + '</span></button>'; }).join('');
   }
-  // La colonne fixe des rayons commence juste sous l'en-tête, qu'on soit en haut de page ou non.
+  // La colonne fixe des rayons commence juste sous la ligne du menu, qu'on soit en haut de page ou non.
   function placeSide() {
-    var head = $('.es-head'), es = $('#es');
-    if (head && es) es.style.setProperty('--ns-side-top', Math.max(0, head.getBoundingClientRect().bottom) + 'px');
+    var head = $('.es-head'), nav = $('.ux-chips'), es = $('#es');
+    if (!head || !nav || !es) return;
+    es.style.setProperty('--ns-head-h', head.offsetHeight + 'px');
+    es.style.setProperty('--ns-side-top', Math.max(0, nav.getBoundingClientRect().bottom) + 'px');
   }
-  addEventListener('scroll', placeSide, { passive: true });
+  document.addEventListener('scroll', placeSide, { passive: true, capture: true });
   addEventListener('resize', placeSide);
   function render() {
     setTimeout(placeSide, 0);
