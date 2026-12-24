@@ -77,37 +77,52 @@
   }
 
   // ── Actions ──
-  // Itinéraire : MAPS.ME demande le point de départ, donc on lit d'abord la position du téléphone.
-  // Android : lien documenté dlink.maps.me, envoyé à l'application MAPS.ME ; si elle est absente, Google Maps s'ouvre. iPhone : mapsme://
-  var MODES = [['vehicle', 'Moto / voiture', 'driving'], ['pedestrian', 'À pied', 'walking']];
+  // Ouvrir une application de guidage. Android : lien « intent » adressé à l'application choisie (sinon, page de secours).
+  // MAPS.ME n'accepte plus les liens d'itinéraire sur Android : on lui envoie le point (geo:), le livreur touche « Itinéraire ».
+  // Organic Maps (mêmes cartes hors ligne, gratuit) accepte l'itinéraire complet : départ, arrivée, mode.
+  var MODES = [['vehicle', 'Moto / voiture', 'driving', 'd'], ['pedestrian', 'À pied', 'walking', 'w']];
   var ANDROID = /Android/i.test(navigator.userAgent), IPHONE = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-  function google(a, mode) { return 'https://www.google.com/maps/dir/?api=1&destination=' + a.lat + ',' + a.lng + '&travelmode=' + (mode || MODES[0])[2] + '&dir_action=navigate'; }
-  function mapsme(a, mode, ici) {
-    var chemin = ici ? 'route?sll=' + ici.lat + ',' + ici.lng + '&saddr=' + encodeURIComponent('Ma position') + '&dll=' + a.lat + ',' + a.lng + '&daddr=' + encodeURIComponent(a.client) + '&type=' + mode[0]
-      : 'map?v=1&ll=' + a.lat + ',' + a.lng + '&n=' + encodeURIComponent(a.client);
-    if (!ANDROID) return 'mapsme://' + chemin;
-    return 'intent://' + (ici ? 'dlink.maps.me/' : '') + chemin + '#Intent;scheme=' + (ici ? 'https' : 'mapsme') + ';package=com.mapswithme.maps.pro;S.browser_fallback_url=' + encodeURIComponent(google(a, mode)) + ';end';
+  var INTEGRE = Boolean(window.TelegramWebview || window.TelegramWebviewProxy) || /; wv\)|FBAN|FBAV|Instagram|WhatsApp|Telegram/i.test(navigator.userAgent);
+  function intent(corps, schema, paquet, secours) { return 'intent:' + corps + '#Intent;scheme=' + schema + ';package=' + paquet + ';S.browser_fallback_url=' + encodeURIComponent(secours) + ';end'; }
+  function magasin(paquet) { return 'https://play.google.com/store/apps/details?id=' + paquet; }
+  function googleWeb(a, mode) { return 'https://www.google.com/maps/dir/?api=1&destination=' + a.lat + ',' + a.lng + '&travelmode=' + mode[2] + '&dir_action=navigate'; }
+  function google(a, mode) { return ANDROID ? intent('q=' + a.lat + ',' + a.lng + '&mode=' + mode[3], 'google.navigation', 'com.google.android.apps.maps', googleWeb(a, mode)) : googleWeb(a, mode); }
+  function mapsme(a) {
+    var p = a.lat + ',' + a.lng, nom = encodeURIComponent(a.client.replace(/[()]/g, ' '));
+    return ANDROID ? intent(p + '?q=' + p + '(' + nom + ')', 'geo', 'com.mapswithme.maps.pro', magasin('com.mapswithme.maps.pro')) : 'mapsme://map?v=1&ll=' + p + '&n=' + nom;
+  }
+  function organic(a, mode, ici) {
+    var fin = a.lat + ',' + a.lng, nom = encodeURIComponent(a.client);
+    var corps = ici ? '//route?sll=' + ici.lat + ',' + ici.lng + '&saddr=' + encodeURIComponent('Ma position') + '&dll=' + fin + '&daddr=' + nom + '&type=' + mode[0] : '//map?v=1&ll=' + fin + '&n=' + nom;
+    return ANDROID ? intent(corps, 'om', 'app.organicmaps', magasin('app.organicmaps')) : 'om:' + corps;
+  }
+  function copier(texte, bouton) {
+    function ok() { bouton.textContent = 'Copié : ' + texte; }
+    function manuel() { var t = h('textarea', { readonly: true, style: 'position:fixed;opacity:0' }); t.value = texte; bouton.parentNode.appendChild(t); t.select(); var r = false; try { r = document.execCommand('copy'); } catch (e) {} t.remove(); if (r) ok(); else bouton.textContent = texte; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(ok, manuel); else manuel();
   }
   function metres(a, b) { var d = dist(a, b) * 111195; return d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(d < 10000 ? 1 : 0).replace('.', ',') + ' km'; }
   function itineraire(a) {
     var mode = MODES.filter(function (m) { return m[0] === lire('ns_tournee_mode'); })[0] || MODES[0], ici = null, echec = '', dlg = h('dialog', { class: 'feuille', 'aria-label': 'Itinéraire vers ' + a.client });
     function fermer() { dlg.close(); }
     function peindreFeuille() {
-      var pret = ici || echec;
+      var tel = ANDROID || IPHONE;
+      function choix(classe, href, titre, aide) { return h('a', { class: 'b ' + classe, href: href, rel: 'noopener' }, h('span', {}, titre, h('small', {}, aide))); }
       dlg.replaceChildren.apply(dlg, [h('div', { class: 'l1' }, h('div', { class: 't' }, h('h2', {}, 'Aller chez ' + a.client), h('p', {}, lieu(a) + (ici ? ' · à ' + metres(ici, a) + ' à vol d’oiseau' : ''))), h('button', { class: 'ic', type: 'button', 'aria-label': 'Fermer', onclick: fermer }, '✕')),
+        INTEGRE && h('div', { class: 'avis' }, 'Cette page est ouverte dans une autre application, qui peut bloquer les cartes. Ouvre-la dans Chrome : menu ⋮, puis « Ouvrir dans le navigateur ».'),
         h('div', { class: 'modes' }, MODES.map(function (m) { return h('button', { type: 'button', 'aria-pressed': String(m === mode), onclick: function () { mode = m; ecrire('ns_tournee_mode', m[0]); peindreFeuille(); } }, m[1]); })),
-        echec && h('div', { class: 'avis' }, echec),
-        !ANDROID && !IPHONE ? h('div', { class: 'avis' }, 'MAPS.ME s’ouvre depuis le téléphone du livreur.')
-          : pret ? h('a', { class: 'b fort', href: mapsme(a, mode, ici) }, ic('aller'), ici ? 'Itinéraire dans MAPS.ME' : 'Voir le point dans MAPS.ME') : h('button', { class: 'b fort', disabled: true }, 'Recherche de ta position…'),
-        h('a', { class: 'b', style: 'margin-top:10px', href: google(a, mode), rel: 'noopener' }, 'Google Maps (avec réseau)'),
-        ici && (ANDROID || IPHONE) && h('p', { class: 'aide' }, 'Dans MAPS.ME, appuie ensuite sur « Démarrer ».')].filter(Boolean));
+        h('div', { class: 'applis' },
+          tel && choix('fort', mapsme(a), 'MAPS.ME', 'Sans réseau · puis « Itinéraire » et « Démarrer »'),
+          choix('', google(a, mode), 'Google Maps', 'Avec réseau · guidage direct'),
+          tel && choix('', organic(a, mode, ici), 'Organic Maps', 'Sans réseau · ' + (ici ? 'chemin déjà tracé' : echec ? 'point seulement, active le GPS' : 'recherche de ta position…'))),
+        h('button', { class: 'lien', type: 'button', onclick: function () { copier(a.lat + ', ' + a.lng, this); } }, 'Rien ne s’ouvre ? Copier la position')].filter(Boolean));
     }
     function trouve(p) { ici = { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6) }; echec = ''; if (dlg.open) peindreFeuille(); }
     peindreFeuille(); document.body.appendChild(dlg);
     dlg.addEventListener('close', function () { dlg.remove(); });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) fermer(); });
     dlg.showModal();
-    var rate = function (e) { echec = e && e.code === 1 ? 'Position refusée : autorise la localisation pour ce site, sinon MAPS.ME montre seulement le point.' : 'Position introuvable : active le GPS du téléphone, sinon MAPS.ME montre seulement le point.'; if (dlg.open) peindreFeuille(); };
+    var rate = function () { echec = '1'; if (dlg.open) peindreFeuille(); };
     if (navigator.geolocation) navigator.geolocation.getCurrentPosition(trouve, rate, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 }); else rate();
   }
   function appeler(a) { return a.tel ? h('a', { class: 'b', href: 'tel:+' + a.tel }, ic('tel'), 'Appeler') : h('button', { class: 'b', disabled: true }, 'Pas de numéro'); }
@@ -168,7 +183,7 @@
       aller(a, 'Itinéraire'),
       a.lat === null ? h('div', { class: 'avis' }, 'Pas de position GPS : appelle le client pour trouver l’adresse.') : flou && h('div', { class: 'avis' }, a.precision ? 'Position approximative (' + a.precision + ' m) : appelle avant de partir.' : 'Position imprécise : appelle avant de partir.'),
       h('section', { class: 'bloc' }, h('h2', {}, 'Lieu'), h('p', {}, lieu(a)), a.repere && a.ville && norm(a.ville) !== norm(a.repere) && h('p', { style: 'font-size:15px' }, a.ville),
-        a.lat !== null && h('p', { style: 'font-size:15px;margin-top:6px' }, h('a', { href: google(a), rel: 'noopener' }, 'Ouvrir dans Google Maps'))),
+        a.lat !== null && h('p', { style: 'font-size:15px;margin-top:6px' }, h('a', { href: 'https://www.google.com/maps/search/?api=1&query=' + a.lat + ',' + a.lng, rel: 'noopener' }, 'Voir sur Google Maps'))),
       a.colis.map(function (c, i) {
         return h('section', { class: 'bloc' }, h('h2', {}, (plusieurs ? 'Colis ' + (i + 1) + ' sur ' + a.colis.length : 'À remettre') + (c.remise ? ' · ' + c.remise : '')),
           h('ul', {}, c.articles.map(function (t) { var m = /^(.*?)\s*×\s*(\d+)$/.exec(t); return h('li', {}, h('span', {}, m ? m[1] : t), h('span', {}, m ? '× ' + m[2] : '')); }), plusieurs && h('li', {}, h('span', {}, 'À encaisser'), h('span', {}, c.du === null ? 'À vérifier' : argent(c.du)))),
