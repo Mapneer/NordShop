@@ -150,6 +150,16 @@ async function runNegociation(req, res, next) {
   }
 }
 
+// Page équipe « Ma tournée » (/tournee) : lecture seule, réservée à l'équipe.
+async function runTournee(req, res, next) {
+  try {
+    const result = await require('./netlify/functions/tournee').handler({
+      httpMethod: req.method, headers: req.headers, body: req.body === undefined ? undefined : JSON.stringify(req.body)
+    });
+    res.status(result.statusCode).set(result.headers).send(result.body);
+  } catch (error) { next(error); }
+}
+
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.get('/api/products', runFunction);
 app.get('/api/catalogue', runFunction);
@@ -157,6 +167,8 @@ app.get('/api/negociation', runNegociation);
 app.post('/api/negociation', runNegociation);
 app.post('/api/negociation-admin', runNegociation);
 app.get('/negociations', (_req, res) => { res.setHeader('X-Robots-Tag', 'noindex'); res.sendFile(path.join(__dirname, 'public', 'negociations.html')); });
+app.post('/api/tournee', runTournee);
+app.get('/tournee', (_req, res) => { res.setHeader('X-Robots-Tag', 'noindex'); res.setHeader('Cache-Control', 'no-cache'); res.sendFile(path.join(__dirname, 'public', 'tournee.html')); });
 app.get('/mon-espace', (_req, res) => { res.setHeader('X-Robots-Tag', 'noindex'); res.sendFile(path.join(__dirname, 'public', 'mon-espace.html')); });
 app.get('/suivi', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'suivi.html')));
 // Référencement (lib/seo.js) : le serveur écrit titre, description et données produit avant d'envoyer la page.

@@ -164,3 +164,27 @@ test('carte du jour : un livreur ne reçoit que ses livraisons', async t => {
   assert.strictEqual(keyboardAction('🗺️ Carte du jour'), 'carte');
   assert.match(JSON.stringify(persistentKeyboard(livreur('Alifa'))), /Carte du jour/);
 });
+
+test('page /tournee : mot de passe obligatoire, session séparée des négociations', async t => {
+  const { handler } = require('../netlify/functions/tournee');
+  const post = (body, token) => handler({ httpMethod: 'POST', headers: { authorization: token ? `Bearer ${token}` : '' }, body: JSON.stringify(body) }).then(r => ({ ...JSON.parse(r.body), code: r.statusCode }));
+  assert.strictEqual((await post({ action: 'liste' })).code, 503);
+  process.env.NEGO_ADMIN_PASSWORD = 'equipe-test'; process.env.TOURNEE_PASSWORD = 'livreur-test';
+  t.after(() => { delete process.env.NEGO_ADMIN_PASSWORD; delete process.env.TOURNEE_PASSWORD; });
+  assert.strictEqual((await post({ action: 'liste' })).code, 401);
+  assert.strictEqual((await post({ action: 'liste' }, 'abc.def')).code, 401);
+  assert.strictEqual((await post({ action: 'login', who: 'Alifa', password: 'faux' })).code, 401);
+  assert.strictEqual((await post({ action: 'login', who: 'Alifa' })).code, 401);
+  const { token } = await post({ action: 'login', who: 'Alifa', password: 'livreur-test' });
+  assert.strictEqual(nego.readSession(token), null); // le mot de passe livreur n'ouvre pas les négociations (prix planchers)
+  const liste = await post({ action: 'liste' }, token);
+  assert.strictEqual(liste.code, 200); assert.ok(Array.isArray(liste.arrets)); assert.strictEqual(liste.equipe, false);
+  assert.strictEqual((await post({ action: 'liste' }, nego.issueSession('Salim'))).equipe, true);
+});
+
+test('page /tournee : ordre de proche en proche, sans GPS à la fin', () => {
+  const { arretsTournee } = require('../lib/carte-livraisons');
+  const o = (ref, lat, etat = 'En préparation') => ({ ref, client: ref, phone: ref.replace(/\D/g, '').padStart(9, '6'), amountDue: 1000, orderStatus: etat, address: lat ? `GPS : https://www.google.com/maps?q=${lat},13.36 (±20 m)` : 'Marché' });
+  const l = arretsTournee([o('A1', ''), o('B2', '9.300001'), o('C3', '9.400001'), o('D4', '9.310001'), o('E5', '9.390001', 'En cours de livraison')]);
+  assert.deepStrictEqual(l.map(a => a.client), ['E5', 'C3', 'D4', 'B2', 'A1']);
+});

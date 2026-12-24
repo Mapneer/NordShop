@@ -189,3 +189,5 @@ html.ns-dark .mb.vendeur,html.ns-dark .mb.vendeur.t-Contre-offre{background:#2d2
 .sh-box{border-top:3px solid var(--gold)}
 .sh-box h2{font-weight:500!important}
 .toast{background:#1e1b18}
+
+a.ib{display:grid;place-items:center;text-decoration:none}

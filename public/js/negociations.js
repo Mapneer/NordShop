@@ -101,7 +101,7 @@
     var flt = h('div', { class: 'flt', role: 'tablist' });
     var items = h('div', { class: 'items' });
     var list = h('section', { class: 'nz-list' },
-      h('header', { class: 'hd' }, h('div', { class: 'tt' }, h('b', { text: 'Négociations' }), h('small', { text: 'Connecté : ' + S.who })), bell, refresh, out), flt, items);
+      h('header', { class: 'hd' }, h('div', { class: 'tt' }, h('b', { text: 'Négociations' }), h('small', { text: 'Connecté : ' + S.who })), h('a', { class: 'ib', href: '/tournee', 'aria-label': 'Livraisons : ma tournée', title: 'Ma tournée', text: '🚚' }), bell, refresh, out), flt, items);
     var detail = h('section', { class: 'nz-detail' }, h('div', { class: 'hint', text: 'Choisis une discussion pour répondre au client.' }));
     var root = h('div', { class: 'nz' }, list, detail);
     app.appendChild(root);

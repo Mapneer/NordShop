@@ -36,3 +36,7 @@ Module partagé `lib/airtable-cache.js` : listes gardées 60 s (catalogue produi
 ## Carte du jour (MAPS.ME)
 
 Bouton « 🗺️ Carte du jour » : envoie un fichier KML des commandes « En préparation » et « En cours de livraison » ayant une position GPS (`lib/carte-livraisons.js`). Un livreur ne reçoit que les commandes dont la colonne « Responsable actuel » (COMMANDES) porte son nom. Les commandes sans position sont listées dans un message séparé.
+
+## Page équipe « Ma tournée » (/tournee)
+
+Liste, carte et fiche des livraisons à faire, en lecture seule (`netlify/functions/tournee.js`, `public/js/tournee.js`). Connexion avec le mot de passe de l'équipe (`NEGO_ADMIN_PASSWORD`) ou, pour les livreurs, avec `TOURNEE_PASSWORD` (facultatif) qui n'ouvre pas `/negociations`. Toute personne connectée voit toutes les livraisons ; le prénom choisit seulement le filtre affiché au départ.

@@ -1416,23 +1416,37 @@ async function sendSlipBoard(chatId, actor, threadId) {
   }
 }
 
+// Livraisons à faire, avec la ville et le WhatsApp de la fiche client : « Carte du jour » et page équipe /tournee.
+async function loadDeliveryStops(actor) {
+  const board = boardFor(await loadDeliveryBoard(), actor);
+  const items = board.items.filter(item => ['En attente', 'En cours de livraison', ''].includes(item.delivStatus));
+  const clients = new Map();
+  const clientIds = [...new Set(items.map(item => item.clientId).filter(id => /^rec\w+$/.test(id)))];
+  for (const part of chunkOf(clientIds, 30)) { // sans ces fiches, la tournée s'affiche quand même
+    await listAirtableRecords(TABLES.clients, `OR(${part.map(id => `RECORD_ID()='${id}'`).join(',')})`)
+      .then(list => list.forEach(record => clients.set(record.id, record.fields || {})))
+      .catch(error => console.warn('[LIVRAISON] Fiches clients de la tournée :', error.message));
+  }
+  return items.map(item => ({
+    ...item, date: item.createdAt, ville: clean(clients.get(item.clientId)?.[F.clientCity], 80), whatsapp: clean(clients.get(item.clientId)?.[F.clientWhatsApp], 30)
+  }));
+}
+// Adresse du bot, pour les boutons de la page équipe (lue une seule fois).
+let botUrl = '';
+async function getBotUrl() {
+  if (!botUrl && process.env.TELEGRAM_LIVRAISON_BOT_TOKEN) {
+    try { const me = await telegram('getMe', {}); if (/^\w+$/.test(me?.username || '')) botUrl = `https://t.me/${me.username}`; }
+    catch (error) { console.warn('[LIVRAISON] Adresse du bot :', error.message); }
+  }
+  return botUrl;
+}
+
 // Bouton « 🗺️ Carte du jour » : fichier KML à ouvrir avec MAPS.ME (carte hors ligne). Chacun reçoit seulement ses livraisons.
 async function sendDeliveryMap(chatId, actor, threadId) {
   const topic = threadId ? { message_thread_id: threadId } : {};
   try {
-    const board = boardFor(await loadDeliveryBoard(), actor);
-    const items = board.items.filter(item => ['En attente', 'En cours de livraison', ''].includes(item.delivStatus));
-    // Ville et WhatsApp viennent de la fiche client ; sans eux, la carte part quand même.
-    const clients = new Map();
-    const clientIds = [...new Set(items.map(item => item.clientId).filter(id => /^rec\w+$/.test(id)))];
-    for (const part of chunkOf(clientIds, 30)) {
-      await listAirtableRecords(TABLES.clients, `OR(${part.map(id => `RECORD_ID()='${id}'`).join(',')})`)
-        .then(list => list.forEach(record => clients.set(record.id, record.fields || {})))
-        .catch(error => console.warn('[LIVRAISON] Carte, fiches clients :', error.message));
-    }
-    const carte = require('../../lib/carte-livraisons').carteLivraisons(items.map(item => ({
-      ...item, date: item.createdAt, ville: clean(clients.get(item.clientId)?.[F.clientCity], 80), whatsapp: clean(clients.get(item.clientId)?.[F.clientWhatsApp], 30)
-    })));
+    const items = await loadDeliveryStops(actor);
+    const carte = require('../../lib/carte-livraisons').carteLivraisons(items);
     const manquantes = carte.sansGps.length
       ? ['', `📍 Sans position GPS (${carte.sansGps.length}), absentes de la carte :`,
         ...carte.sansGps.slice(0, 20).map(o => `• ${o.ref} — ${o.client}${o.phone ? ` · ${o.phone}` : ''}${o.repere ? ` · ${clean(o.repere, 80)}` : ''}`),
@@ -1805,4 +1819,5 @@ exports.handler = async event => {
 };
 exports.announceConfirmedOrder = announceConfirmedOrder;
 exports.isConfigured = isConfigured;
+exports.tournee = { loadDeliveryStops, getBotUrl, clearCache: () => airtableCache.clearAll() };
 exports._test = { sendDeliveryMap, persistentKeyboard, keyboardAction, setOrderAndDeliveryInTransit, finalizeDeliveryCollection }; // tests/corrections.test.js

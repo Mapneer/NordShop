@@ -7,7 +7,7 @@ const path = require('node:path');
 const FILES = [
   'server.js', 'lib/telegram-boutons.js', 'lib/negociation.js', 'lib/carte-livraisons.js',
   'netlify/functions/negociation.js', 'netlify/functions/orders.js', 'netlify/functions/documents.js',
-  'netlify/functions/compta.js', 'netlify/functions/admin.js', 'netlify/functions/livraison.js',
+  'netlify/functions/compta.js', 'netlify/functions/admin.js', 'netlify/functions/livraison.js', 'netlify/functions/tournee.js', 'public/js/tournee.js', 'public/tournee-sw.js',
   'bots/NordShop_Compta/bot-comptable.js', 'bots/NordShop_Admin/bot-admin.js', 'bots/NordShop_Livraison/bot-livraison.js',
   'public/js/order.js', 'public/js/home-eshop.js', 'public/js/footer.js', 'public/js/header-pages.js',
   'public/js/action-grid.js', 'public/js/product.js', 'public/js/redesign.js'
