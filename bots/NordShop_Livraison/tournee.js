@@ -44,7 +44,7 @@ module.exports = io => {
     if (l.length > 40) lignes.push(`… et ${l.length - 40} de plus`);
     const sansGps = l.filter(a => a.lat === null).length;
     if (sansGps) lignes.push('', `📍 ${pl(sansGps, 'client')} sans position GPS, en fin de liste : il faudra appeler.`);
-    await telegram('sendMessage', { chat_id: chatId, text: lignes.join('\n').slice(0, 3900), reply_markup: { inline_keyboard: [[{ text: t.active ? '▶️ Continuer' : '▶️ Démarrer ma tournée', callback_data: 'T:d' }]] }, ...sujet(threadId) });
+    await telegram('sendMessage', { chat_id: chatId, text: lignes.join('\n').slice(0, 3900), reply_markup: { inline_keyboard: [[{ text: t.active ? '▶️ Continuer' : '▶️ Démarrer ma tournée', callback_data: 'T:d' }], [{ text: '🗺️ Ma carte KML (MAPS.ME)', callback_data: 'T:k' }]] }, ...sujet(threadId) });
   }
 
   function boutons(a) {
@@ -55,7 +55,7 @@ module.exports = io => {
     if (a.tel) bas.push({ text: '💬 WhatsApp', url: `https://wa.me/${a.tel}` });
     if (a.du > 0) bas.push({ text: '✏️ Autre montant', callback_data: `T:a:${a.id}` });
     if (bas.length) rangs.push(bas);
-    rangs.push([{ text: '⏭ Plus tard', callback_data: `T:n:${a.id}` }, { text: '📋 Ma liste', callback_data: 'T:l' }]);
+    rangs.push([{ text: '⏭ Plus tard', callback_data: `T:n:${a.id}` }, { text: '📋 Ma liste', callback_data: 'T:l' }], [{ text: '🗺️ Ma carte KML (MAPS.ME)', callback_data: 'T:k' }]);
     return { inline_keyboard: rangs };
   }
   function fiche(a, reste) {
@@ -93,13 +93,19 @@ module.exports = io => {
     const threadId = callback.message?.is_topic_message ? callback.message.message_thread_id : undefined;
     const dire = (text, alerte) => ack({ callback_query_id: callback.id, text: String(text).slice(0, 190), show_alert: Boolean(alerte) });
     if (!can(actor, 'livraisons')) return dire('Cette partie ne t’est pas attribuée.', true);
-    const [, action, id, somme] = /^T:([dlvanor])(?::(rec[A-Za-z0-9]{14}))?(?::(\d+))?$/.exec(data) || [];
+    const [, action, id, somme] = /^T:([dlvanork])(?::(rec[A-Za-z0-9]{14}))?(?::(\d+))?$/.exec(data) || [];
     const t = etat(chatId, userId); const verrou = `${chatId}:${id || action}`;
     if (verrous.has(verrou)) return dire('Déjà en cours…');
     verrous.add(verrou);
     const clavier = markup => telegram('editMessageReplyMarkup', { chat_id: chatId, message_id: messageId, reply_markup: markup }).catch(error => { if (!/not modified/i.test(error.message)) console.error('[TOURNEE] clavier :', error.message); });
     try {
       if (action === 'l') { await dire('Ta liste arrive.'); return await ouvrir(chatId, actor, userId, threadId); }
+      if (action === 'k') { // carte hors ligne, avec les mêmes numéros que la liste
+        await dire('Ta carte arrive.');
+        const arrets = await mesArrets(actor, t); const infos = new Map((await io.avecClients(arrets.flatMap(a => a.commandes))).map(c => [c.orderId, c]));
+        const carte = require('../../lib/carte-livraisons').carteLivraisons([], arrets.map(a => ({ ...a, commandes: a.commandes.map(c => infos.get(c.orderId) || c) })));
+        return await io.envoyerCarte(chatId, carte, threadId, arrets.length ? '🗺️ Aucun de tes clients n’a donné sa position GPS.' : '🗺️ Aucune livraison pour toi en ce moment.', '🗺️ Ma tournée');
+      }
       if (action === 'd') { await dire('C’est parti.'); await clavier({ inline_keyboard: [] }); return await suivant(chatId, actor, userId, threadId); }
       const l = await mesArrets(actor, t); const a = l.find(x => x.commandes.some(c => c.orderId === id));
       if (!a) { await dire('Cette livraison est déjà terminée ou n’est plus à toi.', true); return await clavier({ inline_keyboard: [] }); }

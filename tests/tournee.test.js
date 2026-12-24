@@ -14,7 +14,7 @@ let db; let envois; let numero;
 const id = (p, n) => `rec${p}${String(n).padStart(14 - p.length, '0')}`;
 const reply = (status, body) => ({ ok: status < 400, status, json: async () => body, text: async () => JSON.stringify(body) });
 global.fetch = async (url, options = {}) => {
-  url = String(url); const body = options.body ? JSON.parse(options.body) : null;
+  url = String(url); const form = options.body instanceof FormData; const body = form ? Object.fromEntries(options.body) : options.body ? JSON.parse(options.body) : null;
   if (url.includes('api.telegram.org')) { const m = url.split('/').pop(); envois.push({ m, ...body }); return reply(200, { ok: true, result: { message_id: envois.length } }); }
   if (!url.startsWith('https://api.airtable.com/')) throw new Error(`Appel inattendu : ${url}`);
   const u = new URL(url); const [table, rec] = u.pathname.split('/').slice(3); const t = db[table] || (db[table] = {});
@@ -47,7 +47,7 @@ const ecrire = (qui, text) => envoyer({ message: { message_id: 1, text, from: { 
 const appuyer = (qui, data, message) => envoyer({ callback_query: { id: 'q', data, from: { id: qui }, message: { message_id: 5, chat: { id: qui }, ...message } } });
 const messages = () => envois.filter(e => e.m === 'sendMessage');
 const bouton = (debut, l = messages()) => l.at(-1).reply_markup.inline_keyboard.flat().find(b => b.text.startsWith(debut));
-beforeEach(() => { db = { [T.orders]: {}, [T.deliveries]: {}, [T.payments]: {}, [T.journal]: {} }; envois = []; numero = 0; });
+beforeEach(() => { db = { [T.orders]: {}, [T.deliveries]: {}, [T.payments]: {}, [T.journal]: {} }; envois = []; numero = 0; bot._test.tournee._tournees.clear(); });
 
 test('tournée : départ, confirmation, clôture et client suivant automatique', async () => {
   const a = commande(1, { lat: 9.31, lng: 13.36, du: 14000, livreur: 'Alifa' }); const b = commande(2, { lat: 9.33, lng: 13.40, du: 0, livreur: 'Alifa' });
@@ -122,4 +122,17 @@ test('ordre : plus court que l’ordre d’arrivée, zones séparées', () => {
   const debut = Date.now(); const o = ordonner(a, null);
   assert.strictEqual(new Set(o.map(x => x.id)).size, 70); assert.ok(long(o) < long(a) / 3); assert.ok(Date.now() - debut < 500);
   assert.deepStrictEqual([...repartir(a, ['A', 'B', 'C']).values()].map(l => l.length).sort(), [23, 23, 24]);
+});
+
+test('carte KML de la tournée : mêmes numéros que la liste, seulement ses clients', async () => {
+  commande(1, { lat: 9.31, lng: 13.36, livreur: 'Alifa' }); commande(2, { lat: 9.34, lng: 13.42, livreur: 'Alifa' }); commande(3, { lat: 9.32, lng: 13.37, livreur: 'Alifa' });
+  commande(4, { livreur: 'Alifa' }); commande(5, { lat: 9.32, lng: 13.37, livreur: 'Abacar' });
+  await ecrire(22222, '🧭 Ma tournée');
+  const liste = [...messages().at(-1).text.matchAll(/^(\d+)\. (Client \d)/gm)].map(m => `${m[1]}. ${m[2]}`);
+  await appuyer(22222, bouton('🗺️').callback_data);
+  const envoi = envois.find(e => e.m === 'sendDocument'); const kml = await envoi.document.text();
+  assert.deepStrictEqual([...kml.matchAll(/<name>(\d+\. Client \d)/g)].map(m => m[1]), liste.slice(0, 3));
+  assert.ok(!kml.includes('Client 5')); assert.match(envoi.caption, /Ma tournée : 3 points/);
+  assert.match(messages().at(-1).text, /Sans position GPS \(1\)[\s\S]*Client 4/);
+  await ecrire(11111, '🗺️ Carte du jour'); assert.match(envois.filter(e => e.m === 'sendDocument').at(-1).caption, /Carte du jour : 4 points/);
 });

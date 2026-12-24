@@ -41,5 +41,6 @@ Bouton « 🗺️ Carte du jour » : envoie un fichier KML des commandes « En p
 
 - `lib/tournee.js` : regroupe par client et lieu, ordonne (plus proche voisin + 2-opt, à vol d'oiseau), partage par zone. `bots/NordShop_Livraison/tournee.js` : messages et boutons (`T:` tournée, `R:` répartition).
 - **Répartir** (responsable) : cocher qui livre, les commandes sans « Responsable actuel » sont partagées et chaque livreur est prévenu. Ensuite, une commande passée « En préparation » va d'elle-même au livreur en activité le plus proche.
+- **Ma carte KML** : ses clients dans MAPS.ME, avec les numéros de sa liste.
 - **Ma tournée** : un client à la fois. L'afficher passe la commande « En cours de livraison » ; « Livré » puis « Oui » clôture au montant exact ; le suivant arrive tout seul. « Autre montant » garde la saisie habituelle.
 - Une fiche regroupée reste « En cours de livraison » jusqu'à la clôture de sa dernière commande ; montants et écritures s'additionnent.

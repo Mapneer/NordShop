@@ -1456,7 +1456,9 @@ async function sendSlipBoard(chatId, actor, threadId) {
 // Livraisons à faire, avec la ville et le WhatsApp de la fiche client : « Carte du jour ».
 async function loadDeliveryStops(actor) {
   const board = boardFor(await loadDeliveryBoard(), actor);
-  const items = board.items.filter(item => ['En attente', 'En cours de livraison', ''].includes(item.delivStatus));
+  return avecClients(board.items.filter(item => ['En attente', 'En cours de livraison', ''].includes(item.delivStatus)));
+}
+async function avecClients(items) {
   const clients = new Map();
   const clientIds = [...new Set(items.map(item => item.clientId).filter(id => /^rec\w+$/.test(id)))];
   for (const part of chunkOf(clientIds, 30)) { // sans ces fiches, la tournée s'affiche quand même
@@ -1473,30 +1475,34 @@ async function sendDeliveryMap(chatId, actor, threadId) {
   const topic = threadId ? { message_thread_id: threadId } : {};
   try {
     const items = await loadDeliveryStops(actor);
-    const carte = require('../../lib/carte-livraisons').carteLivraisons(items);
-    const manquantes = carte.sansGps.length
-      ? ['', `📍 Sans position GPS (${carte.sansGps.length}), absentes de la carte :`,
-        ...carte.sansGps.slice(0, 20).map(o => `• ${o.ref} — ${o.client}${o.phone ? ` · ${o.phone}` : ''}${o.repere ? ` · ${clean(o.repere, 80)}` : ''}`),
-        ...(carte.sansGps.length > 20 ? [`… et ${carte.sansGps.length - 20} autre(s) : voir « ${BUTTON_LABELS.fiches} ».`] : [])]
-      : [];
-    if (!carte.points) {
-      const vide = items.length ? '🗺️ Aucune livraison avec position GPS pour le moment.'
-        : seesAll(actor) ? '🗺️ Aucune commande en préparation ou en cours de livraison.' : '🗺️ Aucune livraison ne t’est attribuée pour le moment.';
-      await telegram('sendMessage', { chat_id: chatId, text: [vide, ...manquantes].join('\n').slice(0, 3900), ...topic });
-      return;
-    }
-    const form = new FormData();
-    form.append('chat_id', String(chatId));
-    if (threadId) form.append('message_thread_id', String(threadId));
-    form.append('caption', [`🗺️ Carte du jour : ${carte.points} point${carte.points > 1 ? 's' : ''} à livrer`,
-      'Ouvre le fichier et choisis MAPS.ME.', '🔴 en cours · 🟠 à livrer, argent à encaisser', '🟢 à livrer, rien à encaisser · 🟣 montant à vérifier', 'Avant une nouvelle carte, supprime l’ancienne liste dans MAPS.ME.'].join('\n'));
-    form.append('document', new Blob([carte.kml], { type: 'application/vnd.google-earth.kml+xml' }), carte.nomFichier);
-    await telegram('sendDocument', null, form);
-    if (manquantes.length) await telegram('sendMessage', { chat_id: chatId, text: manquantes.slice(1).join('\n').slice(0, 3900), ...topic });
+    await envoyerCarte(chatId, require('../../lib/carte-livraisons').carteLivraisons(items), threadId, items.length
+      ? '🗺️ Aucune livraison avec position GPS pour le moment.'
+      : seesAll(actor) ? '🗺️ Aucune commande en préparation ou en cours de livraison.' : '🗺️ Aucune livraison ne t’est attribuée pour le moment.');
   } catch (error) {
     console.error('[LIVRAISON] Carte du jour :', error.message);
     await telegram('sendMessage', { chat_id: chatId, text: `⚠️ Carte indisponible (${clean(error.message, 160)}). Réessaie dans un instant.`, ...topic }).catch(() => {});
   }
+}
+// Envoie le fichier KML, puis la liste des commandes sans position. « vide » : message quand il n'y a aucun point.
+async function envoyerCarte(chatId, carte, threadId, vide, titre = '🗺️ Carte du jour') {
+  const topic = threadId ? { message_thread_id: threadId } : {};
+  const manquantes = carte.sansGps.length
+    ? ['', `📍 Sans position GPS (${carte.sansGps.length}), absentes de la carte :`,
+      ...carte.sansGps.slice(0, 20).map(o => `• ${o.ref} — ${o.client}${o.phone ? ` · ${o.phone}` : ''}${o.repere ? ` · ${clean(o.repere, 80)}` : ''}`),
+      ...(carte.sansGps.length > 20 ? [`… et ${carte.sansGps.length - 20} autre(s) : voir « ${BUTTON_LABELS.fiches} ».`] : [])]
+    : [];
+  if (!carte.points) {
+    await telegram('sendMessage', { chat_id: chatId, text: [vide, ...manquantes].join('\n').slice(0, 3900), ...topic });
+    return;
+  }
+  const form = new FormData();
+  form.append('chat_id', String(chatId));
+  if (threadId) form.append('message_thread_id', String(threadId));
+  form.append('caption', [`${titre} : ${carte.points} point${carte.points > 1 ? 's' : ''} à livrer`,
+    'Ouvre le fichier et choisis MAPS.ME.', '🔴 en cours · 🟠 à livrer, argent à encaisser', '🟢 à livrer, rien à encaisser · 🟣 montant à vérifier', 'Avant une nouvelle carte, supprime l’ancienne liste dans MAPS.ME.'].join('\n'));
+  form.append('document', new Blob([carte.kml], { type: 'application/vnd.google-earth.kml+xml' }), carte.nomFichier);
+  await telegram('sendDocument', null, form);
+  if (manquantes.length) await telegram('sendMessage', { chat_id: chatId, text: manquantes.slice(1).join('\n').slice(0, 3900), ...topic });
 }
 
 // Bouton « 📄 Fiche » : génère la fiche de livraison à jour (avec le lien GPS cliquable du client) et l'envoie en PDF.
@@ -1623,7 +1629,7 @@ async function handleBoardCallback(callback, ack, code, orderId, actor = { role:
 // « Ma tournée » et « Répartir » : voir tournee.js.
 const tournee = require('./tournee')({
   telegram, airtable, clean, formatFcfa, can, seesAll, sameName, selectName, sleep, teamMembers, loadDeliveryBoard, setOrderAndDeliveryInTransit,
-  beginDeliveryAmountEntry, cloturerExact, clearCache: () => airtableCache.clearAll(), TABLES, F, DELIVERY_STATUS_FIELD, LIVREUR: ORDER_LIVREUR_FIELD
+  beginDeliveryAmountEntry, cloturerExact, avecClients, envoyerCarte, clearCache: () => airtableCache.clearAll(), TABLES, F, DELIVERY_STATUS_FIELD, LIVREUR: ORDER_LIVREUR_FIELD
 });
 
 // ===== Webhook Telegram du bot Livraison ===========================================================
@@ -1771,7 +1777,7 @@ async function processTelegramWebhook(event) {
     await commercial().handlePaymentCallback(callback, ack, paymentButton[1], paymentButton[2], actor);
     return json(200, { ok: true });
   }
-  if (/^T:[dlvanor](?::|$)/.test(data)) { await tournee.clic(callback, ack, data, actor); return json(200, { ok: true }); }
+  if (/^T:[dlvanork](?::|$)/.test(data)) { await tournee.clic(callback, ack, data, actor); return json(200, { ok: true }); }
   if (/^R:(?:g|~\d+)$/.test(data)) { await tournee.clicRepartir(callback, ack, data, actor); return json(200, { ok: true }); }
   const menuClick = /^m:(paiements|encaissement|regroupement|stock_bas|recherche_produit|bilan|preparation|livraisons|remise|fiches|carte|tournee|repartir|actualiser)$/.exec(data);
   if (menuClick) { // bouton du /menu : ouvre la partie demandée si elle est attribuée à la personne
