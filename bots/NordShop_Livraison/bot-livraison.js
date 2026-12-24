@@ -196,6 +196,7 @@ const collectionLocks = new Set();
 // le statut d'encaissement, le statut livré et le statut commande « Terminée ».
 const ORDER_DELIVERIES_FIELD = 'fld7u9kJMoZmM4Bmk';   // COMMANDES -> lien vers la fiche LIVRAISONS
 const ORDER_AMOUNT_DUE_FIELD = 'flddQqHedAOSLxe1R';    // COMMANDES : Reste à encaisser (FCFA)
+const DELIVERY_ORDERS_FIELD = 'fldk7z0Un6qxv8b3D';    // LIVRAISONS -> commandes liées (plusieurs si regroupées)
 const DELIVERY_STATUS_FIELD = 'fldlQJ15d7OqL6M3L';    // LIVRAISONS : En attente / En cours de livraison / Reçu par le client / Retournée
 const DELIVERY_COLLECTION_STATUS_FIELD = 'fldasq7RmRMlflTUk'; // LIVRAISONS : Statut encaissement livraison
 const DELIVERY_COLLECTED_AMOUNT_FIELD = 'fldfPYJmv84Y44XXD';  // LIVRAISONS : Montant encaissé à la livraison (FCFA)
@@ -472,6 +473,8 @@ const BUTTON_LABELS = {
   remise: '💸 Argent à remettre à Ahidjo',
   fiches: '📄 Fiches de livraison',
   carte: '🗺️ Carte du jour',
+  tournee: '🧭 Ma tournée',
+  repartir: '👥 Répartir',
   actualiser: '🔄 Actualiser',
   actualiserPreparation: '🔄 Actualiser la préparation',
   actualiserLivraisons: '🔄 Actualiser'
@@ -480,6 +483,8 @@ const chunkOf = (list, size) => { const out = []; for (let i = 0; i < list.lengt
 
 function renderMenu(actor) {
   const buttons = [];
+  if (can(actor, 'livraisons')) buttons.push({ text: BUTTON_LABELS.tournee, callback_data: 'm:tournee' });
+  if (seesAll(actor)) buttons.push({ text: BUTTON_LABELS.repartir, callback_data: 'm:repartir' });
   if (can(actor, 'paiements')) buttons.push({ text: BUTTON_LABELS.paiements, callback_data: 'm:paiements' });
   if (can(actor, 'encaissement')) buttons.push({ text: BUTTON_LABELS.encaissement, callback_data: 'm:encaissement' });
   if (can(actor, 'preparation')) buttons.push({ text: BUTTON_LABELS.preparation, callback_data: 'm:preparation' });
@@ -503,6 +508,8 @@ function renderMenu(actor) {
 const KB_MENU = BUTTON_LABELS.menu;
 function persistentKeyboard(actor) {
   const parts = [];
+  if (can(actor, 'livraisons')) parts.push({ text: BUTTON_LABELS.tournee });
+  if (seesAll(actor)) parts.push({ text: BUTTON_LABELS.repartir });
   if (can(actor, 'paiements')) parts.push({ text: BUTTON_LABELS.paiements });
   if (can(actor, 'encaissement')) parts.push({ text: BUTTON_LABELS.encaissement });
   if (can(actor, 'preparation')) parts.push({ text: BUTTON_LABELS.preparation });
@@ -549,6 +556,8 @@ function keyboardAction(text) {
   if (/^argent à remettre à ahidjo$/.test(plain)) return 'remise';
   if (/^fiches? de livraison$/.test(plain)) return 'fiches';
   if (/^carte( du jour)?$/.test(plain)) return 'carte';
+  if (/^ma tournée$/.test(plain)) return 'tournee';
+  if (/^répartir$/.test(plain)) return 'repartir';
   if (/^actualiser$/.test(plain)) return 'actualiser';
   return '';
 }
@@ -682,7 +691,8 @@ async function handlePrepare(callback, ack, orderId) {
     }
     console.log('[LIVRAISON] Commande passée à « En préparation » :', orderId);
     await ack({ callback_query_id: callback.id, text: 'Préparation démarrée.' });
-    await finishText('📦 Préparation démarrée : la commande passe à « En préparation ».', deliveryKeyboard('l', '🚚 En cours de livraison', orderId));
+    const livreur = await tournee.attribuerNouvelle(orderId).catch(error => { console.error('[TOURNEE] Attribution :', orderId, error.message); return ''; });
+    await finishText(`📦 Préparation démarrée : la commande passe à « En préparation ».${livreur ? `\n🧭 Livreur : ${livreur}` : ''}`, deliveryKeyboard('l', '🚚 En cours de livraison', orderId));
   } catch (error) {
     console.error('[LIVRAISON] Démarrage de la préparation échoué :', orderId, error.message);
     // Le bouton reste affiché : tu peux réessayer. Le motif est indiqué pour faciliter le dépannage.
@@ -970,7 +980,7 @@ async function beginDeliveryAmountEntry(chatId, orderId, actor = { role: 'owner'
 // L'encaissement COD est créé ici après validation explicite du bouton Telegram.
 // Chaque montant positif crée un paiement PAIEMENTS et son écriture JOURNAL FINANCIER liée à la livraison.
 
-async function savePendingCollectionDraft(chatId, orderId, expectedAmount, actualAmount, explanation, actor, replyToMessageId) {
+async function savePendingCollectionDraft(chatId, orderId, expectedAmount, actualAmount, explanation, actor, replyToMessageId, silencieux = false) {
   if (!actor || (!can(actor, 'livraisons') && !seesAll(actor))) return { ok: false, reason: 'tu n’as pas accès à la saisie des encaissements de livraison' };
   const order = await airtable(`${TABLES.orders}/${orderId}?returnFieldsByFieldId=true`, 'GET');
   const deliveryId = firstOf(order.fields?.[ORDER_DELIVERIES_FIELD]);
@@ -999,6 +1009,7 @@ async function savePendingCollectionDraft(chatId, orderId, expectedAmount, actua
     fields: { [DELIVERY_NOTES_FIELD]: [notes, marker].filter(Boolean).join('\n\n') }
   });
 
+  if (silencieux) return { ok: true, token };
   const gapText = actualAmount !== expectedAmount
     ? `\n⚠️ ${formatCollectionDifference(expectedAmount, actualAmount)}\n📨 Cet écart sera traité dans le bot comptable. Tu peux quand même clôturer la commande ici.`
     : '';
@@ -1015,6 +1026,16 @@ async function savePendingCollectionDraft(chatId, orderId, expectedAmount, actua
     ...(replyToMessageId ? { reply_to_message_id: replyToMessageId } : {})
   });
   return { ok: true, token };
+}
+
+// « Ma tournée » : le livreur a confirmé avoir reçu exactement le montant attendu.
+async function cloturerExact(chatId, orderId, amount, actor) {
+  if (collectionLocks.has(orderId)) return { ok: false, reason: 'enregistrement déjà en cours' };
+  collectionLocks.add(orderId);
+  try {
+    const draft = await savePendingCollectionDraft(chatId, orderId, amount, amount, '', actor, undefined, true);
+    return draft.ok ? await finalizeDeliveryCollection(orderId, draft.token, actor) : draft;
+  } finally { collectionLocks.delete(orderId); }
 }
 
 async function finalizeDeliveryCollection(orderId, token, actor) {
@@ -1050,6 +1071,18 @@ async function finalizeDeliveryCollection(orderId, token, actor) {
 
   const difference = actualAmount - expectedAmount;
   const collectionFields = deliveryCollectionFields(expectedAmount, actualAmount);
+  // Fiche regroupée : elle reste « En cours de livraison » tant que ses autres commandes ne sont pas closes, et les montants s'additionnent.
+  const autres = [];
+  for (const id of (delivery.fields?.[DELIVERY_ORDERS_FIELD] || []).filter(id => id !== orderId)) {
+    const autre = await airtable(`${TABLES.orders}/${id}?returnFieldsByFieldId=true`, 'GET');
+    autres.push(selectName(autre.fields?.[F.orderStatus]));
+  }
+  const resteACloturer = autres.some(etat => !['Terminée', 'Annulée', 'Rejetée'].includes(etat));
+  const dejaEncaisse = autres.includes(ORDER_STATUS_TERMINATED) ? Number(delivery.fields?.[DELIVERY_COLLECTED_AMOUNT_FIELD]) || 0 : 0;
+  const ancienEncaissement = autres.includes(ORDER_STATUS_TERMINATED) ? selectName(delivery.fields?.[DELIVERY_COLLECTION_STATUS_FIELD]) : '';
+  if (ancienEncaissement === 'À vérifier par Ahidjo' || (dejaEncaisse > 0 && collectionFields[DELIVERY_COLLECTION_STATUS_FIELD] === 'Non concerné')) {
+    collectionFields[DELIVERY_COLLECTION_STATUS_FIELD] = ancienEncaissement || collectionFields[DELIVERY_COLLECTION_STATUS_FIELD];
+  }
   const oldDeliveryFields = {
     [DELIVERY_STATUS_FIELD]: delivery.fields?.[DELIVERY_STATUS_FIELD]?.name || delivery.fields?.[DELIVERY_STATUS_FIELD] || 'En cours de livraison',
     [DELIVERY_COLLECTION_STATUS_FIELD]: delivery.fields?.[DELIVERY_COLLECTION_STATUS_FIELD]?.name || delivery.fields?.[DELIVERY_COLLECTION_STATUS_FIELD] || null,
@@ -1144,18 +1177,20 @@ async function finalizeDeliveryCollection(orderId, token, actor) {
   }
 
   try {
+    const journaux = [...new Set([...(dejaEncaisse > 0 ? delivery.fields?.[DELIVERY_JOURNAL_LINK_FIELD] || [] : []), ...(journalId ? [journalId] : [])])];
+    const encaisse = dejaEncaisse + actualAmount;
     await airtable(`${TABLES.deliveries}/${deliveryId}`, 'PATCH', { fields: {
-      [DELIVERY_STATUS_FIELD]: 'Reçu par le client',
+      [DELIVERY_STATUS_FIELD]: resteACloturer ? 'En cours de livraison' : 'Reçu par le client',
       [DELIVERY_COLLECTION_STATUS_FIELD]: collectionFields[DELIVERY_COLLECTION_STATUS_FIELD],
-      [DELIVERY_COLLECTED_AMOUNT_FIELD]: actualAmount,
+      [DELIVERY_COLLECTED_AMOUNT_FIELD]: encaisse,
       [DELIVERY_NOTES_FIELD]: notes,
       // Le compte de transit est le compte de PASSAGE (écriture du paiement + journal) : on ne le met jamais dans le champ
       // « compte final », sinon le bot comptable ne peut plus transférer l'argent. Le compte final est choisi à la remise.
-      [DELIVERY_ACCOUNT_FIELD]: actualAmount > 0 ? (delivery.fields?.[DELIVERY_ACCOUNT_FIELD] || []).filter(id => id !== COD_TRANSIT_ACCOUNT_ID) : [],
-      ...(actualAmount > 0 && !delivery.fields?.[DELIVERY_COD_PAYMENT_METHOD_FIELD] ? { [DELIVERY_COD_PAYMENT_METHOD_FIELD]: 'Espèces' } : {}),
-      [DELIVERY_JOURNAL_LINK_FIELD]: journalId ? [journalId] : [],
-      [DELIVERY_PAYMENT_CREATED_FIELD]: Boolean(paymentId),
-      [DELIVERY_COD_ACCOUNTING_FIELD]: Boolean(journalId)
+      [DELIVERY_ACCOUNT_FIELD]: encaisse > 0 ? (delivery.fields?.[DELIVERY_ACCOUNT_FIELD] || []).filter(id => id !== COD_TRANSIT_ACCOUNT_ID) : [],
+      ...(encaisse > 0 && !delivery.fields?.[DELIVERY_COD_PAYMENT_METHOD_FIELD] ? { [DELIVERY_COD_PAYMENT_METHOD_FIELD]: 'Espèces' } : {}),
+      [DELIVERY_JOURNAL_LINK_FIELD]: journaux,
+      [DELIVERY_PAYMENT_CREATED_FIELD]: Boolean(paymentId) || encaisse > 0,
+      [DELIVERY_COD_ACCOUNTING_FIELD]: journaux.length > 0 && !resteACloturer // la remise d'argent se déclare quand toute la fiche est close
     } });
     try {
       await airtable(`${TABLES.orders}/${orderId}`, 'PATCH', { fields: { [F.orderStatus]: ORDER_STATUS_TERMINATED } });
@@ -1180,7 +1215,7 @@ async function finalizeDeliveryCollection(orderId, token, actor) {
     syncInvoicePayment(orderId);
   }
   return {
-    ok: true, deliveryId, expectedAmount, actualAmount, difference,
+    ok: true, deliveryId, expectedAmount, actualAmount, difference, resteACloturer, totalFiche: dejaEncaisse + actualAmount,
     collectionStatus: collectionFields[DELIVERY_COLLECTION_STATUS_FIELD],
     paymentId, journalId, paymentState: difference >= 0 ? 'Confirmé' : 'À vérifier'
   };
@@ -1212,8 +1247,10 @@ async function handleCollectionSaveCallback(callback, ack, orderId, token, actor
     await telegram('sendMessage', {
       chat_id: chatId,
       text: `✅ Livraison clôturée.\nCommande : ${ORDER_STATUS_TERMINATED}\n${details}\nCompte : ${COD_TRANSIT_ACCOUNT_NAME}\nJournal financier : ${result.journalId ? 'écriture créée' : 'aucun mouvement (montant nul)'}.`
-      ,reply_markup: result.deliveryId && result.actualAmount > 0 ? { inline_keyboard: [[{ text: '💸 Argent remis à Ahidjo', callback_data: `h:${result.deliveryId}` }]] } : undefined
+      ,reply_markup: result.deliveryId && result.totalFiche > 0 && !result.resteACloturer ? { inline_keyboard: [[{ text: '💸 Argent remis à Ahidjo', callback_data: `h:${result.deliveryId}` }]] } : undefined
     });
+    const sujet = callback.message?.is_topic_message ? callback.message.message_thread_id : undefined;
+    await tournee.apresCloture(chatId, actor, callback.from?.id, orderId, result.actualAmount, sujet).catch(error => console.error('[TOURNEE] Client suivant :', error.message));
   } catch (error) {
     console.error('[LIVRAISON] Enregistrement encaissement transit :', orderId, error.message);
     await ack({ callback_query_id: callback.id, text: 'Erreur Airtable : aucun nouvel enregistrement confirmé. Réessaie.', show_alert: true });
@@ -1583,6 +1620,12 @@ async function handleBoardCallback(callback, ack, code, orderId, actor = { role:
   }
 }
 
+// « Ma tournée » et « Répartir » : voir tournee.js.
+const tournee = require('./tournee')({
+  telegram, airtable, clean, formatFcfa, can, seesAll, sameName, selectName, sleep, teamMembers, loadDeliveryBoard, setOrderAndDeliveryInTransit,
+  beginDeliveryAmountEntry, cloturerExact, clearCache: () => airtableCache.clearAll(), TABLES, F, DELIVERY_STATUS_FIELD, LIVREUR: ORDER_LIVREUR_FIELD
+});
+
 // ===== Webhook Telegram du bot Livraison ===========================================================
 async function processTelegramWebhook(event) {
   const secret = process.env.TELEGRAM_LIVRAISON_WEBHOOK_SECRET;
@@ -1661,6 +1704,12 @@ async function processTelegramWebhook(event) {
         } else if (kbAction === 'carte') {
           if (can(actor, 'livraisons') || can(actor, 'preparation')) await sendDeliveryMap(chat, actor, threadId);
           else await telegram('sendMessage', { chat_id: chat, text: 'Cette partie ne t’est pas attribuée.' });
+        } else if (kbAction === 'tournee') {
+          if (can(actor, 'livraisons')) await tournee.ouvrir(chat, actor, update.message.from.id, threadId);
+          else await telegram('sendMessage', { chat_id: chat, text: 'Cette partie ne t’est pas attribuée.' });
+        } else if (kbAction === 'repartir') {
+          if (seesAll(actor)) await tournee.repartition(chat, actor, threadId);
+          else await telegram('sendMessage', { chat_id: chat, text: 'Réservé au responsable.' });
         } else if (!can(actor, kbAction)) {
           await telegram('sendMessage', { chat_id: chat, text: 'Cette partie ne t’est pas attribuée.' });
         } else if (kbAction === 'paiements') await commercial().sendPaymentBoard(chat, actor, threadId);
@@ -1722,12 +1771,14 @@ async function processTelegramWebhook(event) {
     await commercial().handlePaymentCallback(callback, ack, paymentButton[1], paymentButton[2], actor);
     return json(200, { ok: true });
   }
-  const menuClick = /^m:(paiements|encaissement|regroupement|stock_bas|recherche_produit|bilan|preparation|livraisons|remise|fiches|carte|actualiser)$/.exec(data);
+  if (/^T:[dlvanor](?::|$)/.test(data)) { await tournee.clic(callback, ack, data, actor); return json(200, { ok: true }); }
+  if (/^R:(?:g|~\d+)$/.test(data)) { await tournee.clicRepartir(callback, ack, data, actor); return json(200, { ok: true }); }
+  const menuClick = /^m:(paiements|encaissement|regroupement|stock_bas|recherche_produit|bilan|preparation|livraisons|remise|fiches|carte|tournee|repartir|actualiser)$/.exec(data);
   if (menuClick) { // bouton du /menu : ouvre la partie demandée si elle est attribuée à la personne
     const part = menuClick[1];
     const chatId = callback.message?.chat?.id;
     const threadId = callback.message?.is_topic_message ? callback.message.message_thread_id : undefined;
-    const permission = part === 'actualiser' ? '' : part === 'fiches' || part === 'carte' ? '' : part === 'remise' ? 'livraisons' : part === 'recherche_produit' ? 'recherche' : part;
+    const permission = part === 'actualiser' ? '' : part === 'fiches' || part === 'carte' || part === 'repartir' ? '' : part === 'tournee' ? 'livraisons' : part === 'remise' ? 'livraisons' : part === 'recherche_produit' ? 'recherche' : part;
     if (permission && !can(actor, permission)) {
       await ack({ callback_query_id: callback.id, text: 'Cette partie ne t’est pas attribuée.', show_alert: true });
     } else {
@@ -1743,6 +1794,8 @@ async function processTelegramWebhook(event) {
       else if (part === 'remise') await sendHandoverBoard(chatId, actor, threadId);
       else if (part === 'fiches') { if (can(actor, 'livraisons') || can(actor, 'preparation')) await sendSlipBoard(chatId, actor, threadId); else await telegram('sendMessage', { chat_id: chatId, text: 'Cette partie ne t’est pas attribuée.' }); }
       else if (part === 'carte') { if (can(actor, 'livraisons') || can(actor, 'preparation')) await sendDeliveryMap(chatId, actor, threadId); else await telegram('sendMessage', { chat_id: chatId, text: 'Cette partie ne t’est pas attribuée.' }); }
+      else if (part === 'tournee') await tournee.ouvrir(chatId, actor, callback.from.id, threadId);
+      else if (part === 'repartir') { if (seesAll(actor)) await tournee.repartition(chatId, actor, threadId); else await telegram('sendMessage', { chat_id: chatId, text: 'Réservé au responsable.' }); }
       else if (part === 'actualiser') { airtableCache.clearAll(); const menu = renderMenu(actor); await telegram('sendMessage', { chat_id: chatId, text: '🔄 Menu actualisé.\n' + menu.text, reply_markup: menu.markup }); }
     }
     return json(200, { ok: true });
@@ -1809,4 +1862,4 @@ exports.handler = async event => {
 };
 exports.announceConfirmedOrder = announceConfirmedOrder;
 exports.isConfigured = isConfigured;
-exports._test = { sendDeliveryMap, persistentKeyboard, keyboardAction, setOrderAndDeliveryInTransit, finalizeDeliveryCollection }; // tests/corrections.test.js
+exports._test = { tournee, handlePrepare, sendDeliveryMap, persistentKeyboard, keyboardAction, setOrderAndDeliveryInTransit, finalizeDeliveryCollection }; // tests/corrections.test.js

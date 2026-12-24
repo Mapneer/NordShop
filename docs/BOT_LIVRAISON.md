@@ -36,3 +36,10 @@ Module partagé `lib/airtable-cache.js` : listes gardées 60 s (catalogue produi
 ## Carte du jour (MAPS.ME)
 
 Bouton « 🗺️ Carte du jour » : envoie un fichier KML des commandes « En préparation » et « En cours de livraison » ayant une position GPS (`lib/carte-livraisons.js`). Un livreur ne reçoit que les commandes dont la colonne « Responsable actuel » (COMMANDES) porte son nom. Les commandes sans position sont listées dans un message séparé.
+
+## 🧭 Ma tournée et 👥 Répartir
+
+- `lib/tournee.js` : regroupe par client et lieu, ordonne (plus proche voisin + 2-opt, à vol d'oiseau), partage par zone. `bots/NordShop_Livraison/tournee.js` : messages et boutons (`T:` tournée, `R:` répartition).
+- **Répartir** (responsable) : cocher qui livre, les commandes sans « Responsable actuel » sont partagées et chaque livreur est prévenu. Ensuite, une commande passée « En préparation » va d'elle-même au livreur en activité le plus proche.
+- **Ma tournée** : un client à la fois. L'afficher passe la commande « En cours de livraison » ; « Livré » puis « Oui » clôture au montant exact ; le suivant arrive tout seul. « Autre montant » garde la saisie habituelle.
+- Une fiche regroupée reste « En cours de livraison » jusqu'à la clôture de sa dernière commande ; montants et écritures s'additionnent.
