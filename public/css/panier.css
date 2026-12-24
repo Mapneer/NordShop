@@ -34,3 +34,16 @@ html body #cs-cart-panel:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
 html body #cs-cart-panel *:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
 html body #cs-cart-panel *:not(#a#b#c#d#e#f#g#h#i#j#k#l#m)::before,
 html body #cs-cart-panel *:not(#a#b#c#d#e#f#g#h#i#j#k#l#m)::after{border-radius:0!important}
+/* Mon espace : boutons corail, texte décollé des bords */
+html body.ns-espace .btn:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){background:transparent!important;color:#c23d2a!important;border:1px solid #ff624c!important}
+html body.ns-espace .btn.plein:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){background:#ff624c!important;color:#fff!important}
+html.ns-dark body.ns-espace .btn:not(.plein):not(#a#b#c#d#e#f#g#h#i#j#k#l#m){color:#ff8a78!important}
+html body.ns-espace .card:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){padding-left:14px!important;padding-right:14px!important}
+/* repère de défilement */
+html body #ns-defiler:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){position:fixed;z-index:2147483000;display:flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:0;margin:0;padding:0;border:0!important;border-radius:0!important;background:#ff624c!important;color:#fff!important;cursor:pointer}
+html body #ns-defiler[hidden]:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){display:none!important}
+/* écran « Passer une commande » : bords droits, comme le panier */
+html body #cs-order-dialog:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html body #cs-order-dialog *:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html body #cs-order-dialog *:not(#a#b#c#d#e#f#g#h#i#j#k#l#m)::after{border-radius:0!important}
+html:not(.ns-dark) body #cs-order-dialog:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){background:#faf7f2!important}
