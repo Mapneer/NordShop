@@ -192,3 +192,11 @@ html.ns-dark body,html.ns-dark body #root,html.ns-dark body #es#es{background:#1
 }
 @media (min-width:900px) and (max-width:1099px){html body #es#es section#boutique{padding:0 22px!important}}
 @media (min-width:900px) and (max-width:979px){html body #es#es .ux-chips{flex-wrap:wrap;justify-content:center}}
+/* Blocs marron sombre « noix de coco » (même teinte que sur mobile), en alternance avec le corail (boutons) */
+@media (min-width:900px){
+  html body #es#es .es-hero:not(#a#b#c#d#e#f#g#h#i#j#k#l),html body #es#es .es-banners>div:not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#1e1b18!important}
+  html body #es#es .es-hero h1:not(#a#b#c#d#e#f#g#h#i#j#k#l),html body #es#es .es-banners h3:not(#a#b#c#d#e#f#g#h#i#j#k#l){color:#fff!important}
+  html body #es#es .es-hero>div:first-child p:not(#a#b#c#d#e#f#g#h#i#j#k#l),html body #es#es .es-banners>div>p:not(#a#b#c#d#e#f#g#h#i#j#k#l),html body #es#es .es-banners>div :is(p,span,s,small):not(#a#b#c#d#e#f#g#h#i#j#k#l){color:#f1e3d6!important}
+  html body #es#es .es-banners>div b:not(#a#b#c#d#e#f#g#h#i#j#k#l){color:#fff!important}
+  html body #es#es .ux-deal button:not(#a#b#c#d#e#f#g#h#i#j#k#l),html body #es#es .es-banners .es-btn:not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#ff624c!important;color:#fff!important}
+}
