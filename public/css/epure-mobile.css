@@ -1,0 +1,73 @@
+/* NordShop — téléphone : mêmes police, couleurs et formes de boutons que sur ordinateur */
+@media (max-width:899px){
+  html:not(.ns-dark) body:not(#a#b#c#d#e#f#g#h#i#j#k#l),html:not(.ns-dark) body #root:not(#a#b#c#d#e#f#g#h#i#j#k#l),html:not(.ns-dark) body #es:not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#fff!important}
+  html body #es#es .es-logo:not(#a#b#c#d#e#f#g#h#i#j#k#l){text-transform:uppercase;letter-spacing:.03em;font-size:15px}
+  html body #es#es .es-logo img{border:0;border-radius:0}
+  html body #es#es .es-head .ux-gear:not(#a#b#c#d#e#f#g#h#i#j#k#l){border-radius:0!important;border:1px solid #111!important}
+  html body #es#es .es-search:not(#a#b#c#d#e#f#g#h#i#j#k#l){border:0!important;border-bottom:1px solid #111!important;border-radius:0!important;background:transparent!important}
+  html body #es#es .ux-chips:not(#a#b#c#d#e#f#g#h#i#j#k#l){gap:22px;border-bottom:1px solid #111}
+  html body #es#es .ux-chips :is(button,a):not(#a#b#c#d#e#f#g#h#i#j#k#l){background:transparent!important;color:#111!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;padding:0!important;text-transform:uppercase;letter-spacing:.12em;font-size:11px}
+  html body #es#es .ux-chips button[aria-pressed=true]:not(#a#b#c#d#e#f#g#h#i#j#k#l){border-bottom-color:#ff624c!important;color:#c23d2a!important}
+  /* bloc brun avec la carte de l'offre et ses photos */
+  html body #es#es .es-hero:not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#1e1b18!important;border:0!important;border-radius:0!important;padding:14px}
+  html body #es#es .ux-deal:not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#fff!important;border-radius:0!important;padding:14px}
+  html body #es#es .ux-deal-img{display:flex;gap:10px;width:100%}
+  html body #es#es .es-art .ux-deal-img img:not(#a#b#c#d#e#f#g#h#i#j#k#l){flex:1;width:0;height:120px;aspect-ratio:auto;object-fit:contain;background:#f6f3ef;border-radius:0;box-shadow:none;transform:none}
+  html body #es#es .ux-deal :is(b,p):not(#a#b#c#d#e#f#g#h#i#j#k#l){color:#111!important}
+  html body #es#es .ux-deal s:not(#a#b#c#d#e#f#g#h#i#j#k#l){color:#666!important}
+  html body #es#es .ux-deal small:not(#a#b#c#d#e#f#g#h#i#j#k#l){color:#c23d2a!important}
+  html body #es#es .es-banners>div:not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#1e1b18!important;border-radius:0!important}
+  html body #es#es .es-banners h3:not(#a#b#c#d#e#f#g#h#i#j#k#l),html body #es#es .es-banners b:not(#a#b#c#d#e#f#g#h#i#j#k#l){color:#fff!important}
+  html body #es#es .es-banners>div :is(p,span,s,small):not(#a#b#c#d#e#f#g#h#i#j#k#l){color:#f1e3d6!important}
+  html body #es#es :is(.ux-deal button,.es-banners .es-btn):not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#ff624c!important;color:#fff!important;border-radius:0!important;text-transform:uppercase;letter-spacing:.08em;font-size:12px}
+  html body #es#es h2:not(#a#b#c#d#e#f#g#h#i#j#k#l){font-size:15px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+  html body #es#es .es-title a.es-more:not(#a#b#c#d#e#f#g#h#i#j#k#l){background:transparent!important;color:#111!important;border:0!important;border-bottom:1px solid #111!important;border-radius:0!important;padding:4px 0!important;text-transform:uppercase}
+  html body #es#es article.es-card:not(#a#b#c#d#e#f#g#h#i#j#k#l){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
+  html body #es#es article.es-card .es-img{background:#f6f3ef;padding:10px}
+  html body #es#es article.es-card h3:not(#a#b#c#d#e#f#g#h#i#j#k#l){font-weight:500}
+  html body #es#es .es-badge:not(#a#b#c#d#e#f#g#h#i#j#k#l){border-radius:0!important;top:0;right:0;background:#ff624c;text-transform:uppercase}
+  html body #es#es article.es-card .es-acts button:not(#a#b#c#d#e#f#g#h#i#j#k#l),html body #es#es article.es-card>.cs-fav-btn:not(#a#b#c#d#e#f#g#h#i#j#k#l){border-radius:0!important}
+  html body #es#es .es-add:not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#fff!important;color:#111!important;border:1px solid #111!important;border-radius:0!important;text-transform:uppercase;letter-spacing:.04em;font-size:10px}
+  html body #es#es :is(.of-card,#contact li,.es-btn):not(#a#b#c#d#e#f#g#h#i#j#k#l){border-radius:0!important}
+  html body .ns-tabbar:not(#a#b#c#d#e#f#g#h#i#j#k#l){border-radius:0!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:none!important;border-top:1px solid #111!important;box-shadow:none!important}
+  html body .ns-foot-host .ns-foot:not(#a#b#c#d#e#f#g#h#i#j#k#l),html body footer.site-footer:not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#111!important;border-radius:0!important}
+  /* fiche produit, panier, suivi */
+  html body .announcement:not(#a#b#c#d#e#f#g#h#i#j#k#l),html body .announcement :is(a,span,div,p):not(#a#b#c#d#e#f#g#h#i#j#k#l){background-color:#111!important;color:#fff!important}
+  html body header.site-header:not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#fff!important;background-image:none!important;border-bottom:1px solid #111!important;box-shadow:none!important}
+  html body header.site-header :is(a,span,p,strong,svg,b):not(#a#b#c#d#e#f#g#h#i#j#k#l){color:#111!important}
+  html body header.site-header .cart-link:not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#111!important;border-radius:0!important;box-shadow:none!important}
+  html body header.site-header .cart-link:not(#a#b#c#d#e#f#g#h#i#j#k#l),html body header.site-header .cart-link :is(span,svg,b):not(#a#b#c#d#e#f#g#h#i#j#k#l){color:#fff!important}
+  html body #hp#hp,html body #hp#hp *:not(.hp-act--cart):not(.hp-badge):not(.hp-wa){background-image:none!important;background-color:transparent}
+  html body #hp#hp{--hp-navy:#fff;--hp-deep:#111;--hp-ink:#111;background:#fff!important;border-bottom:1px solid #111;box-shadow:none}
+  html body #hp#hp :is(.hp-name,.hp-link,.hp-act,.hp-act span,.hp-act b,.hp-addr b,.hp-addr small,.hp-menu-btn,svg):not(#a#b#c#d#e#f#g#h#i#j#k#l){color:#111!important}
+  html body #hp#hp .hp-act--cart:not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#111!important;border-radius:0!important}
+  html body #hp#hp .hp-act--cart *:not(.hp-badge):not(#a#b#c#d#e#f#g#h#i#j#k#l){color:#fff!important}
+  html body #hp#hp :is(.hp-search,.hp-link):not(#a#b#c#d#e#f#g#h#i#j#k#l){border-radius:0!important}
+  html body .wrap :is(h1,h2):not(#a#b#c#d#e#f#g#h#i#j#k#l){color:#111!important;font-weight:500!important}
+  html body .wrap :is(button,.btn,.oc-doc):not(.oc-del):not(#a#b#c#d#e#f#g#h#i#j#k#l){border-radius:0!important}
+  html body .wrap :is(#add-cart,.rel-add,.oc-doc):not(#a#b#c#d#e#f#g#h#i#j#k#l),html body .ux-buy button:not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#111!important;color:#fff!important;border-radius:0!important;text-transform:uppercase;letter-spacing:.06em}
+  html body .ux-buy:not(#a#b#c#d#e#f#g#h#i#j#k#l){border-radius:0!important}
+  html body .wrap :is(.main-photo,.rel-card,.oc,.oc-status,.pcard):not(#a#b#c#d#e#f#g#h#i#j#k#l){border-radius:0!important;box-shadow:none!important}
+}
+html.ns-dark body #es#es .ux-deal:not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#2d2925!important}
+html.ns-dark body #es#es .ux-deal :is(b,p):not(#a#b#c#d#e#f#g#h#i#j#k#l){color:#fff!important}
+/* titre et texte sur le bloc brun, comme sur ordinateur */
+@media (max-width:899px){
+  html body #es#es .es-hero.ux-offer>div:first-child:not(#a#b#c#d#e#f#g#h#i#j#k#l){position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;clip-path:none!important;margin:2px 2px 14px!important;opacity:1!important;display:block!important}
+  html body #es#es .es-hero h1:not(#a#b#c#d#e#f#g#h#i#j#k#l){color:#fff!important;font-weight:400!important;font-size:22px!important;line-height:1.3!important;margin:0 0 6px!important}
+  html body #es#es .es-hero>div:first-child p:not(#a#b#c#d#e#f#g#h#i#j#k#l){color:#f1e3d6!important;font-size:12.5px!important;margin:0!important;display:block!important}
+  html body .wrap :is(.main-photo img,.pcard img,.rel-card img):not(#a#b#c#d#e#f#g#h#i#j#k#l){border-radius:0!important}
+  html:not(.ns-dark) body.ns-espace:not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#fff!important}
+}
+/* panier, fiche produit, suivi : mêmes formes carrées */
+@media (max-width:899px){
+  html body #cs-cart-panel:not(#a#b#c#d#e#f#g#h#i#j#k#l),html body #cs-cart-panel :is(.cs-cart-row,.cs-cart-thumb,.cs-cart-thumb img,.cs-qty,.cs-qty button,.cs-cart-remove,.ux-duo,.ux-duo button,.cs-cart-total,.ns-cn-btn,.ns-cn-note,.cs-cart-actions button,input,textarea,select,.cs-cart-content button):not(#a#b#c#d#e#f#g#h#i#j#k#l){border-radius:0!important}
+  html body #cs-cart-panel .cs-cart-total:not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#1e1b18!important}
+  html body #cs-cart-panel .cs-cart-total :is(span,b,strong,div):not(#a#b#c#d#e#f#g#h#i#j#k#l){color:#fff!important}
+  html body #cs-cart-panel :is(.ux-duo button,#cs-cart-checkout):not(#a#b#c#d#e#f#g#h#i#j#k#l){background:#ff624c!important;color:#fff!important;text-transform:uppercase;letter-spacing:.06em}
+  html body .ux-buy:not(#a#b#c#d#e#f#g#h#i#j#k#l){border:0!important;border-top:1px solid #111!important;box-shadow:none!important;background:#fff}
+  html body .wrap :is(.stock,.in-stock,[class*=stock]):not(#a#b#c#d#e#f#g#h#i#j#k#l){border-radius:0!important}
+  html body .ns-tabbar span:not(#a#b#c#d#e#f#g#h#i#j#k#l){border-radius:0!important}
+  html body #hp#hp :is(img,.hp-logo,.hp-brand,.hp-brand *,.hp-badge):not(#a#b#c#d#e#f#g#h#i#j#k#l){border-radius:0!important;box-shadow:none!important}
+  html body #hp#hp::before,html body #hp#hp::after,html body #hp#hp *::after{display:none!important}
+}
