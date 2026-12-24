@@ -1,0 +1,36 @@
+/* NordShop — panier plus doux et plus coloré ; boutons « Ajouter au panier » en corail */
+html body #cs-cart-panel:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){border-radius:0!important;border-top:5px solid #ff624c!important}
+html body #cs-cart-panel #cs-cart-title:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){background:#1e1b18!important;color:#fff!important;border-radius:0!important;padding:12px 16px!important;margin:10px 0!important;font-size:18px!important}
+html body #cs-cart-panel .ux-steps li[aria-current=step]:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){color:#c23d2a!important;font-weight:700!important}
+html:not(.ns-dark) body #cs-cart-panel .cs-cart-row:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){background:#fff!important;border:0!important;border-radius:0!important;box-shadow:0 6px 18px -12px rgba(30,27,24,.45)!important}
+html body #cs-cart-panel .cs-cart-thumb:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html body #cs-cart-panel .cs-cart-thumb img:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html body #cs-cart-panel .cs-qty:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html body #cs-cart-panel .cs-cart-remove:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){border-radius:0!important}
+html body #cs-cart-panel .cs-qty button:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){border-radius:0!important}
+html body #cs-cart-panel .ux-duo:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){border-radius:0!important;border:1px dashed #ff624c!important}
+html:not(.ns-dark) body #cs-cart-panel .ux-duo:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){background:#fff1ef!important}
+html body #cs-cart-panel .cs-cart-total:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){background:#1e1b18!important;border-radius:0!important}
+html body #cs-cart-panel .cs-cart-total :last-child:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){color:#ff8a78!important}
+html:not(.ns-dark) body #cs-cart-panel .ns-cn-btn:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){border:1px solid #1e1b18!important;border-radius:0!important}
+html body #cs-cart-panel .ns-cn-note:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){border-radius:0!important;border-left:4px solid #ff624c!important}
+html body #cs-cart-panel .ux-duo button:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html body #cs-cart-panel .cs-cart-actions button:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html body #cs-cart-panel input:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html body #cs-cart-panel textarea:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html body #cs-cart-panel select:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){border-radius:0!important}
+html body #cs-cart-panel #cs-cart-close:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){background:#1e1b18!important;color:#fff!important;border:0!important}
+html body #cs-cart-panel #cs-cart-checkout:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){background:#ff624c!important;color:#fff!important;border:0!important}
+html body #es#es .es-add:not([disabled]):not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html body .wrap #add-cart:not([disabled]):not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html body .wrap .rel-add:not([disabled]):not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html body .ux-buy button:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){background:#ff624c!important;color:#fff!important;border:1px solid #ff624c!important}
+html body #es#es .es-add:not([disabled]):not(#a#b#c#d#e#f#g#h#i#j#k#l#m) :is(span,svg),
+html body .wrap #add-cart:not([disabled]):not(#a#b#c#d#e#f#g#h#i#j#k#l#m) :is(span,svg),
+html body .wrap .rel-add:not([disabled]):not(#a#b#c#d#e#f#g#h#i#j#k#l#m) :is(span,svg),
+html body .ux-buy button:not(#a#b#c#d#e#f#g#h#i#j#k#l#m) :is(span,svg){color:#fff!important;stroke:#fff}
+/* bords droits partout dans le panier */
+html body #cs-cart-panel:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html body #cs-cart-panel *:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html body #cs-cart-panel *:not(#a#b#c#d#e#f#g#h#i#j#k#l#m)::before,
+html body #cs-cart-panel *:not(#a#b#c#d#e#f#g#h#i#j#k#l#m)::after{border-radius:0!important}
