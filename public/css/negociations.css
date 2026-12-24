@@ -1,5 +1,6 @@
 /* NordShop — page équipe « Négociations » (/negociations). Mobile d'abord ; liste + conversation côte à côte dès 900 px. */
-:root{--navy:#ff624c;--navy2:#ff624c;--gold:#ff624c;--gold2:#ff624c;--cream:#ffffff;--ink:#ff624c;--muted:#56627C;--line:rgba(255,98,76,.12);--ok:#1F6B14;--okbg:#E6F3E2;--warn:#ff624c;--warnbg:#fff1ef;--bad:#B3261E;--badbg:#FCE4E1;--blue:#ff624c;--bluebg:#fff1ef}
+:root{--navy:#1e1b18;--navy2:#1e1b18;--gold:#ff624c;--gold2:#ff624c;--cream:#f3efea;--ink:#1c1c1e;--muted:#6b6560;--line:#e0d7cc;--ok:#1F6B14;--okbg:#E6F3E2;--warn:#a8401f;--warnbg:#fbe9e2;--bad:#B3261E;--badbg:#FCE4E1;--blue:#c23d2a;--bluebg:#fbe9e2;--card:#faf7f2;--field:#fff}
+html.ns-dark{--navy:#1c1d22;--navy2:#1c1d22;--cream:#121316;--ink:#e9e3dc;--muted:#b9b2aa;--line:#3a3b41;--ok:#8fd6a4;--okbg:#17271f;--warn:#ffb09f;--warnbg:#33231f;--bad:#ff9d94;--badbg:#3a1f1d;--blue:#ff8a78;--bluebg:#33231f;--card:#1c1d22;--field:#24201d}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--cream);color:var(--ink);-webkit-text-size-adjust:100%}
 body{overflow:hidden}
@@ -143,3 +144,48 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bk-t{display:flex;justify-content:space-between;padding:6px 0 0}
 .bk-t span{color:var(--muted)}
 .bk-e{color:var(--warn)}
+
+/* ── Habillage du site : crème, brun foncé, corail, angles droits, mode sombre ── */
+html body:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){background:var(--cream)!important;color:var(--ink)!important}
+html body #app *:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o):not(svg):not(svg *),html body .sh-box:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o),html body .sh-box *:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o),html body .toast:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){border-radius:0!important}
+.lg{background:var(--cream)}
+.lg-card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);box-shadow:0 14px 34px -14px rgba(30,27,24,.25)}
+.lg-card h1{font-weight:400!important;font-size:21px;letter-spacing:.14em;text-transform:uppercase}
+.lg-card input,.sh-box input,.sh-box textarea,.sh-box select,.rw textarea{background:var(--field);color:var(--ink)}
+.btn{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
+.btn.sec,.nfo .claim,.qr button,.chip{background:transparent;color:var(--ink)}
+.btn.sec{border:1px solid var(--ink)}
+.btn.bad{background:transparent;border-width:1px}
+.btn.ok{background:#1f8a5b}
+.btn.del{background:#B3261E;color:#fff}
+.acts .btn{font-size:11px;padding:0 4px}
+.hd{box-shadow:0 2px 0 var(--gold)}
+.hd .tt b{font-weight:500!important}
+.ib.on{background:rgba(255,255,255,.12)}
+.chip{border-width:1px}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.chip i{background:var(--warnbg);color:var(--ink)}
+.it,.it.unread{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.it.unread{border-left:3px solid var(--gold)}
+.it.sel{border-color:var(--gold)}
+.it .r1 b{font-weight:500!important}
+.av{background:#1e1b18;color:#fff}
+html.ns-dark .av{background:#33343a}
+.tag{background:var(--bluebg)}
+.tag.kind{background:#1e1b18;color:#fff}
+html.ns-dark .tag.kind{background:#33343a}
+.tag.price,.tag.kind.article{background:transparent;color:var(--ink)}
+.tag.Expirée{background:var(--bluebg)}
+.nfo,.cmp,.bk,.sh-box{background:var(--card)}
+.bk{border-width:1px}
+.bk-n{font-weight:500!important}
+.offer{border:1px solid var(--ok)}
+.mb.client{background:var(--card);color:var(--ink)}
+.mb.client .ty{background:var(--bluebg)}
+.mb.vendeur,.mb.vendeur.t-Contre-offre{background:#1e1b18;color:#fff}
+html.ns-dark .mb.vendeur,html.ns-dark .mb.vendeur.t-Contre-offre{background:#2d2925}
+.mb.vendeur.t-Contre-offre{border-left:3px solid var(--gold)}
+.rw .send{color:#fff}
+.sh-box{border-top:3px solid var(--gold)}
+.sh-box h2{font-weight:500!important}
+.toast{background:#1e1b18}

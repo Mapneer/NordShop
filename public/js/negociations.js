@@ -211,7 +211,7 @@
       api('reply', { id: S.openId, text: text }).then(function () { area.value = ''; area.style.height = 'auto'; return loadDetail(false); }).then(function () { refreshList(); })
         .catch(function (e) { if (e.message !== 'auth') toast(e.message, true); }).then(function () { send.disabled = false; });
     }
-    var QR = ['Bonjour, merci pour ton intérêt !', 'C’est déjà notre meilleur prix.', 'Je regarde avec l’équipe et je reviens vers toi.'];
+    var QR = ['Bonjour, merci pour votre intérêt !', 'C’est déjà notre meilleur prix.', 'Je regarde avec l’équipe et je reviens vers vous.'];
     var qr = h('div', { class: 'qr' }); QR.forEach(function (t) { qr.appendChild(h('button', { type: 'button', text: t, onclick: function () { area.value = (area.value ? area.value + ' ' : '') + t; area.focus(); } })); });
     var needsProduct = Boolean(S.detail && S.detail.thread && !S.detail.thread.productId && S.detail.thread.kind !== 'basket');
     var acts = h('div', { class: 'acts' },
@@ -283,7 +283,7 @@
     };
     var defaults = {
       counter: function (p) { return p ? (whole ? 'Je peux faire ' + money(p) + ' pour l’ensemble du panier.' : 'Je peux faire ' + money(p) + ' pour cet article.') : ''; },
-      accept: function (p) { return p ? (whole ? 'C’est d’accord pour ' + money(p) + ' pour tout le panier ! Offre valable 12 h. Appuie sur « Commander à ce prix » pour valider.' : 'C’est d’accord pour ' + money(p) + ' ! Offre valable 12 h. Appuie sur « Commander à ce prix » pour valider.') : ''; },
+      accept: function (p) { return p ? (whole ? 'C’est d’accord pour ' + money(p) + ' pour tout le panier ! Offre valable 12 h. Appuyez sur « Commander à ce prix » pour valider.' : 'C’est d’accord pour ' + money(p) + ' ! Offre valable 12 h. Appuyez sur « Commander à ce prix » pour valider.') : ''; },
       refuse: function () { return 'Désolé, nous ne pouvons pas descendre à ce prix.'; },
       link: function () { return ''; }
     };

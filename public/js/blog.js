@@ -17,7 +17,7 @@
       body: '<p>Quelques habitudes pour en profiter plus longtemps.</p>' +
         '<h3>Où vaporiser ?</h3><p>Sur les points de pulsation : poignets, cou, derrière les oreilles. Une ou deux pressions suffisent souvent.</p>' +
         '<h3>À éviter</h3><p>Ne frottez pas les poignets l’un contre l’autre. Gardez le flacon à l’abri du soleil et de la chaleur, et loin des flammes : le parfum est inflammable.</p>' +
-        '<h3>Lequel choisir ?</h3><p>Une senteur se juge sur soi. Une question avant de commander ? Écrivez-nous sur WhatsApp.</p>',
+        '<h3>Lequel choisir ?</h3><p>Une senteur se juge sur soi. Une question avant de commander ? <a href="/#contact">Contactez-nous</a>.</p>',
       products: ['fair-annoy-black-parfum-50-ml', 'fair-annoy-silver-parfum-50-ml', 'cocosiliya-eau-de-parfum-noir']
     },
     {
@@ -44,7 +44,7 @@
       '<button type="button" data-add="' + esc(p.slug) + '"' + (out ? ' disabled' : '') + '>' + (out ? 'Rupture de stock' : 'Ajouter au panier') + '</button></div>';
   }
   function render() {
-    $('.bl-toc').innerHTML = ARTICLES.map(function (a) { return '<a href="#' + a.id + '">' + a.title + '</a>'; }).join('');
+    $('.bl-toc').innerHTML = '<b>Articles</b>' + ARTICLES.map(function (a) { return '<a href="#' + a.id + '">' + a.title + '</a>'; }).join('');
     $('#bl-articles').innerHTML = ARTICLES.map(function (a) {
       return '<article id="' + a.id + '"><h2>' + a.title + '</h2>' + a.body + '<div class="bl-prods">' + a.products.map(card).join('') + '</div>' +
         '<button type="button" class="bl-share" data-share="' + a.id + '">Partager l’article</button></article>';
@@ -62,13 +62,14 @@
     }
     var p = P[b.dataset.add]; if (!p) return;
     var c = cart(), it = c.filter(function (x) { return x.name === p.name; })[0], have = it ? it.quantity : 0;
-    if (have >= Math.min(99, Number(p.stock))) { toast('Quantité maximale atteinte dans ton panier.'); return; }
+    if (have >= Math.min(99, Number(p.stock))) { toast('Quantité maximale atteinte dans votre panier.'); return; }
     if (it) it.quantity++; else c.push({ name: p.name, sku: p.sku || '', quantity: 1 });
     try { localStorage.setItem('cs_cart_v1', JSON.stringify(c)); } catch (err) {}
     count(); toast('Ajouté au panier ✓');
   });
   window.addEventListener('pageshow', count);
 
+  var mark = $('#bl-mark'); if (mark && window.BRAND && window.BRAND.logoSvg) mark.innerHTML = window.BRAND.logoSvg;
   render(); // le texte s'affiche tout de suite, les produits arrivent ensuite
   count();
   fetch('/api/catalogue', { headers: { Accept: 'application/json' } })

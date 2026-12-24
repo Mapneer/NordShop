@@ -266,7 +266,7 @@
       var b = el('button', 'nm-prod'); b.type = 'button';
       var info = el('span', 'nm-prod-i'), ttl = el('b', '', r.p && r.p.name ? r.p.name : 'Produit'); info.appendChild(ttl);
       var l = r.last;
-      info.appendChild(el('small', '', l ? (l.from === 'client' ? 'Toi : ' : 'Vendeur : ') + String(l.text || '').slice(0, 70) : ''));
+      info.appendChild(el('small', '', l ? (l.from === 'client' ? 'Vous : ' : 'Vendeur : ') + String(l.text || '').slice(0, 70) : ''));
       if (live) info.appendChild(el('small', 'nm-prod-t', '⏳ ' + money(r.offer.price) + ' · encore ' + leftTxt(r.offer.until)));
       b.appendChild(info);
       var chip = r.meta.ordered ? ['Commandée ✓', ' nm-done'] : live ? ['Prix accepté', ' nm-ok'] : st === 'expired' ? ['Offre expirée', ' nm-off'] : r.vend > (seen[r.id] || 0) ? ['Réponse', ' nm-new'] : ['Ouvrir', ''];
@@ -548,8 +548,8 @@
       '<div class="nm-list" aria-live="polite"></div>' +
       '<div class="nm-bar"><div class="nm-chips"><button type="button" class="nm-chip" data-p="Je propose ___ FCFA pour cet article.">Proposer un prix</button>' +
       '<button type="button" class="nm-chip" data-p="Pouvez-vous faire un geste sur le prix ?">Demander un geste</button></div>' +
-      '<input class="nm-name" placeholder="Ton prénom" maxlength="40" autocomplete="given-name" aria-label="Ton prénom">' +
-      '<div class="nm-row"><textarea class="nm-in" rows="1" maxlength="600" placeholder="Écris ton message…" aria-label="Ton message"></textarea>' +
+      '<input class="nm-name" placeholder="Votre prénom" maxlength="40" autocomplete="given-name" aria-label="Votre prénom">' +
+      '<div class="nm-row"><textarea class="nm-in" rows="1" maxlength="600" placeholder="Écrivez votre message…" aria-label="Votre message"></textarea>' +
       '<button type="button" class="nm-send" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>';
     document.body.appendChild(root);
     var inp = root.querySelector('.nm-in'), nm = root.querySelector('.nm-name');
