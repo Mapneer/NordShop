@@ -56,7 +56,7 @@
       (wa ? '<li><b>Écrire</b><a class="es-btn" href="' + waUrl + '" target="_blank" rel="noopener">' + ico(I.chat) + 'WhatsApp</a></li>' : '') +
       '<li><b>Nous trouver</b><span>' + esc(CFG.adresse) + '</span></li>' +
       '<li><b>Paiement mobile</b><span>' + [['Orange Money', 'orangeMoney'], ['MTN MoMo', 'mtnMomo']].filter(function (m) { return B.payment && B.payment[m[1]]; }).map(function (m) { return m[0] + ' : ' + esc(B.payment[m[1]]); }).join('<br>') + '</span></li>' +
-      '<li><b>Ma commande</b><a href="/suivi">Suivre son avancement ⟶</a></li></ul></section>' +
+      '<li><b>Mes commandes</b><a href="/suivi">Suivre mes commandes ⟶</a></li></ul></section>' +
       '<footer class="es-wrap"><b>' + esc(B.name || 'NordShop') + '.</b></footer></div>';
   }
 

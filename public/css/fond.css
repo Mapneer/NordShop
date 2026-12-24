@@ -64,3 +64,12 @@ html body #es#es article.es-card>.cs-fav-btn.on:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n
 /* « Ajouter le lot » dans la carte : un vrai bouton */
 html body #es#es article.es-card .of-card u:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:block;margin-top:8px;padding:9px 6px;border:1px solid #c23d2a;background:#fff;color:#c23d2a;text-decoration:none;text-align:center;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
 html.ns-dark body #es#es article.es-card .of-card u:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){background:transparent;border-color:#ff8a78;color:#ff8a78}
+
+/* Pied de page sur téléphone : liens en boutons, sans trait ni vide en haut */
+@media (max-width:899px){
+html body #es#es #contact li a:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:block;margin-top:8px;padding:12px;background:#ff624c;color:#fff;text-align:center;text-decoration:none;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+html body footer.ns-foot-host .ns-foot:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){border-top:0!important;margin-top:0!important;padding-top:28px!important}
+html body footer.ns-foot-host:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){padding-top:28px!important}
+html body footer.ns-foot-host .ns-foot-link:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:block;margin:14px 0;padding:12px;border:1px solid #fff;color:#fff!important;text-align:center;text-decoration:none;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+}
+@media (max-width:899px){html body .ns-foot p.ns-foot-name:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){border-top:0!important;margin-top:0!important;padding-top:0!important}}

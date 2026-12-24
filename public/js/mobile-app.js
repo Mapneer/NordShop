@@ -32,7 +32,7 @@
 
   var TABS = [
     { id: 'home',  label: 'Accueil',    icon: ICON.home, current: onHome },
-    { id: 'track', label: 'Ma commande', icon: ICON.truck, current: onTrack },
+    { id: 'track', label: 'Mes commandes', icon: ICON.truck, current: onTrack },
     { id: 'cart',  label: 'Panier',     icon: ICON.cart },
     { id: 'me',    label: 'Mon espace', icon: ICON.user, current: /^\/mon-espace/.test(path) }
   ];
