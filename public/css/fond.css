@@ -361,3 +361,24 @@ html body #es#es footer .es-regles:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o),html body
 html body .product-layout .details-note a:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){color:#c23d2a!important;font-size:12px!important}
 html.ns-dark body .product-layout .details-note a:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){color:#ff8a78!important}
 @media (max-width:899px){html body #es#es footer .es-regles:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){display:none}}
+
+/* Mode sombre : interrupteur, le rond glisse à droite avec une lune (téléphone et ordinateur). */
+html body #es#es .es-head .ux-gear:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p){--tg:30px;display:block!important;flex:none!important;box-sizing:border-box;width:calc(var(--tg)*2 + 4px)!important;min-width:0!important;height:calc(var(--tg) + 8px)!important;min-height:0!important;padding:4px!important;border:0!important;border-radius:99px!important;background:#ddd3c7!important;transition:background .25s}
+html body #es#es .es-head .ux-gear>span:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p){display:grid!important;place-items:center;width:var(--tg)!important;height:var(--tg)!important;border-radius:50%!important;background:#fff!important;color:#c23d2a!important;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .25s ease,background .25s}
+html body #es#es .es-head .ux-gear svg:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p){grid-area:1/1;width:58%!important;height:58%!important;margin:0!important;color:inherit!important;transition:opacity .2s}
+html body #es#es .es-head .ux-gear .tg-sol:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p){fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round}
+html body #es#es .es-head .ux-gear .tg-lune:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p){fill:currentColor!important;stroke:none!important;opacity:0}
+html.ns-dark body #es#es .es-head .ux-gear:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p){background:#3a3a40!important}
+html.ns-dark body #es#es .es-head .ux-gear>span:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p){transform:translateX(calc(var(--tg) - 4px));background:#d9d9d9!important;color:#3a3a3c!important}
+html.ns-dark body #es#es .es-head .ux-gear .tg-sol:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p){opacity:0}
+html.ns-dark body #es#es .es-head .ux-gear .tg-lune:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p){opacity:1}
+@media (min-width:900px){html body #es#es .es-head .ux-gear:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p){--tg:34px}}
+@media (prefers-reduced-motion:reduce){html body #es#es .es-head .ux-gear:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p),html body #es#es .es-head .ux-gear>span:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p){transition:none}}
+/* En-tête des fiches produit sur ordinateur : NORDSHOP. comme à l'accueil. */
+@media (min-width:900px){
+ html body #hp#hp .hp-name:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){font-weight:700!important;letter-spacing:.1em!important;text-transform:uppercase}
+ html body #hp#hp .hp-name:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o)::after{content:"."!important;color:#ff624c!important}
+ html body #hp#hp .hp-tag:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){display:none!important}
+}
+/* Mode sombre : prix des offres en corail clair. */
+html.ns-dark body :is(.of-card>b,.pd-lot>b,.es-of strong):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){color:#ff8a78!important}

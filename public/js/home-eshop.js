@@ -44,7 +44,7 @@
       '<form class="es-search" role="search"><input type="search" placeholder="Rechercher un produit…" aria-label="Rechercher un produit"><button aria-label="Rechercher">' + ico(I.search) + '</button></form>' +
       '<a class="es-act es-me" href="/mon-espace">' + ico(I.user) + '<span>Mon<strong>espace</strong></span></a>' +
       '<button type="button" class="es-act es-cartbtn" data-go="cart">' + ico(I.cart) + '<em id="es-n">0</em><span>Panier<strong id="es-total">0 FCFA</strong></span></button>' +
-      '<button type="button" class="es-act ux-gear" data-theme-toggle>🌙 Mode sombre</button></header>' +
+      '<button type="button" class="es-act ux-gear" data-theme-toggle aria-label="Mode sombre"></button></header>' +
       '<nav class="ux-chips es-wrap" aria-label="Rayons"></nav>' +
       '<section class="es-hero es-wrap"><div><h1>' + CFG.heroTitre + '</h1><p>' + esc(CFG.heroTexte) + '</p></div><div class="es-art"></div></section>' +
       '<section class="es-offres es-wrap" id="es-offres" hidden></section>' +

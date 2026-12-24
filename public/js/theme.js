@@ -2,6 +2,7 @@
    Les règles claires des feuilles de style sont recopiées en version sombre sous html.ns-dark. */
 (function () {
   'use strict';
+  var ROND = '<span><svg class="tg-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><svg class="tg-lune" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 3.2A9 9 0 1 0 20.9 14.6 8.2 8.2 0 0 1 10.2 3.2Z"/></svg></span>';
   var root = document.documentElement, KEY = 'ns_theme';
   var BG = '#121316', CARD = '#1c1e22', RAISED = '#272a30', LINE = '#373b43', TEXT = '#f2f2f3', MUTED = '#a9a9b1';
   function dark() { return root.classList.contains('ns-dark'); }
@@ -33,19 +34,27 @@
     Array.prototype.forEach.call(rules, function (r) {
       if (r.media && r.cssRules) { out += '@media ' + r.media.mediaText + '{' + convert(r.cssRules) + '}'; return; }
       if (!r.selectorText) return;
-      var body = '';
-      PROPS.forEach(function (p) {
-        var v = r.style.getPropertyValue(p[0]);
-        if (v) body += p[0] + ':' + map(v, p[1]) + (r.style.getPropertyPriority(p[0]) ? '!important' : '') + ';';
-      });
-      var sh = r.style.getPropertyValue('background'); /* raccourci avec var() */
-      if (sh && sh.indexOf('var(') > -1) body += 'background:' + map(sh, 'bg') + (r.style.getPropertyPriority('background') ? '!important' : '') + ';';
-      if (!body) return;
-      var sel = r.selectorText.split(/,(?![^(]*\))/).map(function (s) {
+      // Une règle déjà écrite pour le mode sombre garde ses couleurs (et passe devant les versions calculées).
+      function corps(deja) {
+        var body = '', conv = function (v, k) { return deja ? v : map(v, k); };
+        PROPS.forEach(function (p) {
+          var v = r.style.getPropertyValue(p[0]);
+          if (v) body += p[0] + ':' + conv(v, p[1]) + (r.style.getPropertyPriority(p[0]) ? '!important' : '') + ';';
+        });
+        var sh = r.style.getPropertyValue('background'); /* raccourci avec var() */
+        if (sh && sh.indexOf('var(') > -1) body += 'background:' + conv(sh, 'bg') + (r.style.getPropertyPriority('background') ? '!important' : '') + ';';
+        return body;
+      }
+      var clair = [], sombre = [];
+      r.selectorText.split(/,(?![^(]*\))/).forEach(function (s) {
         s = s.trim();
-        return /^(html|:root)/.test(s) ? s.replace(/^(html|:root)/, 'html.ns-dark') : 'html.ns-dark ' + s;
-      }).join(',');
-      out += sel + '{' + body + '}';
+        if (/^html:not\(\.ns-dark\)/.test(s)) return;
+        (/^html\.ns-dark/.test(s) ? sombre : clair).push(/^(html|:root)/.test(s) ? s.replace(/^(html|:root)/, 'html.ns-dark') : 'html.ns-dark ' + s);
+      });
+      [[clair, false], [sombre, true]].forEach(function (g) {
+        var body = g[0].length ? corps(g[1]) : '';
+        if (body) out += g[0].join(',') + '{' + body + '}';
+      });
     });
     return out;
   }
@@ -89,7 +98,12 @@
 
   function labels() {
     Array.prototype.forEach.call(document.querySelectorAll('.ns-theme-btn,[data-theme-toggle]'), function (b) {
-      b.textContent = b.classList.contains('ns-theme-btn') ? '🌙 Mode sombre' : dark() ? '☀️ Mode clair' : '🌙 Mode sombre'; b.setAttribute('aria-pressed', String(dark()));
+      if (b.classList.contains('ns-theme-btn')) b.textContent = '🌙 Mode sombre';
+      else { // interrupteur : le rond glisse à droite avec une lune en mode sombre
+        if (!b.querySelector('svg')) { b.innerHTML = ROND; b.setAttribute('role', 'switch'); }
+        b.setAttribute('aria-label', 'Mode sombre'); b.title = dark() ? 'Passer en mode clair' : 'Passer en mode sombre';
+      }
+      b.setAttribute(b.getAttribute('role') === 'switch' ? 'aria-checked' : 'aria-pressed', String(dark()));
     });
   }
   document.addEventListener('click', function (e) {
