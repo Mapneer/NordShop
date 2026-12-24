@@ -43,3 +43,9 @@ html body #es#es .es-search input:focus:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
 html body #es#es .es-search input:focus-visible:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){outline:0!important;box-shadow:none!important;border:0!important}
 html body #es#es form.es-search:focus-within:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){border-color:#ff624c!important}
 }
+
+/* Réassurance sur téléphone : de l'air dans les blocs, gauche alignée sur la bannière */
+@media (max-width:899px){
+html body #es#es .es-feats:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){gap:12px!important;padding-left:20px!important;padding-right:20px!important}
+html body #es#es .es-feats li:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){padding:12px 14px!important}
+}
