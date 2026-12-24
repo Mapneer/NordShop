@@ -211,7 +211,7 @@
     if (!head || !nav || !es) return;
     es.style.setProperty('--ns-head-h', head.offsetHeight + 'px');
     var r = nav.getBoundingClientRect(), b = nav.children;
-    es.style.setProperty('--ns-side-top', Math.max(0, r.bottom) + 24 + 'px');   // espace entre la ligne et les rayons
+    es.style.setProperty('--ns-side-top', Math.max(0, r.bottom) + 80 + 'px');   // espace entre la ligne et les rayons
     // La ligne dépasse légèrement les boutons, sans aller jusqu'aux bords.
     if (b.length) {
       nav.style.setProperty('--l', Math.max(12, b[0].getBoundingClientRect().left - r.left - 28) + 'px');
