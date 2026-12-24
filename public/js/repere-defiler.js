@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var ECRANS = [
-    { box: '#cs-order-dialog', cible: '#cs-order-form [type=submit]', texte: 'Faites défiler pour valider' },
+    { box: '#cs-order-dialog', cible: '#cs-order-form .cs-volet:not([hidden]) .cs-suivant', texte: 'Faites défiler pour valider' },
     { box: '#cs-cart-panel', cible: '#cs-cart-checkout', texte: 'Faites défiler pour commander' },
     { box: '#cs-fees', cible: null, texte: 'Voir la suite' }
   ];

@@ -99,7 +99,7 @@
       '<section id="pc-panel" role="dialog" aria-modal="true" aria-labelledby="pc-title" tabindex="-1">' +
       '<h2 id="pc-title">Mon panier</h2><div id="pc-content"></div>' +
       '<div class="pc-actions"><button type="button" class="pc-secondary" id="pc-close">Continuer mes achats</button>' +
-      '<button type="button" class="pc-primary" id="pc-checkout">Valider ma commande</button></div></section>';
+      '<button type="button" class="pc-primary" id="pc-checkout">Continuer vers la livraison</button></div></section>';
     document.body.appendChild(overlay);
     panel = overlay.querySelector('#pc-panel');
     content = overlay.querySelector('#pc-content');

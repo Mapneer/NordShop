@@ -59,3 +59,27 @@ html:not(.ns-dark) body #cs-order-dialog:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){backgro
 html.ns-dark #cs-order-dialog .cs-close-row:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){background:#121317}
 /* Confirmation de commande : angles carrés comme le reste du site. */
 html body #cs-fees:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n),html body #cs-fees *:not(svg):not(svg *):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){border-radius:0!important}
+
+/* Commande en trois volets : panier, livraison, paiement. */
+html body #cs-order-dialog .cs-volet[hidden]:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:none!important}
+html body #cs-order-dialog #cs-order-title:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){outline:0}
+html body #cs-order-dialog .ux-steps li.fait:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){border-color:#1f8a5b!important;opacity:1;cursor:pointer}
+html body #cs-order-dialog .ux-steps li.fait:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n)::before{content:"✓ ";color:#1f8a5b}
+html body #cs-order-dialog .ux-steps li[aria-current=step]:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#c23d2a!important}
+html body #cs-order-dialog .cs-nav:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:18px}
+html body #cs-order-dialog .cs-nav button:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){min-height:52px!important;height:auto!important;margin:0!important;padding:10px 14px!important;font-size:13px!important;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+html body #cs-order-dialog .cs-retour:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){background:transparent!important;color:#1e1b18!important;border:1px solid #1e1b18!important}
+html body #cs-order-dialog .cs-suivant:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){width:100%!important;background:#ff624c!important;color:#fff!important;border:1px solid #ff624c!important}
+html body #cs-order-dialog .cs-suivant[disabled]:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){opacity:.55}
+@media (max-width:520px){html body #cs-order-dialog .cs-nav:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){grid-template-columns:1fr} html body #cs-order-dialog .cs-suivant:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){order:-1}}
+html body #cs-order-dialog .cs-recap:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:0 0 14px;padding:12px 14px;background:#fff;border:1px solid #e0d7cc;border-left:3px solid #1f8a5b;font-size:13px;line-height:1.5}
+html body #cs-order-dialog .cs-recap b:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:block;font-weight:500}
+html body #cs-order-dialog .cs-recap span:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:block;color:#6b6560;overflow-wrap:anywhere}
+html body #cs-order-dialog .cs-recap button:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){flex:none;background:none!important;border:0!important;color:#c23d2a!important;text-decoration:underline;font-size:13px;cursor:pointer;padding:0}
+html.ns-dark body #cs-order-dialog .cs-recap:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){background:#1c1d22;border-color:#33343a;border-left-color:#1f8a5b}
+html.ns-dark body #cs-order-dialog .cs-recap span:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#b9b2aa}
+html.ns-dark body #cs-order-dialog .cs-recap button:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n),html.ns-dark body #cs-order-dialog .ux-steps li[aria-current=step]:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#ff8a78!important}
+html.ns-dark body #cs-order-dialog .cs-retour:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#f3f1ee!important;border-color:#8a837d!important}
+html body #cs-order-dialog .cs-close-row:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o),html body #cs-order-dialog #cs-close:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){position:static!important}
+html body #cs-order-dialog .cs-close-row:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){background:transparent!important;box-shadow:none!important}
+html.ns-dark body #cs-order-dialog select:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23ff8a78' stroke-width='2'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:16px!important}

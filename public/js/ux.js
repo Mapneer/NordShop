@@ -3,7 +3,7 @@
   'use strict';
   function steps(n) {
     var ol = document.createElement('ol'); ol.className = 'ux-steps'; ol.setAttribute('aria-label', 'Étapes de la commande');
-    ol.innerHTML = ['Panier', 'Livraison', 'Paiement'].map(function (t, i) { return '<li' + (i === n ? ' aria-current="step"' : '') + '>' + (i + 1) + '. ' + t + '</li>'; }).join('');
+    ol.innerHTML = ['Panier', 'Livraison', 'Paiement'].map(function (t, i) { return '<li' + (i === n ? ' aria-current="step"' : '') + ' data-etape="' + i + '">' + (i + 1) + '. ' + t + '</li>'; }).join('');
     return ol;
   }
   var title = document.getElementById('cs-cart-title'); if (title) title.parentNode.insertBefore(steps(0), title);
