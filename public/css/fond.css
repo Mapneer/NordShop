@@ -49,3 +49,18 @@ html body #es#es form.es-search:focus-within:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){bor
 html body #es#es .es-feats:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){gap:12px!important;padding-left:20px!important;padding-right:20px!important}
 html body #es#es .es-feats li:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){padding:12px 14px!important}
 }
+
+/* Cartes produit : le prix reste sous le nom, les boutons restent alignés en bas */
+html body #es#es article.es-card .es-price:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){margin-top:0!important}
+html body #es#es article.es-card .es-add:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){margin-top:auto!important}
+html body #es#es article.es-card .of-card:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){margin-bottom:10px!important}
+html body #es#es .of-line em:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){border-radius:0!important}
+
+/* Cœur des favoris : corail ; fond corail et cœur blanc une fois le produit ajouté */
+html body #es#es article.es-card>.cs-fav-btn:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){background:#fff!important;border:1px solid #ff624c!important;color:#ff624c!important}
+html body #es#es article.es-card>.cs-fav-btn:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) svg{width:19px!important;height:19px!important;stroke:#ff624c!important;fill:none!important;stroke-width:2!important}
+html body #es#es article.es-card>.cs-fav-btn.on:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n),html body #es#es article.es-card>.cs-fav-btn[aria-pressed="true"]:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){background:#ff624c!important}
+html body #es#es article.es-card>.cs-fav-btn.on:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) svg,html body #es#es article.es-card>.cs-fav-btn[aria-pressed="true"]:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) svg{stroke:#fff!important;fill:#fff!important}
+/* « Ajouter le lot » dans la carte : un vrai bouton */
+html body #es#es article.es-card .of-card u:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:block;margin-top:8px;padding:9px 6px;border:1px solid #c23d2a;background:#fff;color:#c23d2a;text-decoration:none;text-align:center;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+html.ns-dark body #es#es article.es-card .of-card u:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){background:transparent;border-color:#ff8a78;color:#ff8a78}

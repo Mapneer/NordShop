@@ -26,7 +26,7 @@
     chat: 'M3 21l1.700-5A8.500 8.500 0 1 1 8 19.300zM8.500 10h.01M12 10h.01M15.500 10h.01',
     search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4', cart: 'M3 4h2l2.500 11h10L20 7H6M9 20h.01M17 20h.01', user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 6 0 0 1 16 0',
     menu: 'M4 7h16M4 12h16M4 17h16', head: 'M4 14v-3a8 8 0 0 1 16 0v3M4 13h3v6H4zM17 13h3v6h-3z', shield: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6',
-    truck: 'M3 6h11v11H3zM14 10h4l3 3v4h-7M7 19h.01M17 19h.01', back: 'M4 12a8 8 0 1 0 3-6M4 4v5h5', share: 'M6 12h.01M18 6h.01M18 18h.01M8 11l8-4M8 13l8 4'
+    truck: 'M3 6h11v11H3zM14 10h4l3 3v4h-7M7 19h.01M17 19h.01', back: 'M4 12a8 8 0 1 0 3-6M4 4v5h5', share: 'M6 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M18 3.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M18 15.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M8.3 10.9l7.4-3.8M8.3 13.1l7.4 3.8'
   };
   function soon(label) { return '<button type="button" data-soon="' + esc(label) + '">' + label + '</button>'; }
   function toast(m) {
