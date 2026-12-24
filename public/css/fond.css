@@ -342,3 +342,13 @@ html.ns-dark body.ns-404 main:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){background:#1c
 html.ns-dark body.ns-404 .ux-find:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){border-color:#8a837d}
 html.ns-dark body.ns-404 .ux-find input:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){background:#24201d!important;color:#f3efea!important}
 html.ns-dark body.ns-404 .nf-liens a+a:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){color:#ff8a78!important}
+
+/* Suivi : recherche par nom + numéro, ou par référence. */
+html body.ns-suivi .track-form-wrap [hidden]:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){display:none!important}
+html body.ns-suivi #ns-mode:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){background:transparent!important;border:0!important;box-shadow:none!important;color:#c23d2a!important;text-decoration:underline;font-size:13px;margin-top:6px;width:100%}
+html.ns-dark body.ns-suivi #ns-mode:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){color:#ff8a78!important}
+html body.ns-suivi #ns-form-msg:empty:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){display:none}
+html body.ns-suivi #ns-trouve:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){margin-top:18px;scroll-margin-top:16px}
+html body.ns-suivi #ns-trouve:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){display:block}
+html body.ns-suivi #ns-trouve>.oc:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){margin-bottom:14px;min-width:0}
+html body.ns-suivi #ns-trouve>p:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){white-space:normal!important}

@@ -2055,29 +2055,51 @@ function statusForOrder(fields) {
   };
 }
 
+// Suivi sans référence : le numéro ET le nom donnés à la commande doivent correspondre.
+// Le nom et le numéro de quelqu'un peuvent être connus d'autres personnes : ni produits, ni adresse, ni facture,
+// ni référence complète (elle ouvrirait le suivi détaillé) dans la réponse.
+async function trackByPhone(phoneDigits, name) {
+  const words = value => normalizeSearchTerm(value).split(/[^a-z0-9]+/).filter(word => word.length > 1);
+  const typed = words(name);
+  if (phoneDigits.length < 9 || phoneDigits.length > 15 || !typed.length) {
+    return json(400, { ok: false, error: 'Saisissez votre nom et votre numéro de téléphone complet.' });
+  }
+  const clientIds = new Set((await listAirtableRecords(TABLES.clients)).filter(record => {
+    const known = words(clean(record.fields?.[F.clientName], 100));
+    return String(record.fields?.[F.clientPhone] || '').replace(/\D/g, '').slice(-9) === phoneDigits.slice(-9)
+      && typed.every(word => known.includes(word));
+  }).map(record => record.id));
+  const found = !clientIds.size ? [] : (await listAirtableRecords(TABLES.orders))
+    .filter(record => (record.fields?.[F.linkedClient] || []).some(id => clientIds.has(id)))
+    .sort((a, b) => String(b.fields?.[F.orderDate] || '').localeCompare(String(a.fields?.[F.orderDate] || '')))
+    .slice(0, 5);
+  if (!found.length) return json(404, { ok: false, error: 'Aucune commande trouvée avec ce nom et ce numéro.' });
+  const orders = await Promise.all(found.map(async order => {
+    const fields = order.fields || {};
+    const status = statusForOrder(fields);
+    const deliveryId = (fields[ORDER_DELIVERIES_FIELD] || [])[0];
+    if (deliveryId) {
+      try {
+        const delivery = await airtable(`${TABLES.deliveries}/${deliveryId}`, 'GET');
+        status.feeState = asTextList(delivery.fields?.[DELIVERY_FEE_STATE_NAME])[0] || status.feeState;
+      } catch (_) { /* frais inconnus : l'étape de la commande suffit */ }
+    }
+    const total = Number(fields['fldQMSCCYI4ThiAtl']);
+    return { reference: clean(fields[F.orderReference], 60).replace(/[^-]+$/, '••••'), date: fields[F.orderDate] || order.createdTime || null, ...status, total: Number.isFinite(total) ? total : null };
+  }));
+  return json(200, { ok: true, limited: true, orders });
+}
+
 async function handleTrack(body) {
   let reference = clean(body?.reference, 60);
   const rawPhone = clean(body?.phone, 30);
   const phoneDigits = rawPhone.replace(/\D/g, '');
   const phone = lastFour(rawPhone);
   try {
-    // Recherche par téléphone seul : retrouve le client, puis toutes ses commandes liées.
-    if (!reference && phoneDigits.length >= 8 && phoneDigits.length <= 15) {
-      const clients = await listAirtableRecords(TABLES.clients);
-      const matchingClients = clients.filter(record =>
-        String(record.fields?.[F.clientPhone] || '').replace(/\D/g, '').slice(-9) === phoneDigits.slice(-9)
-      );
-      if (matchingClients.length !== 1) {
-        return json(404, { ok: false, error: 'Aucun compte client correspondant à ce numéro.' });
-      }
-      const clientId = matchingClients[0].id;
-      const clientOrders = (await listAirtableRecords(TABLES.orders))
-        .filter(record => (record.fields?.[F.linkedClient] || []).includes(clientId))
-        .sort((a,b) => String(b.fields?.[F.orderDate] || '').localeCompare(String(a.fields?.[F.orderDate] || '')));
-      reference = clean(clientOrders[0]?.fields?.[F.orderReference], 60);
-    }
+    // Sans référence : numéro complet + nom. Réponse volontairement réduite (étape, date, montant) : voir trackByPhone.
+    if (!reference && phoneDigits.length > 4) return await trackByPhone(phoneDigits, clean(body?.name, 100));
     if (!/^[A-Za-z0-9-]{6,60}$/.test(reference) || phone.length !== 4) {
-      return json(400, { ok: false, error: 'Saisissez votre numéro de téléphone complet ou une référence avec les 4 derniers chiffres du téléphone.' });
+      return json(400, { ok: false, error: 'Saisissez la référence et les 4 derniers chiffres du téléphone.' });
     }
     const matching = await listAirtableRecords(TABLES.orders,
       `{Référence commande}='${escapeFormula(reference)}'`);

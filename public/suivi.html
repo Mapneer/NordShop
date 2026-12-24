@@ -249,16 +249,25 @@ html body .history-clear[hidden]{display:none}
   <section class="history-panel history" aria-labelledby="history-title"><div class="history-head"><h2 id="history-title">Mes commandes récentes</h2><button id="history-clear" class="history-clear" type="button" aria-label="Supprimer toutes les commandes récentes" title="Tout supprimer" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div><div id="track-history" class="history-list"><div class="history-empty">Chargement de l’historique…</div></div></section>
   <section class="status-panel" aria-labelledby="status-title" hidden><h2 id="status-title">État de la commande</h2><div id="selected-order" class="status-empty">Sélectionnez une commande dans la liste pour afficher son état ici. Vous pouvez aussi saisir sa référence dans le formulaire ci-dessous.</div><div id="result" aria-live="polite"></div><div id="msg" class="err" role="alert"></div></section>
  </div>
- <section class="track-form-wrap" aria-labelledby="form-title" hidden><h2 id="form-title">Retrouver une commande</h2><p class="lead">Entrez la référence de commande et les quatre derniers chiffres du téléphone utilisé lors de l’achat.</p>
+ <section class="track-form-wrap" aria-labelledby="form-title" hidden><h2 id="form-title">Retrouver une commande</h2><p class="lead">Entrez le nom et le numéro de téléphone donnés lors de la commande.</p>
   <div class="card"><form id="track-form" novalidate>
+   <div id="mode-tel">
+   <label for="nom">Votre nom</label><input id="nom" name="name" autocomplete="name" maxlength="100" placeholder="Le nom donné à la commande">
+   <label for="tel">Votre numéro de téléphone</label><input id="tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="Ex. 6XXXXXXXX">
+   </div>
+   <div id="mode-ref" hidden>
    <label for="ref">Référence de commande</label><input id="ref" name="reference" placeholder="Ex. CS-20261118-AB12CD" autocomplete="off" autocapitalize="characters" maxlength="60" required>
    <label for="ph">4 derniers chiffres du téléphone</label><input id="ph" name="phone" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Ex. 1234" autocomplete="off" required>
-   <button id="go" type="submit">Voir l’état de ma commande</button>
+   </div>
+   <button id="go" type="submit">Voir mes commandes</button>
+   <button id="ns-mode" type="button">J’ai ma référence</button>
+   <div id="ns-form-msg" class="err" role="alert"></div>
   </form></div>
+  <div id="ns-trouve" class="history-list" aria-live="polite"></div>
  </section>
 </main>
 <script>(function(){try{var c=JSON.parse(localStorage.getItem("cs_cart_v1")||"[]"),n=0;(Array.isArray(c)?c:[]).forEach(function(i){n+=Math.max(0,Number(i&&i.quantity)||0)});var b=document.getElementById("track-cart-count");if(b&&n>0){b.textContent=n>99?"99+":String(n);b.hidden=false}}catch(e){}})();</script>
-<script src="/js/track.js?v=17" charset="utf-8"></script>
+<script src="/js/track.js?v=18" charset="utf-8"></script>
 <script>(function(){var B=window.BRAND||{};if(B.name){document.title='Suivi de commande | '+B.name;document.querySelectorAll('[data-brand-name]').forEach(function(e){e.textContent=B.name});var m=document.getElementById('track-brand-mark');if(m&&B.logoSvg)m.innerHTML=B.logoSvg;var wa=document.getElementById('track-wa');if(wa){var num=String((B.payment&&B.payment.whatsapp)||'').replace(/\D/g,'');if(num){wa.href='https://wa.me/'+num+'?text='+encodeURIComponent('Bonjour, je voudrais un renseignement.');wa.hidden=false}else wa.remove()} }})();</script>
 <script src="/js/redesign.js?v=2" charset="utf-8"></script>
 <script src="/js/header-pages.js?v=4" charset="utf-8"></script>
@@ -288,7 +297,7 @@ html body .wrap :is(h1,h2,h3,.page-title,.history-copy strong,.history-copy stro
 <link rel="stylesheet" href="/css/desktop.css?v=12">
 <link rel="stylesheet" href="/css/epure-mobile.css?v=2">
 <link rel="stylesheet" href="/css/police.css?v=2">
-<link rel="stylesheet" href="/css/fond.css?v=23">
+<link rel="stylesheet" href="/css/fond.css?v=24">
 <link rel="stylesheet" href="/css/panier.css?v=8">
 <script src="/js/repere-defiler.js?v=3" defer></script>
 <script src="/js/suggestions.js?v=3" defer></script>

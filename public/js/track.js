@@ -218,7 +218,45 @@
   var wrap = document.querySelector('.track-form-wrap');
   function ouvrirRecherche(focus) {
     document.body.classList.add('ns-cherche'); wrap.hidden = false; opener.hidden = true;
-    if (focus) { wrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById('ref').focus({ preventScroll: true }); }
+    if (focus) { wrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById(parRef ? 'ref' : 'nom').focus({ preventScroll: true }); }
+  }
+  // Deux façons de chercher : nom + numéro (par défaut), ou référence + 4 derniers chiffres (détail complet).
+  var parRef = false, formMsg = document.getElementById('ns-form-msg'), trouve = document.getElementById('ns-trouve');
+  function choisirMode(ref) {
+    parRef = ref;
+    document.getElementById('mode-ref').hidden = !ref; document.getElementById('mode-tel').hidden = ref;
+    document.getElementById('ns-mode').textContent = ref ? 'Je n’ai pas ma référence' : 'J’ai ma référence';
+    wrap.querySelector('.lead').textContent = ref ? 'Entrez la référence et les quatre derniers chiffres du téléphone de la commande.' : 'Entrez le nom et le numéro de téléphone donnés lors de la commande.';
+    formMsg.textContent = ''; trouve.textContent = '';
+  }
+  document.getElementById('ns-mode').addEventListener('click', function () { choisirMode(!parRef); });
+  function chercherParTel() {
+    var nom = document.getElementById('nom').value.trim(), tel = document.getElementById('tel').value.replace(/\D/g, '');
+    formMsg.textContent = ''; trouve.textContent = '';
+    if (!nom || tel.length < 9) { formMsg.textContent = 'Saisissez votre nom et votre numéro complet (9 chiffres).'; return; }
+    btn.disabled = true;
+    fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: nom, phone: tel }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || d.ok !== true) throw new Error(d.error || 'Suivi indisponible.'); return d; }); })
+      .then(function (d) {
+        d.orders.forEach(function (o) {
+          var card = el('article', 'oc'), head = el('div', 'oc-head'), id = el('div', 'oc-id');
+          id.appendChild(el('span', 'oc-ref', 'Commande du ' + fmtDate(String(o.date || '').slice(0, 10))));
+          id.appendChild(el('span', 'oc-muted', o.reference));
+          head.appendChild(id); card.appendChild(head);
+          card.appendChild(statusBlock(o, o.date));
+          if (o.total !== null) {
+            var total = el('div', 'oc-total');
+            total.appendChild(el('span', '', 'Total, livraison incluse'));
+            total.appendChild(el('span', 'oc-b', new Intl.NumberFormat('fr-FR').format(o.total) + ' FCFA'));
+            card.appendChild(total);
+          }
+          trouve.appendChild(card);
+        });
+        trouve.appendChild(el('p', 'oc-muted', 'Pour protéger vos informations, les articles et la facture s’affichent seulement avec la référence complète.'));
+        trouve.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      })
+      .catch(function (err) { formMsg.textContent = err.message || 'Erreur de connexion. Réessayez.'; })
+      .then(function () { btn.disabled = false; });
   }
   var opener = el('button', '', 'Retrouver une commande');
   opener.type = 'button'; opener.id = 'ns-retrouver';
@@ -435,23 +473,24 @@
     historyBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function lookupOrder(reference, phone) {
-    msg.textContent = '';
+    formMsg.textContent = ''; msg.textContent = '';
     result.textContent = '';
-    if (!reference || !/^\d{4}$/.test(phone)) { msg.textContent = 'Saisissez la référence et exactement 4 chiffres.'; return; }
+    if (!reference || !/^\d{4}$/.test(phone)) { formMsg.textContent = 'Saisissez la référence et exactement 4 chiffres.'; return; }
     btn.disabled = true;
     result.appendChild(el('div', 'note', 'Récupération de l’état de la commande…'));
     fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reference: reference, phone: phone }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (data) { return { ok: r.ok, data: data }; }); })
       .then(function (x) { if (!x.ok || x.data.ok !== true) throw new Error(x.data.error || 'Suivi indisponible.'); ajouter(x.data, phone); })
-      .catch(function (err) { result.textContent = ''; msg.textContent = err.message || 'Erreur de connexion. Réessayez.'; })
+      .catch(function (err) { result.textContent = ''; formMsg.textContent = err.message || 'Erreur de connexion. Réessayez.'; })
       .then(function () { btn.disabled = false; });
   }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (!parRef) { chercherParTel(); return; }
     var reference = document.getElementById('ref').value.trim();
     var phone = document.getElementById('ph').value.replace(/\D/g, '');
     lookupOrder(reference, phone);
   });
-  if (wrap && document.getElementById('ref').value && !autoRun) ouvrirRecherche(false);
+  if (wrap && document.getElementById('ref').value && !autoRun) { choisirMode(true); ouvrirRecherche(false); }
   if (autoRun) { lookupOrder(document.getElementById('ref').value.trim(), document.getElementById('ph').value); } else if (document.getElementById('ref').value && selectedBox) { selectedBox.textContent = 'Référence chargée. Complétez les quatre derniers chiffres du téléphone dans le formulaire en bas de page.'; }
 })();
