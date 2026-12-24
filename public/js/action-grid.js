@@ -33,7 +33,7 @@
     var onTrack = /^\/suivi/.test(location.pathname);
     var survey = (B.links && B.links.survey) || ''; // vide = bouton masqué
 
-    var menu = '<a class="ns-menu" href="/#categories" aria-label="Catégories" title="Catégories">' + I.menu + '<span class="ns-menu-label">Menu</span></a>';
+    var menu = '<a class="ns-menu" href="/?go=boutique" aria-label="Catégories" title="Catégories">' + I.menu + '<span class="ns-menu-label">Menu</span></a>';
     var tiles =
       '<div class="ns-actions">' +
       '<button class="ns-tile" id="ns-help-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="ns-help-panel" aria-label="Centre d’aide" title="Centre d’aide">' + I.help + '<span class="ns-label">Aide</span></button>' +
@@ -47,7 +47,7 @@
       '<form class="ns-search" role="search" action="/" method="get"><input type="search" name="q" placeholder="Rechercher…" aria-label="Rechercher un produit" autocomplete="off"><button type="submit" aria-label="Rechercher">' + I.search + '</button></form>';
     var strip = '<div class="ns-strip">' + menu + searchForm + '</div>';
     var nav =
-      '<nav class="site-nav" aria-label="Navigation principale"><a href="/#boutique">Boutique</a><a href="/#categories">Maison &amp; Pratique</a><a href="/#categories">Beauté &amp; Soins</a><a href="/#contact">Contact</a></nav>';
+      '<nav class="site-nav" aria-label="Navigation principale"><a href="/?go=boutique">Boutique</a><a href="/?cat=maison">Maison &amp; Pratique</a><a href="/?cat=beaut">Beauté &amp; Soins</a><a href="/?go=contact">Contact</a></nav>';
 
     header.innerHTML = '';
     if (logo) header.appendChild(logo);
@@ -68,7 +68,7 @@
       '<a href="/suivi"><b>Suivre ma commande</b><small>Où en est ma commande ?</small></a>' +
       (!waHref('') ? '' : '<a href="' + esc(waHref('Bonjour, j’ai une question.')) + '" target="_blank" rel="noreferrer"><b>Écrire sur WhatsApp</b><small>Poser une question au vendeur</small></a>') +
       (!survey ? '' : '<a href="' + esc(survey) + '"' + (/^https?:/.test(survey) ? ' target="_blank" rel="noreferrer"' : '') + '><b>Questionnaire</b><small>Donner mon avis</small></a>') +
-      '<a href="/#contact"><b>Nous contacter</b><small>Coordonnées de la boutique</small></a>';
+      '<a href="/?go=contact"><b>Nous contacter</b><small>Coordonnées de la boutique</small></a>';
     document.body.appendChild(panel);
     var btn = document.getElementById('ns-help-btn');
     function setOpen(o) { panel.classList.toggle('open', o); btn.setAttribute('aria-expanded', String(o)); }

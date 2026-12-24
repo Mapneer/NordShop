@@ -49,14 +49,14 @@ fetch('/api/catalogue',{headers:{Accept:'application/json'}})
 .then(d=>{
  const items=(d.products||[]).filter(p=>p&&p.slug);
  const p=items.find(x=>x.slug===slug);
- if(!p){root.innerHTML='<div class="crumb"><a href="/">Accueil</a> › Boutique</div><section style="padding:50px 0;text-align:center"><h1 class="product-title">Produit introuvable</h1><p>Ce produit n’est plus disponible.</p><a class="btn btn-primary" href="/#boutique">Retour à la boutique</a></section>';return}
+ if(!p){root.innerHTML='<div class="crumb"><a href="/">Accueil</a> › Boutique</div><section style="padding:50px 0;text-align:center"><h1 class="product-title">Produit introuvable</h1><p>Ce produit n’est plus disponible.</p><a class="btn btn-primary" href="/?go=boutique">Retour à la boutique</a></section>';return}
  document.title=p.name+' à Garoua | '+((window.BRAND&&window.BRAND.name)||'NordShop');
  window.nsProduct={id:p.id,sku:p.sku||'',name:p.name,price:Number(p.price)||0};   // lu par negociation.js : une négociation est toujours liée à ce produit
  const revs=Array.isArray(p.reviews)?p.reviews.slice(0,6):[];
  const reviewsHtml=!revs.length?'':`<section class="reviews"><h2>Ce que disent nos clients</h2><div class="reviews-grid">${revs.map(r=>`<figure class="review"><div class="stars" aria-hidden="true">★★★★★</div><blockquote>“${esc(r.text)}”</blockquote><figcaption>${esc(r.who||'')}</figcaption></figure>`).join('')}</div></section>`;
  const related=items.filter(x=>x.id!==p.id).sort((a,b)=>(b.category===p.category)-(a.category===p.category)).slice(0,10);
  root.innerHTML=`
- <div class="crumb"><a href="/">Accueil</a> › <a href="/#boutique">${esc(p.category||'Boutique')}</a> › ${esc(p.name)}</div>
+ <div class="crumb"><a href="/">Accueil</a> › <a href="/?cat=${encodeURIComponent(String(p.category||'').toLowerCase())}">${esc(p.category||'Boutique')}</a> › ${esc(p.name)}</div>
  <article class="product-layout">
   <div class="gallery"><div class="main-photo" style="background:${String(p.category||"").includes("Maison")?"#fff1ef":"#fff1ef"}">${p.imageUrl?`<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}">`:'<div class="image-placeholder">Image bientôt disponible</div>'}</div><div class="actions" id="product-actions"><button class="btn btn-primary" id="add-cart" ${Number(p.stock)<=0?'disabled':''}>Ajouter au panier</button></div></div>
   <div class="product-info">

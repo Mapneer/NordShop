@@ -65,7 +65,7 @@
       else location.href = '/';
     } else if (id === 'cats') {
       var c = document.querySelector('.ux-chips');
-      if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); else location.href = '/#categories';
+      if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); else location.href = '/?go=boutique';
     } else if (id === 'me') {
       location.href = '/mon-espace';
     } else if (id === 'cart') {

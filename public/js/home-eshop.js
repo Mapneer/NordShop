@@ -218,6 +218,8 @@
   // Liens venant des autres pages : /?cat=maison, /?go=boutique, /?go=contact
   function arrivee() {
     var u = new URLSearchParams(location.search), c = (u.get('cat') || '').toLowerCase(), go = u.get('go');
+    // anciens liens encore en mémoire dans certains téléphones : /#boutique, /#categories, /#contact
+    var h = location.hash.slice(1); if (!go && (h === 'boutique' || h === 'categories' || h === 'contact')) go = h === 'contact' ? h : 'boutique';
     var trouve = c && P.map(function (p) { return p.category || ''; }).filter(function (n) { return n.toLowerCase().indexOf(c) >= 0; })[0];
     if (c) setTimeout(function () { choose(trouve || 'all'); }, 700);
     else if (go === 'boutique' || go === 'contact') setTimeout(function () { var x = document.getElementById(go); if (x) x.scrollIntoView(); }, 700);
