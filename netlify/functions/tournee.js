@@ -47,6 +47,7 @@ exports.handler = async event => {
     const who = String(body.who || '').trim().slice(0, 60);
     if (!who) return json(400, { ok: false, error: 'Indique ton prénom.' });
     if (!bonMotDePasse(body.password)) return json(401, { ok: false, error: 'Mot de passe incorrect.' });
+    compteurs.delete(`login:${ip}`); // seuls les échecs comptent : les livreurs partagent souvent la même adresse réseau
     return json(200, { ok: true, who, token: creerSession(who) });
   }
   const session = lireSession(String(h.authorization || '').replace(/^Bearer\s+/i, ''));
