@@ -1,0 +1,26 @@
+/* NordShop — une seule police partout : Poppins, celle de l'en-tête. Les fichiers /fonts servent de secours. */
+@font-face{font-family:'NS Poppins';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/poppins-400.woff') format('woff')}
+@font-face{font-family:'NS Poppins';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/poppins-500.woff') format('woff')}
+@font-face{font-family:'NS Poppins';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/poppins-700.woff') format('woff')}
+html body,
+html body *:not(#ns):not(#ns):not(#ns):not(#ns):not(code):not(pre),
+html body *:not(#ns):not(#ns):not(#ns):not(#ns)::before,
+html body *:not(#ns):not(#ns):not(#ns):not(#ns)::after,
+html body *:not(#ns):not(#ns):not(#ns):not(#ns)::placeholder{font-family:'Poppins','NS Poppins',system-ui,sans-serif!important}
+/* écriture fine partout, gras pour les titres seulement */
+html body,
+html body *:not(#ns):not(#ns):not(#ns):not(#ns):not(code):not(pre),
+html body *:not(#ns):not(#ns):not(#ns):not(#ns)::placeholder{font-weight:400!important}
+html body h1:not(#ns):not(#ns):not(#ns):not(#ns),
+html body h1:not(#ns):not(#ns):not(#ns):not(#ns) *,
+html body h2:not(#ns):not(#ns):not(#ns):not(#ns),
+html body h2:not(#ns):not(#ns):not(#ns):not(#ns) *,
+html body h3:not(#ns):not(#ns):not(#ns):not(#ns),
+html body h3:not(#ns):not(#ns):not(#ns):not(#ns) *,
+html body .es-logo:not(#ns):not(#ns):not(#ns):not(#ns),
+html body .es-logo:not(#ns):not(#ns):not(#ns):not(#ns) *,
+html body .hp-name:not(#ns):not(#ns):not(#ns):not(#ns),
+html body .hp-name:not(#ns):not(#ns):not(#ns):not(#ns) *,
+html body .logo:not(#ns):not(#ns):not(#ns):not(#ns),
+html body .logo:not(#ns):not(#ns):not(#ns):not(#ns) *{font-weight:700!important}
+html body #ns-tabbar .ns-lb:not(#ns):not(#ns):not(#ns):not(#ns){text-transform:uppercase;letter-spacing:.02em;font-size:10px!important;white-space:nowrap}
