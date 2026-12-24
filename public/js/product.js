@@ -63,7 +63,7 @@ fetch('/api/catalogue',{headers:{Accept:'application/json'}})
    <div class="eyebrow">${esc(p.category||'Boutique')}</div>
    <h1 class="product-title">${esc(p.name)}</h1>
    ${p.sku?`<div class="sku">Référence : ${esc(p.sku)}</div>`:''}
-   <div class="price-row"><span class="price">${money(p.price)}</span><span class="price-label">Prix affiché en FCFA</span></div>${window.nsOffers.promoHtml(p)}${(d.offers||[]).filter(o=>o.type==='lot'&&o.products.includes(p.name)&&window.nsOffers.live(o)).map(o=>`<div class="of-line of-win">Offre lot : ${esc(o.name)}</div>`).join('')}
+   <div class="price-row"><span class="price">${money(p.price)}</span><span class="price-label">Prix affiché en FCFA</span></div>${window.nsOffers.promoHtml(p)}${(d.offers||[]).filter(o=>o.type==='lot'&&o.products.includes(p.name)&&window.nsOffers.live(o)).map(o=>{const others=o.products.filter(n=>n!==p.name);return `<button type="button" class="pd-lot" data-lot-names="${esc(JSON.stringify(o.products))}" data-lot-qty="${Number(o.qty)>0?Math.floor(o.qty):1}"><b>Offre lot : ${Number(o.price)>0?money(o.price):esc(o.name)}</b>${others.length?`<span>avec ${others.map(esc).join(' + ')}</span>`:''}<u>Ajouter le lot</u></button>`}).join('')}
    ${p.isNew?'<span class="cs-new-badge">Nouveau</span> ':''}<div class="stock ${Number(p.stock)<=0?'stock-out':(Number(p.stock)<=3?'stock-low':'')}"><span class="stock-dot"></span>${Number(p.stock)<=0?'Rupture de stock':(Number(p.stock)<=3?'Stock limité':'En stock')}</div>
    <section class="pd" aria-labelledby="pd-title"><h2 id="pd-title">Description</h2><div class="pd-body" id="pd-body">${descHtml(p.description)}</div><button type="button" class="pd-more" id="pd-more" aria-expanded="false" aria-controls="pd-body" hidden>Lire la suite</button></section>
       <div class="details-note">Une question ? Écrivez-nous sur WhatsApp. Disponibilité et livraison sont confirmées à la commande.</div>
@@ -127,9 +127,18 @@ fetch('/api/catalogue',{headers:{Accept:'application/json'}})
 
  const refresh=()=>{if(V.length){syncVariantUi();return}refreshAddState(p)};refresh();window.addEventListener('pageshow',refresh);window.addEventListener('storage',refresh);window.addEventListener('cs-cart-changed',refresh);
  const rail=document.getElementById('related-cards');
+ // Ajout d'un lot depuis la fiche produit.
+ root.querySelector('.pd-lot')?.addEventListener('click',e=>{
+  const b=e.currentTarget,list=JSON.parse(b.dataset.lotNames).map(n=>items.find(x=>x.name===n)),qty=Number(b.dataset.lotQty)||1,u=b.querySelector('u');
+  if(list.some(x=>!x||Number(x.stock)<=0)){warn('Ce lot n’est plus disponible.');return}
+  list.forEach(x=>{for(let i=0;i<qty;i++)addToCart(x)});
+  window.dispatchEvent(new Event('cs-cart-changed'));
+  u.textContent='Lot ajouté au panier ✓';setTimeout(()=>{u.textContent='Ajouter le lot'},2500);
+ });
  rail?.addEventListener('click',e=>{const b=e.target.closest('[data-rel]');if(!b)return;const r=related.find(x=>x.id===b.dataset.rel);if(r){addToCart(r);window.dispatchEvent(new Event('cs-cart-changed'))}});
  document.getElementById('prev')?.addEventListener('click',()=>rail.scrollBy({left:-rail.clientWidth*.8,behavior:'smooth'}));
  document.getElementById('next')?.addEventListener('click',()=>rail.scrollBy({left:rail.clientWidth*.8,behavior:'smooth'}));
 })
 .catch(()=>{root.innerHTML='<section style="padding:50px 0;text-align:center"><h1 class="product-title">Impossible de charger ce produit</h1><p>Vérifiez votre connexion puis réessayez.</p><a class="btn btn-primary" href="/">Retour à la boutique</a></section>'});
 })();
+

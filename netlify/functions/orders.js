@@ -357,6 +357,23 @@ function publicOffers(list, products) {
     .map(o => ({ id: o.id, name: o.name, type: o.type, products: o.products.map(id => names.get(id)), qty: o.qty, price: o.price, pct: o.pct, min: o.min, end: o.end }));
 }
 
+// Classe les offres par marge restante (prix réduit - coût d'achat). Seul le RANG part au navigateur : jamais le coût.
+function rankOffersByMargin(products, lotList, records) {
+  const costs = new Map(records.map(r => [r.id, Number((r.fields || {})[F.productUnitCost])]));
+  const byName = new Map(products.map(p => [p.name, p]));
+  const margin = (price, cost) => (cost > 0 ? price - cost : -Infinity);
+  const ranked = products.filter(p => p.oldPrice > p.price).map(p => ({ target: p, margin: margin(p.price, costs.get(p.id)) }));
+  lotList.filter(o => o.type === 'lot').forEach(o => {
+    const items = o.products.map(n => byName.get(n));
+    if (items.some(p => !p)) return;
+    const value = items.reduce((sum, p) => sum + p.price * o.qty, 0);
+    const cost = items.reduce((sum, p) => sum + (costs.get(p.id) > 0 ? costs.get(p.id) * o.qty : NaN), 0);
+    ranked.push({ target: o, margin: margin(o.price > 0 ? o.price : Math.round(value * (1 - o.pct / 100)), cost) });
+  });
+  ranked.sort((a, b) => (a.margin === b.margin ? 0 : b.margin > a.margin ? 1 : -1))
+    .forEach((entry, index) => { entry.target.offerRank = index + 1; });
+}
+
 // ---------------------------------------------------------------------------
 // Preuve de paiement des frais de livraison + validation d'un tap sur Telegram
 // ---------------------------------------------------------------------------
@@ -2307,7 +2324,9 @@ exports.handler = async event => {
       const best = await getBestSellers();
       const recent = Date.now() - 30 * 864e5;
       const shown = published.map(p => ({ ...withPromo(p, list), isNew: p.added > recent, bestRank: best.indexOf(p.id) + 1 }));
-      return json(200, { products: shown, offers: publicOffers(list, published) });
+      const lots = publicOffers(list, published);
+      rankOffersByMargin(shown, lots, records);
+      return json(200, { products: shown, offers: lots });
     } catch (error) {
       console.error('Catalogue public indisponible:', error.message);
       return json(502, { error: 'Catalogue temporairement indisponible.' });

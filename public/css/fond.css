@@ -73,3 +73,52 @@ html body footer.ns-foot-host:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){padding-top:28px
 html body footer.ns-foot-host .ns-foot-link:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:block;margin:14px 0;padding:12px;border:1px solid #fff;color:#fff!important;text-align:center;text-decoration:none;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
 }
 @media (max-width:899px){html body .ns-foot p.ns-foot-name:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){border-top:0!important;margin-top:0!important;padding-top:0!important}}
+
+/* Fiche produit : offre lot en bouton, suivi des commandes nommé sur ordinateur */
+html body .pd-lot:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:flex;flex-direction:column;gap:3px;width:100%;max-width:340px;margin:10px 0;padding:10px 12px;text-align:left;background:transparent;border:1px dashed #ff624c;border-radius:0;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+html body .pd-lot:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) b{font-weight:600;color:#c23d2a}
+html body .pd-lot:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) u{display:block;margin-top:6px;padding:10px;border:1px solid #c23d2a;background:#fff;color:#c23d2a;text-align:center;text-decoration:none;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+html.ns-dark body .pd-lot:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) u{background:transparent;border-color:#ff8a78;color:#ff8a78}
+@media (min-width:900px){
+html body .hp-act--suivi:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){width:auto!important;display:inline-flex!important;align-items:center;gap:8px;padding:0 12px!important}
+html body .hp-act--suivi:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) span{display:inline!important;position:static!important;width:auto!important;height:auto!important;clip:auto!important;overflow:visible!important;font-size:12.5px;white-space:nowrap}
+}
+@media (min-width:900px){html body .hp-act--suivi:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){flex-direction:row!important}}
+/* Fiche produit : cœur corail sur la photo, comme sur l'accueil */
+html body .main-photo>.cs-fav-btn:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){background:#fff!important;border:1px solid #ff624c!important;border-radius:0!important;color:#ff624c!important}
+html body .main-photo>.cs-fav-btn:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) svg{stroke:#ff624c!important;fill:none!important}
+html body .main-photo>.cs-fav-btn.on:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){background:#ff624c!important}
+html body .main-photo>.cs-fav-btn.on:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) svg{stroke:#fff!important;fill:#fff!important}
+html body .cs-fav-wide:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){border-radius:0!important}
+@media (max-width:899px){
+html body #product-actions:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important}
+html body #product-actions:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n)>.btn{width:100%!important;max-width:none!important;justify-content:center;white-space:nowrap}
+}
+
+/* Offres en cours, juste après le carrousel */
+html body #es#es .es-offres:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:block;padding-top:24px;padding-bottom:8px}
+html body #es#es .es-offres:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n)[hidden]{display:none!important}
+html body #es#es .es-offres:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .es-of-list{display:grid;grid-template-columns:1fr;gap:10px}
+html body #es#es .es-offres:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .es-of{display:grid;grid-template-columns:92px 1fr;column-gap:12px;row-gap:8px;padding:10px;background:#faf7f2;border:1px solid #e8e2da}
+html body #es#es .es-offres:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .es-of-img{grid-row:span 2;display:flex;gap:2px;align-items:flex-start}
+html body #es#es .es-offres:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .es-of-img a{display:block;width:100%}
+html body #es#es .es-offres:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .es-of-img :is(img,i){display:block;width:100%;min-width:0;aspect-ratio:1;object-fit:cover;background:#eae5de}
+html body #es#es .es-offres:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .es-of-img svg{width:40px;height:40px;margin:auto}
+html body #es#es .es-offres:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .es-of-txt{min-width:0;font-size:13px;line-height:1.35}
+html body #es#es .es-offres:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .es-of-txt b{font-weight:400}
+html body #es#es .es-offres:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .es-of-txt a{color:inherit;text-decoration:none}
+html body #es#es .es-offres:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .es-of-txt p{margin:4px 0 0}
+html body #es#es .es-offres:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .es-of-txt strong{font-weight:600;font-size:15px;color:#c23d2a}
+html body #es#es .es-offres:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .es-of-txt s{opacity:.55;font-size:12px}
+html body #es#es .es-offres:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .es-of-txt em{font-style:normal;font-size:11px;background:#ff624c;color:#fff;padding:1px 6px}
+html body #es#es .es-offres:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .es-of-txt small{display:block;margin-top:2px;font-size:11px;opacity:.7}
+html body #es#es .es-offres:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .es-of button{grid-column:2;justify-self:start;align-self:start;height:34px;min-height:34px;padding:0 14px;border:1px solid #ff624c;border-radius:0;background:#ff624c;color:#fff;text-transform:uppercase;letter-spacing:.06em;font:400 11px Poppins,sans-serif;cursor:pointer}
+html.ns-dark body #es#es .es-offres:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .es-of{background:#1c1c1c;border-color:#333}
+@media (min-width:900px){html body #es#es .es-offres:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .es-of-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+/* L'ancien encart « Offres en cours » plus bas ferait doublon */
+html body #es#es #es-promo:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:none!important}
+html body #es#es .es-banners:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){grid-template-columns:1fr!important}
+/* Fiche produit : le cœur sur la photo suffit */
+html body #product-actions:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n)>.cs-fav-wide{display:none!important}
+html body #es#es .es-offres .es-of-more:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:block;width:100%;max-width:340px;margin:14px auto 0;min-height:44px;border:1px solid #c23d2a;border-radius:0;background:transparent;color:#c23d2a;text-transform:uppercase;letter-spacing:.06em;font:400 12px Poppins,sans-serif;cursor:pointer}
+html.ns-dark body #es#es .es-offres .es-of-more:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){border-color:#ff8a78;color:#ff8a78}

@@ -43,7 +43,7 @@
         '<nav class="hp-links" aria-label="Navigation principale">' + liens + '</nav>' +
         '<form class="hp-find" role="search" action="/" method="get"><input type="search" name="q" placeholder="Rechercher un produit…" aria-label="Rechercher un produit" required></form>' +
         '<div class="hp-actions">' +
-          '<a class="hp-act hp-act--suivi" href="/suivi"' + (enSuivi ? ' aria-current="page"' : '') + '>' + SVG.box + '<span>Suivi</span></a>' +
+          '<a class="hp-act hp-act--suivi" href="/suivi"' + (enSuivi ? ' aria-current="page"' : '') + '>' + SVG.box + '<span>Mes commandes</span></a>' +
           '<a class="hp-act hp-act--cart" href="/#panier" aria-label="Mon panier">' + SVG.cart + '<span>Panier</span><i class="hp-badge" id="hp-cart-n" hidden>0</i></a>' +
           (waUrl() ? '<a class="hp-wa" href="' + esc(waUrl()) + '" target="_blank" rel="noopener" aria-label="Discuter sur WhatsApp">' + SVG.wa + '<span>WhatsApp</span></a>' : '') +
         '</div>' +

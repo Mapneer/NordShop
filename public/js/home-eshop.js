@@ -47,6 +47,7 @@
       '<button type="button" class="es-act ux-gear" data-theme-toggle>🌙 Mode sombre</button></header>' +
       '<nav class="ux-chips es-wrap" aria-label="Rayons"></nav>' +
       '<section class="es-hero es-wrap"><div><h1>' + CFG.heroTitre + '</h1><p>' + esc(CFG.heroTexte) + '</p></div><div class="es-art"></div></section>' +
+      '<section class="es-offres es-wrap" id="es-offres" hidden></section>' +
       '<ul class="es-feats es-wrap">' + feats.map(function (f) { return '<li>' + ico(f[0]) + '<p><b>' + f[1] + '</b>' + f[2] + '</p></li>'; }).join('') + '</ul>' +
       '<section class="es-wrap"><div class="es-title"><h2>Produits à la une</h2><a class="es-btn es-more" href="#boutique">Voir tout ⟶</a></div><div class="es-grid es-feat" id="es-feat"></div></section>' +
       '<section class="es-banners es-wrap"><div><h3>Livraison<br>à domicile</h3><p>Frais et délais confirmés à la commande.</p><a class="es-btn" href="#boutique">Commander</a></div>' +
@@ -132,6 +133,41 @@
     $('#es-h').textContent = low ? (hasOffers() ? 'Offres en cours' : 'Offres limitées') : view === 'best' ? 'Meilleures ventes' : view === 'new' ? 'Nouveautés' : 'Tous les produits';
     $('#es-cat-label').textContent = cat === 'all' ? 'Toutes les catégories' : cat;
   }
+  var offresOuvertes = false;
+  // Les offres en cours, juste après le carrousel : lots, prix réduits, livraison offerte.
+  function offres() {
+    var box = $('#es-offres'); if (!box) return;
+    var rows = [];
+    function pic(p) { return p.imageUrl ? '<img src="' + esc(p.imageUrl) + '" alt="" loading="lazy">' : '<i></i>'; }
+    function row(cls, pics, name, price, old, end, btn, rank) {
+      var pct = old > price ? '<em>-' + Math.round((1 - price / old) * 100) + '%</em>' : '';
+      return { rank: rank || 999, html: '<article class="es-of ' + cls + '"><div class="es-of-img">' + pics + '</div><div class="es-of-txt"><b>' + name + '</b>' +
+        (price ? '<p><strong>' + money(price) + '</strong> <s>' + money(old) + '</s> ' + pct + '</p>' : '') +
+        (end ? '<small>' + window.nsOffers.endText(end) + '</small>' : '') + '</div>' + btn + '</article>' };
+    }
+    O.filter(window.nsOffers.live).forEach(function (o) {
+      if (o.type === 'delivery') rows.push(row('es-of-del', ico(I.truck), 'Livraison offerte' + (o.min ? ' dès ' + money(o.min) : ''), 0, 0, o.end, ''));
+      if (o.type !== 'lot') return;
+      var each = o.qty > 0 ? Math.floor(o.qty) : 1, value = 0, ok = true, pics = '';
+      o.products.forEach(function (n) { var p = P.filter(function (x) { return x.name === n; })[0]; if (!p || Number(p.stock) < each) { ok = false; return; } value += p.price * each; pics += pic(p); });
+      var price = o.price > 0 ? o.price : Math.round(value * (1 - o.pct / 100));
+      if (ok && price < value) rows.push(row('es-of-lot', pics, esc(o.name), price, value, o.end, '<button type="button" data-lot="' + esc(o.id) + '">Ajouter le lot</button>', o.offerRank));
+    });
+    P.forEach(function (p) {
+      if (!(Number(p.oldPrice) > Number(p.price)) || Number(p.stock) <= 0) return;
+      var href = p.slug ? '/produit/' + encodeURIComponent(p.slug) : '';
+      rows.push(row('', href ? '<a href="' + href + '">' + pic(p) + '</a>' : pic(p), href ? '<a href="' + href + '">' + esc(p.name) + '</a>' : esc(p.name), p.price, p.oldPrice, p.offerEnd,
+        '<button type="button" data-add="' + esc(p.name) + '"><span>Ajouter au panier</span></button>', p.offerRank));
+    });
+    // Les deux offres les mieux classées (rang calculé par le serveur) ; les autres s'ouvrent avec le bouton.
+    rows.sort(function (a, b) { return a.rank - b.rank; });
+    box.hidden = !rows.length;
+    box.innerHTML = rows.length ? '<div class="es-title"><h2>Offres en cours</h2></div><div class="es-of-list">' +
+      rows.map(function (r, i) { return i < 2 || offresOuvertes ? r.html : ''; }).join('') + '</div>' +
+      (rows.length > 2 ? '<button type="button" class="es-of-more" aria-expanded="' + offresOuvertes + '">' + (offresOuvertes ? 'Réduire les offres' : 'Découvrir toutes nos offres') + '</button>' : '') : '';
+    var more = box.querySelector('.es-of-more');
+    if (more) more.addEventListener('click', function () { offresOuvertes = !offresOuvertes; offres(); if (!offresOuvertes) box.scrollIntoView({ block: 'start' }); });
+  }
   // Encart des offres : lots (avec bouton d'ajout), livraison offerte, promos.
   function promoBox() {
     var box = $('#es-promo'); if (!box) return;
@@ -177,6 +213,7 @@
     chips();
     hero();
     promoBox();
+    offres();
     fill(); total();
   }
   function total() {

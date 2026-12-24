@@ -24,7 +24,8 @@
   btn.addEventListener('click', function () { var a = document.getElementById('add-cart'); if (a) a.click(); });
   setInterval(function () {
     var a = document.getElementById('add-cart'), price = document.querySelector('.price');
-    bar.hidden = !a;
+    var r = a && a.getBoundingClientRect();
+    bar.hidden = !a || (r.top < window.innerHeight - 150 && r.bottom > 0);
     if (!a) return;
     btn.disabled = a.disabled;
     var t = a.disabled ? a.textContent : a.textContent + (price ? ' · ' + price.textContent : '');
