@@ -352,3 +352,12 @@ html body.ns-suivi #ns-trouve:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){margin-top:18p
 html body.ns-suivi #ns-trouve:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){display:block}
 html body.ns-suivi #ns-trouve>.oc:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){margin-bottom:14px;min-width:0}
 html body.ns-suivi #ns-trouve>p:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){white-space:normal!important}
+
+/* Page « Livraison et retours » et ses liens. */
+html body.ns-regles article ul:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){margin:0 0 14px;padding-left:20px;line-height:1.7}
+html body.ns-regles article li:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){margin-bottom:4px}
+html.ns-dark body.ns-regles article li:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){color:#e9e3dc!important}
+html body #es#es footer .es-regles:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o),html body .ns-foot-regles:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){color:#fff!important;font-size:12px;text-decoration:underline;letter-spacing:.04em;text-transform:none}
+html body .product-layout .details-note a:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){color:#c23d2a!important;font-size:12px!important}
+html.ns-dark body .product-layout .details-note a:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){color:#ff8a78!important}
+@media (max-width:899px){html body #es#es footer .es-regles:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){display:none}}

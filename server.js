@@ -168,6 +168,7 @@ async function loadProducts() {
 const home = (_req, res) => res.type('html').send(seo.render('index.html', { ...seo.HOME, data: seo.STORE }));
 app.get(['/', '/index.html'], home);
 app.get('/blog', (_req, res) => res.type('html').send(seo.render('blog.html', seo.BLOG)));
+app.get('/livraison-retours', (_req, res) => res.type('html').send(seo.render('livraison-retours.html', seo.REGLES)));
 app.get('/robots.txt', (_req, res) => res.type('text/plain').send(seo.robots()));
 app.get('/sitemap.xml', async (_req, res) => {
   try { res.type('application/xml').send(seo.sitemap(await loadProducts())); }
