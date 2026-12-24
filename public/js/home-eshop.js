@@ -215,8 +215,17 @@
   function hideBoot() { var b = $('#cs-boot'); if (b) { b.classList.add('cs-boot-hide'); setTimeout(function () { b.remove(); }, 600); } }
   function load(url) { return fetch(url, { headers: { Accept: 'application/json' } }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
 
+  // Liens venant des autres pages : /?cat=maison, /?go=boutique, /?go=contact
+  function arrivee() {
+    var u = new URLSearchParams(location.search), c = (u.get('cat') || '').toLowerCase(), go = u.get('go');
+    var trouve = c && P.map(function (p) { return p.category || ''; }).filter(function (n) { return n.toLowerCase().indexOf(c) >= 0; })[0];
+    if (c) setTimeout(function () { choose(trouve || 'all'); }, 700);
+    else if (go === 'boutique' || go === 'contact') setTimeout(function () { var x = document.getElementById(go); if (x) x.scrollIntoView(); }, 700);
+  }
   shell();
   $('.es-search').addEventListener('submit', function (e) { e.preventDefault(); goShop(); });
+  var motCle = new URLSearchParams(location.search).get('q');
+  if (motCle) { q = motCle; $('.es-search input').value = motCle; fill(); setTimeout(goShop, 600); }
   $('.es-search input').addEventListener('input', function (e) { q = e.target.value; low = false; view = ''; fill(); });
   document.addEventListener('DOMContentLoaded', function () {
     var c = document.getElementById('cs-float-count'); if (c) new MutationObserver(total).observe(c, { childList: true, characterData: true, subtree: true });
@@ -225,7 +234,7 @@
   load('/api/catalogue').catch(function () { return load('/api/products'); })
     .then(function (d) { O = d.offers || []; P = (d.products || []).filter(function (p) { return p && p.name; }); })
     .catch(function () { toast('Catalogue indisponible, réessayez.'); })
-    .then(function () { render(); hideBoot(); });
+    .then(function () { render(); hideBoot(); arrivee(); });
 })();
 
 /* Les menus déroulants se ferment dès qu'on fait défiler la page. */

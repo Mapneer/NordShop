@@ -6,10 +6,10 @@
   'use strict';
   var B = window.BRAND || {};
   var LIENS = [
-    { texte: 'Boutique',          href: '/#boutique' },
-    { texte: 'Beauté & Soins',    href: '/#categories' },
-    { texte: 'Maison & Pratique', href: '/#categories' },
-    { texte: 'Contact',           href: '/#contact' }
+    { texte: 'Boutique',          href: '/?go=boutique' },
+    { texte: 'Beauté & Soins',    href: '/?cat=beaut' },
+    { texte: 'Maison & Pratique', href: '/?cat=maison' },
+    { texte: 'Contact',           href: '/?go=contact' }
   ];
   var SVG = {
     truck:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h13v10H3z"/><path d="M16 10h3l2 3v4h-5"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg>',
@@ -41,6 +41,7 @@
         '<a class="hp-brand" href="/" aria-label="' + nom + ' — Accueil">' + logo +
           '<span class="hp-brand-t"><span class="hp-name" data-brand-name>' + nom + '</span><span class="hp-tag">Boutique en ligne</span></span></a>' +
         '<nav class="hp-links" aria-label="Navigation principale">' + liens + '</nav>' +
+        '<form class="hp-find" role="search" action="/" method="get"><input type="search" name="q" placeholder="Rechercher un produit…" aria-label="Rechercher un produit" required></form>' +
         '<div class="hp-actions">' +
           '<a class="hp-act hp-act--suivi" href="/suivi"' + (enSuivi ? ' aria-current="page"' : '') + '>' + SVG.box + '<span>Suivi</span></a>' +
           '<a class="hp-act hp-act--cart" href="/#panier" aria-label="Mon panier">' + SVG.cart + '<span>Panier</span><i class="hp-badge" id="hp-cart-n" hidden>0</i></a>' +

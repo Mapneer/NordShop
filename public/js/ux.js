@@ -14,6 +14,9 @@
   var back = document.createElement('div'); back.className = 'ux-back';
   back.innerHTML = '<a href="/#boutique">‹ Boutique</a><a href="/">NordShop</a>';
   document.body.insertBefore(back, document.body.firstChild);
+  var find = document.createElement('form'); find.className = 'ux-find'; find.action = '/'; find.method = 'get'; find.setAttribute('role', 'search');
+  find.innerHTML = '<input type="search" name="q" placeholder="Rechercher un produit…" aria-label="Rechercher un produit" required>';
+  back.parentNode.insertBefore(find, back.nextSibling);
   var bar = document.createElement('div'); bar.className = 'ux-buy'; bar.hidden = true;
   bar.innerHTML = '<button type="button"></button>';
   document.body.appendChild(bar);

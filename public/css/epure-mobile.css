@@ -71,3 +71,12 @@ html.ns-dark body #es#es .ux-deal :is(b,p):not(#a#b#c#d#e#f#g#h#i#j#k#l){color:#
   html body #hp#hp :is(img,.hp-logo,.hp-brand,.hp-brand *,.hp-badge):not(#a#b#c#d#e#f#g#h#i#j#k#l){border-radius:0!important;box-shadow:none!important}
   html body #hp#hp::before,html body #hp#hp::after,html body #hp#hp *::after{display:none!important}
 }
+/* recherche : un simple cadre de saisie */
+.hp-find,.ux-find{display:none}
+@media (max-width:899px){
+  html body #es#es form.es-search:not(#a#b#c#d#e#f#g#h#i#j#k#l){border:1px solid #111!important;background:#fff!important;height:46px}
+  html body #hp#hp .hp-find:not(#a#b#c#d#e#f#g#h#i#j#k#l){display:flex;grid-column:1/-1;grid-row:2;width:100%;height:44px;border:1px solid #111;background:#fff}
+  html body .ux-find:not(#a#b#c#d#e#f#g#h#i#j#k#l){display:flex;height:44px;margin:0 16px 10px;border:1px solid #111;background:#fff}
+  html body .hp-find input:not(#a#b#c#d#e#f#g#h#i#j#k#l),html body .ux-find input:not(#a#b#c#d#e#f#g#h#i#j#k#l){display:block!important;flex:1;min-width:0;width:auto!important;height:100%!important;margin:0!important;border:0!important;outline:0;background:transparent!important;padding:0 14px!important;font:500 15px Poppins,sans-serif;color:#111!important}
+  html body #hp#hp.hp-inner .hp-links:not(#a#b#c#d#e#f#g#h#i#j#k#l){grid-row:3}
+}
