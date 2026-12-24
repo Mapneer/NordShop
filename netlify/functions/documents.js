@@ -802,7 +802,7 @@ async function buildDeliverySlip(data) {
 
   drawSlipTable(state, ctx, data, slipLabel);
 
-  if (state.y < 330) startInvoiceContinuation(state, ctx, data, slipLabel);
+  if (state.y < 160) startInvoiceContinuation(state, ctx, data, slipLabel);
   const page = state.page;
   let y = state.y - 26;
 
@@ -812,18 +812,6 @@ async function buildDeliverySlip(data) {
   drawText(page, settled ? '0 FCFA' : money(data.remaining), PAGE_W - MARGIN - 14, y - 22, { font: bold, size: 15, color: settled ? GREEN : INK, align: 'right' });
   drawText(page, `Frais de livraison : ${money(data.deliveryFee)}`, MARGIN + 14, y - 40, { font: regular, size: 8.5, color: GREY });
   drawText(page, `Total commande ${money(data.total)}  -  déjà payé ${money(data.paid)}`, MARGIN + 14, y - 54, { font: regular, size: 8.5, color: GREY });
-  y -= 66 + 20;
-
-  // Réception du colis : trois cartes arrondies comme celles de la facture.
-  const gap = 14;
-  const colW = (CONTENT_W - gap * 2) / 3;
-  const boxH = 84;
-  ['NOM DU RÉCEPTIONNAIRE', 'DATE DE RÉCEPTION', 'SIGNATURE DU CLIENT'].forEach((label, i) => {
-    invoiceCard(page, ctx, MARGIN + i * (colW + gap), y, colW, label, [], false, boxH);
-  });
-  y -= boxH + 16;
-  invoiceCard(page, ctx, MARGIN, y, CONTENT_W, 'OBSERVATIONS', [], false, 66);
-  drawText(page, 'État du colis, remarques du client', MARGIN + 14, y - 48, { font: regular, size: 8.5, color: GREY });
 
   drawInvoiceFooter(state.pages, ctx);
   return pdf.save();
