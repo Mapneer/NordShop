@@ -52,6 +52,14 @@ exports.handler = async event => {
   }
   const session = lireSession(String(h.authorization || '').replace(/^Bearer\s+/i, ''));
   if (!session) return json(401, { ok: false, code: 'auth', error: 'Session expirée : reconnecte-toi.' });
+  if (body.action === 'chemin') {
+    if (limite(`chemin:${session.who}`, 90, 3600000)) return json(429, { ok: false, error: 'Trop de calculs de chemin. Attends un instant.' });
+    try { return json(200, { ok: true, ...(await require('../../lib/itineraire').calculer(body.de, body.vers, body.mode)) }); }
+    catch (error) {
+      console.error('[TOURNEE] Chemin :', error.message);
+      return json(error.code ? 422 : 502, { ok: false, error: error.code ? error.message : 'Calcul du chemin indisponible pour le moment.' });
+    }
+  }
   if (body.action !== 'liste') return json(400, { ok: false, error: 'Action inconnue.' });
   if (limite(`liste:${session.who}`, 120, 3600000)) return json(429, { ok: false, error: 'Trop de demandes. Attends un instant.' });
   try {

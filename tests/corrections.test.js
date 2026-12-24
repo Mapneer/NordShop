@@ -188,3 +188,13 @@ test('page /tournee : ordre de proche en proche, sans GPS à la fin', () => {
   const l = arretsTournee([o('A1', ''), o('B2', '9.300001'), o('C3', '9.400001'), o('D4', '9.310001'), o('E5', '9.390001', 'En cours de livraison')]);
   assert.deepStrictEqual(l.map(a => a.client), ['E5', 'C3', 'D4', 'B2', 'A1']);
 });
+
+test('itinéraire : consignes en français, distances cumulées', () => {
+  const { mettreEnForme } = require('../lib/itineraire');
+  const e = (type, modifier, name, distance, exit) => ({ distance, name, maneuver: { type, modifier, exit } });
+  const r = mettreEnForme({ code: 'Ok', routes: [{ distance: 600, duration: 90, geometry: { coordinates: [[13.4, 9.3], [13.41, 9.31]] }, legs: [{ steps: [
+    e('depart', undefined, '', 100), e('end of road', 'right', 'Boulevard Lamido Hayatou', 200), e('new name', 'straight', 'X', 50), e('roundabout', 'right', '', 50, 2), e('exit roundabout', 'right', '', 200), e('arrive', undefined, '', 0)] }] }] });
+  assert.deepStrictEqual(r.etapes.map(x => [x.texte, x.d]), [['Pars sur la route', 0], ['Au bout, tourne à droite sur Boulevard Lamido Hayatou', 100], ['Au rond-point, prends la 2e sortie', 350], ['Tu es arrivé', 600]]);
+  assert.deepStrictEqual(r.ligne[0], [9.3, 13.4]);
+  assert.throws(() => mettreEnForme({ code: 'NoRoute' }), /Aucun chemin/);
+});

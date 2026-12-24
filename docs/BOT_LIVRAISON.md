@@ -40,3 +40,5 @@ Bouton « 🗺️ Carte du jour » : envoie un fichier KML des commandes « En p
 ## Page équipe « Ma tournée » (/tournee)
 
 Liste, carte et fiche des livraisons à faire, en lecture seule (`netlify/functions/tournee.js`, `public/js/tournee.js`). Connexion avec le mot de passe de l'équipe (`NEGO_ADMIN_PASSWORD`) ou, pour les livreurs, avec `TOURNEE_PASSWORD` (facultatif) qui n'ouvre pas `/negociations`. Toute personne connectée voit toutes les livraisons ; le prénom choisit seulement le filtre affiché au départ.
+
+« Y aller » ouvre le guidage dans la page : chemin calculé par `lib/itineraire.js` (serveur OSRM FOSSGIS, 1 demande par seconde au plus, seules des coordonnées sont envoyées), position en direct, consignes écrites et vocales. Le réseau sert au départ et en cas de nouveau calcul. « Autre application » ouvre MAPS.ME, Google Maps ou Organic Maps.
