@@ -11,6 +11,8 @@
   var S = { token: '', who: '', threads: [], filter: 'todo', openId: '', detail: null, seen: {}, known: null, sound: true, paused: false, touch: Date.now(), ui: {} };
   var forceFresh = false;
 
+  ['ns_tournee_v1', 'ns_tournee_data_v1', 'ns_tournee_mode', 'ns_tournee_son'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); // ancienne page « Ma tournée »
+
   // ── Utilitaires ──
   function h(tag, attrs) {
     var e = document.createElement(tag);
@@ -101,7 +103,7 @@
     var flt = h('div', { class: 'flt', role: 'tablist' });
     var items = h('div', { class: 'items' });
     var list = h('section', { class: 'nz-list' },
-      h('header', { class: 'hd' }, h('div', { class: 'tt' }, h('b', { text: 'Négociations' }), h('small', { text: 'Connecté : ' + S.who })), h('a', { class: 'ib', href: '/tournee', 'aria-label': 'Livraisons : ma tournée', title: 'Ma tournée', text: '🚚' }), bell, refresh, out), flt, items);
+      h('header', { class: 'hd' }, h('div', { class: 'tt' }, h('b', { text: 'Négociations' }), h('small', { text: 'Connecté : ' + S.who })), bell, refresh, out), flt, items);
     var detail = h('section', { class: 'nz-detail' }, h('div', { class: 'hint', text: 'Choisis une discussion pour répondre au client.' }));
     var root = h('div', { class: 'nz' }, list, detail);
     app.appendChild(root);
