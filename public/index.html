@@ -87,7 +87,7 @@ setTimeout(function(){var b=document.getElementById('cs-boot');if(b)b.classList.
 function put(type,href){var l=document.querySelector('link[rel="icon"][type="'+type+'"]');if(!l){l=document.createElement('link');l.rel='icon';l.type=type;document.head.appendChild(l)}l.href=href}
 if(B.logoSvg){var uri='data:image/svg+xml,'+encodeURIComponent(B.logoSvg);put('image/svg+xml',uri);
 var img=new Image();img.onload=function(){try{var c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d').drawImage(img,0,0,64,64);put('image/png',c.toDataURL('image/png'))}catch(e){}};img.src=uri}
-if(B.name){document.title=B.name+' \u2014 Boutique en ligne'}
+
 })();
 </script>
 <script src="/js/theme.js?v=6"></script>

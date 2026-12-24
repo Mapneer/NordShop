@@ -22,7 +22,7 @@
 function put(type,href){var l=document.querySelector('link[rel="icon"][type="'+type+'"]');if(!l){l=document.createElement('link');l.rel='icon';l.type=type;document.head.appendChild(l)}l.href=href}
 if(B.logoSvg){var uri='data:image/svg+xml,'+encodeURIComponent(B.logoSvg);put('image/svg+xml',uri);
 var img=new Image();img.onload=function(){try{var c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d').drawImage(img,0,0,64,64);put('image/png',c.toDataURL('image/png'))}catch(e){}};img.src=uri}
-if(B.name){document.title=B.name+' \u2014 Boutique en ligne'}
+
 })();
 </script>
 <link rel="stylesheet" href="/css/action-grid.css?v=3-nv">
@@ -79,7 +79,7 @@ html body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g),html body *:no
 <script src="/js/basket-offer.js?v=1-nv" charset="utf-8"></script>
 <script src="/js/product-cart.js?v=of-2" charset="utf-8"></script>
 
-<script>(function(){var B=window.BRAND||{};if(!B.name)return;document.title='Produit | '+B.name;var m=document.getElementById('cs-brand-mark');if(m&&B.logoSvg)m.innerHTML=B.logoSvg;var num=String((B.payment&&B.payment.whatsapp)||'').replace(/\D/g,''),cta=document.querySelector('.foot-cta');if(cta){if(num){cta.querySelector('.foot-wa').href='https://wa.me/'+num+'?text='+encodeURIComponent('Bonjour, je voudrais commander.');cta.hidden=false}else cta.remove()}document.querySelectorAll('[data-brand-name]').forEach(function(e){e.textContent=B.name})})();</script>
+<script>(function(){var B=window.BRAND||{};if(!B.name)return;var m=document.getElementById('cs-brand-mark');if(m&&B.logoSvg)m.innerHTML=B.logoSvg;var num=String((B.payment&&B.payment.whatsapp)||'').replace(/\D/g,''),cta=document.querySelector('.foot-cta');if(cta){if(num){cta.querySelector('.foot-wa').href='https://wa.me/'+num+'?text='+encodeURIComponent('Bonjour, je voudrais commander.');cta.hidden=false}else cta.remove()}document.querySelectorAll('[data-brand-name]').forEach(function(e){e.textContent=B.name})})();</script>
 <script src="/js/redesign.js?v=2" charset="utf-8"></script>
 
 <script src="/js/dock-offset.js?v=1-nv" charset="utf-8" defer></script>

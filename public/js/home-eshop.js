@@ -6,7 +6,7 @@
   var CFG = {
     adresse: 'Garoua, Cameroun', telephone: '+237 6XX XX XX XX',
     facebook: '', twitter: '', instagram: '',
-    heroTitre: 'Des essentiels du quotidien et de beauté, à petits prix.',
+    heroTitre: 'Beauté et maison à Garoua, à petits prix.',
     heroTexte: 'Livraison disponible. Commandez en ligne, en quelques minutes.',
     heroImage: '' /* ex. '/img/hero.jpg' ; vide = photos de vos produits */
   };
