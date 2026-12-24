@@ -58,7 +58,7 @@ fetch('/api/catalogue',{headers:{Accept:'application/json'}})
  root.innerHTML=`
  <div class="crumb"><a href="/">Accueil</a> › <a href="/?cat=${encodeURIComponent(String(p.category||'').toLowerCase())}">${esc(p.category||'Boutique')}</a> › ${esc(p.name)}</div>
  <article class="product-layout">
-  <div class="gallery"><div class="main-photo" style="background:#fff">${Number(p.oldPrice)>Number(p.price)?`<span class="pd-off">-${Math.round((1-p.price/p.oldPrice)*100)}%</span>`:''}${p.imageUrl?`<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}">`:'<div class="image-placeholder">Image bientôt disponible</div>'}</div><div class="actions" id="product-actions"><button class="btn btn-primary" id="add-cart" ${Number(p.stock)<=0?'disabled':''}>Ajouter au panier</button></div></div>
+  <div class="gallery"><div class="main-photo" style="background:#fff">${p.imageUrl?`<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}">`:'<div class="image-placeholder">Image bientôt disponible</div>'}</div><div class="actions" id="product-actions"><button class="btn btn-primary" id="add-cart" ${Number(p.stock)<=0?'disabled':''}>Ajouter au panier</button></div></div>
   <div class="product-info">
    <div class="eyebrow">${esc(p.category||'Boutique')}${p.isNew?' · Nouveau':''}</div>
    <h1 class="product-title">${esc(p.name)}</h1>
@@ -108,7 +108,7 @@ fetch('/api/catalogue',{headers:{Accept:'application/json'}})
   }
   infoCol.insertBefore(actions,anchor.nextSibling);
   const wa=document.createElement('a');wa.id='ns-wa';wa.className='btn btn-wa';wa.target='_blank';wa.rel='noreferrer';wa.textContent='WhatsApp';wa.setAttribute('aria-label','Commander sur WhatsApp');if(waNum){wa.href=waNum+'?text='+encodeURIComponent(waText());actions.appendChild(wa)}
-  const pay=document.createElement('div');pay.className='ns-paybox';const ic=d=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';pay.innerHTML='<span>'+ic('<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>')+'Paiement Orange Money / MTN MoMo</span><span>'+ic('<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>')+'Livraison dans votre ville</span>';actions.insertAdjacentElement('afterend',pay);
+  const pay=document.createElement('div');pay.className='ns-paybox';const ic=d=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';pay.innerHTML='<span>'+ic('<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>')+'Paiement Orange Money / MTN MoMo</span><span>'+ic('<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>')+'Livraison à Garoua en 24 à 48 h</span>';actions.insertAdjacentElement('afterend',pay);
   syncVariantUi();
  }
  addBtn?.addEventListener('click',()=>{
