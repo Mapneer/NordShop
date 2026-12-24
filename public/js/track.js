@@ -214,6 +214,15 @@
       renderRecentHistory();
     }).catch(function () {});
   }
+  // Retrouver une commande passée sur un autre appareil : bouton sous la liste, le formulaire s'ouvre à la demande.
+  var wrap = document.querySelector('.track-form-wrap');
+  function ouvrirRecherche(focus) {
+    document.body.classList.add('ns-cherche'); wrap.hidden = false; opener.hidden = true;
+    if (focus) { wrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById('ref').focus({ preventScroll: true }); }
+  }
+  var opener = el('button', '', 'Retrouver une commande');
+  opener.type = 'button'; opener.id = 'ns-retrouver';
+  if (wrap) { wrap.parentNode.insertBefore(opener, wrap); opener.addEventListener('click', function () { ouvrirRecherche(true); }); }
   var STEPS = ['Commande reçue', 'Frais de livraison vérifiés', 'Commande confirmée', 'En préparation', 'En cours de livraison', 'Livrée'];
 
   // Pré-remplissage depuis /suivi?ref=CS-...
@@ -396,7 +405,7 @@
         var m = reached ? DONE_MSG[i] : WAIT_MSG[i];
         if (i === 1 && !reached) {
           if (view.feeState === 'À vérifier') m = 'Preuve de paiement reçue, vérification en cours';
-          else if (view.feeState === 'Échoué') m = 'Preuve non validée : contacte-nous sur WhatsApp';
+          else if (view.feeState === 'Échoué') m = 'Preuve non validée : contactez-nous sur WhatsApp';
         }
         row.appendChild(el('span', 'tl-msg', m));
         box.appendChild(row);
@@ -412,6 +421,19 @@
     if (note) result.appendChild(el('div', 'note', note));
   }
 
+  // Commande retrouvée : elle rejoint la liste (même présentation que les autres) et reste sur cet appareil.
+  function ajouter(d, last4) {
+    var ref = String(d.reference || '');
+    (d.orders || [d]).forEach(function (x) { if (x && x.reference) statusByRef[String(x.reference).toUpperCase()] = x; });
+    statusByRef[ref.toUpperCase()] = d;
+    var entry = { ref: ref, last4: last4, at: Date.parse(d.date) || Date.now(), amount: d.total, items: d.items || [] };
+    recentOrders = [entry].concat(recentOrders.filter(function (o) { return String(o.ref).toUpperCase() !== ref.toUpperCase(); })).slice(0, 10);
+    try { localStorage.setItem('cs_orders_v1', JSON.stringify(recentOrders)); } catch (e) {}
+    result.textContent = '';
+    renderRecentHistory();
+    document.body.classList.remove('ns-cherche'); if (wrap) { wrap.hidden = true; opener.hidden = false; }
+    historyBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
   function lookupOrder(reference, phone) {
     msg.textContent = '';
     result.textContent = '';
@@ -420,7 +442,7 @@
     result.appendChild(el('div', 'note', 'Récupération de l’état de la commande…'));
     fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reference: reference, phone: phone }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (data) { return { ok: r.ok, data: data }; }); })
-      .then(function (x) { if (!x.ok || x.data.ok !== true) throw new Error(x.data.error || 'Suivi indisponible.'); render(x.data); })
+      .then(function (x) { if (!x.ok || x.data.ok !== true) throw new Error(x.data.error || 'Suivi indisponible.'); ajouter(x.data, phone); })
       .catch(function (err) { result.textContent = ''; msg.textContent = err.message || 'Erreur de connexion. Réessayez.'; })
       .then(function () { btn.disabled = false; });
   }
@@ -430,5 +452,6 @@
     var phone = document.getElementById('ph').value.replace(/\D/g, '');
     lookupOrder(reference, phone);
   });
-  if (autoRun) { lookupOrder(document.getElementById('ref').value.trim(), document.getElementById('ph').value); } else if (document.getElementById('ref').value && selectedBox) { selectedBox.textContent = 'Référence chargée. Complète les quatre derniers chiffres du téléphone dans le formulaire en bas de page.'; }
+  if (wrap && document.getElementById('ref').value && !autoRun) ouvrirRecherche(false);
+  if (autoRun) { lookupOrder(document.getElementById('ref').value.trim(), document.getElementById('ph').value); } else if (document.getElementById('ref').value && selectedBox) { selectedBox.textContent = 'Référence chargée. Complétez les quatre derniers chiffres du téléphone dans le formulaire en bas de page.'; }
 })();

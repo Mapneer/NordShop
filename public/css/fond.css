@@ -207,3 +207,26 @@ html body :is(.es-mark,.ns-marque-logo,.hp-logo,.cs-brand-mark):not(#a#b#c#d#e#f
  html body #es#es #es-feat:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){grid-template-columns:repeat(4,minmax(0,1fr))!important}
  html body #es#es #es-feat>article:nth-child(n+5):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:none!important}
 }
+
+/* Suivi : retrouver une commande, en-tête identique à l'accueil, colonne centrée, mode sombre lisible. */
+html body.ns-suivi #ns-retrouver:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){display:block;width:100%;margin:18px 0 6px;padding:14px;background:transparent;border:1px solid #111;color:#111;font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+html body.ns-suivi #ns-retrouver[hidden]:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){display:none}
+html body.ns-suivi.ns-cherche .track-form-wrap:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){display:block!important}
+html body.ns-suivi.ns-cherche .status-panel:has(#result:not(:empty)):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o),html body.ns-suivi.ns-cherche .status-panel:has(#msg:not(:empty)):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){display:block!important}
+html body.ns-suivi .wrap .history-empty:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o),html body.ns-suivi .track-form-wrap .card:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o),html body.ns-suivi .track-form-wrap :is(input,button):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o),html body.ns-suivi .status-panel:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){border-radius:0!important}
+html body.ns-suivi #hp#hp .hp-name:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){font-weight:700!important;letter-spacing:.1em!important;text-transform:uppercase}
+html body.ns-suivi #hp#hp .hp-name:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o)::after{content:"."!important;color:#ff624c!important}
+html body.ns-suivi #hp#hp .hp-tag:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){display:none!important}
+@media (min-width:900px){ html body.ns-suivi main.wrap:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){max-width:760px!important;margin-left:auto!important;margin-right:auto!important} }
+html.ns-dark body.ns-suivi,html.ns-dark body.ns-suivi main:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o),html.ns-dark body.ns-suivi #hp#hp:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o),html.ns-dark body.ns-suivi #hp#hp :is(.hp-main,.hp-links):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){background:#121317!important;border-color:#2c2d33!important}
+html.ns-dark body.ns-suivi #hp#hp :is(.hp-name,.hp-link,.hp-act--suivi,.hp-act--suivi span):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o),html.ns-dark body.ns-suivi .wrap :is(h1,h2,h3,.page-title):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o),html.ns-dark body.ns-suivi #ns-retrouver:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o),html.ns-dark body.ns-suivi .track-form-wrap :is(label,p):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){color:#f3f1ee!important}
+html.ns-dark body.ns-suivi #ns-retrouver:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){border-color:#8a837d}
+html.ns-dark body.ns-suivi .wrap :is(.oc,.history-empty,.track-form-wrap .card,.status-panel):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){background:#1c1d22!important;border-color:#2c2d33!important;color:#e9e3dc!important}
+html.ns-dark body.ns-suivi .oc :is(.oc-ref,.oc-name,.oc-muted,.oc-total,.oc-total span,.oc-msg,.oc-meta span,li span,small):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){color:#e9e3dc!important}
+html.ns-dark body.ns-suivi .oc .oc-status:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){background:#17271f!important}
+html.ns-dark body.ns-suivi .wrap :is(.history-clear,.oc-del):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){background:transparent!important;border-color:#55524e!important}
+html.ns-dark body.ns-suivi .wrap .oc-doc:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){background:#f3f1ee!important;color:#111!important}
+html.ns-dark body.ns-suivi .track-form-wrap input:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){background:#24201d!important;color:#f3efea!important;border-color:#8a837d!important}
+
+html body.ns-suivi.ns-cherche #selected-order:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){display:none!important}
+html.ns-dark body #ns-tabbar :is(a,button):not(.on):not([aria-current]):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o),html.ns-dark body #ns-tabbar :is(a,button):not(.on):not([aria-current]) :is(span,svg):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){color:#e9e3dc!important;opacity:1!important}
