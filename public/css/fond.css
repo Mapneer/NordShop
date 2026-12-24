@@ -36,3 +36,10 @@ html:not(.ns-dark) body.ns-suivi .oc:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
 html:not(.ns-dark) body.ns-suivi .history-empty:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
 html:not(.ns-dark) body.ns-suivi .pcard:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
 html:not(.ns-dark) body.ns-suivi .card:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){background-color:#f3efea!important}
+
+/* Recherche de l'accueil sur téléphone : un seul cadre */
+@media (max-width:899px){
+html body #es#es .es-search input:focus:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html body #es#es .es-search input:focus-visible:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){outline:0!important;box-shadow:none!important;border:0!important}
+html body #es#es form.es-search:focus-within:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){border-color:#ff624c!important}
+}

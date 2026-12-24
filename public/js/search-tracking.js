@@ -9,9 +9,10 @@
       status.setAttribute('aria-live', 'polite');
       const panel = document.getElementById('cs-search-panel');
       if (panel) panel.insertBefore(status, panel.firstChild);
-      else form.insertAdjacentElement('afterend', status);
+      else { status.dataset.flottant = '1'; document.body.appendChild(status); }
     }
     status.style.cssText = 'margin:0;padding:8px 12px;border-radius:12px;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.12);font-size:13px;line-height:1.35;display:block;color:' + (isError ? '#9d2424' : '#191c1f');
+    if (status.dataset.flottant) status.style.cssText += ';position:fixed;left:16px;right:16px;bottom:84px;max-width:420px;margin:0 auto;border-radius:0;border:1px solid #111;text-align:center;z-index:9999';
     status.textContent = message;
     clearTimeout(status._t);
     status._t = setTimeout(() => { status.style.display = 'none'; }, 6000);
