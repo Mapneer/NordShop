@@ -210,10 +210,17 @@
     var head = $('.es-head'), nav = $('.ux-chips'), es = $('#es');
     if (!head || !nav || !es) return;
     es.style.setProperty('--ns-head-h', head.offsetHeight + 'px');
-    es.style.setProperty('--ns-side-top', Math.max(0, nav.getBoundingClientRect().bottom) + 'px');
+    var r = nav.getBoundingClientRect(), b = nav.children;
+    es.style.setProperty('--ns-side-top', Math.max(0, r.bottom) + 24 + 'px');   // espace entre la ligne et les rayons
+    // La ligne dépasse légèrement les boutons, sans aller jusqu'aux bords.
+    if (b.length) {
+      nav.style.setProperty('--l', Math.max(12, b[0].getBoundingClientRect().left - r.left - 28) + 'px');
+      nav.style.setProperty('--r', Math.max(12, r.right - b[b.length - 1].getBoundingClientRect().right - 28) + 'px');
+    }
   }
   document.addEventListener('scroll', placeSide, { passive: true, capture: true });
   addEventListener('resize', placeSide);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeSide);
   function render() {
     setTimeout(placeSide, 0);
     var cats = []; P.forEach(function (p) { if (p.category && cats.indexOf(p.category) < 0) cats.push(p.category); });

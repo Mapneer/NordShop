@@ -6,6 +6,9 @@
   function money(n) { return new Intl.NumberFormat('fr-FR').format(n) + ' FCFA'; }
   function list(k) { var v = read(k, []); return Array.isArray(v) ? v.filter(Boolean) : []; }
 
+  var logo = document.getElementById('me-logo');
+  if (logo && window.BRAND && window.BRAND.logoSvg) logo.innerHTML = window.BRAND.logoSvg;
+
   var orders = list('cs_orders_v1').slice(0, 5);
   var box = document.getElementById('orders');
   box.innerHTML = orders.length ? orders.map(function (o, i) {
@@ -29,7 +32,7 @@
     var f = list('cs_favs_v1');
     document.getElementById('favs').innerHTML = f.length ? f.map(function (p, i) {
       var href = /^\/produit\//.test(p.href || '') ? p.href : '/#boutique';
-      return '<div class="card row"><a class="row" href="' + esc(href) + '">' + (p.img ? '<img alt="" src="' + esc(p.img) + '">' : '') + '<span>' + esc(p.name) + '</span></a><button class="btn" data-del="' + i + '" aria-label="Retirer ' + esc(p.name) + '">Retirer</button></div>';
+      return '<div class="card row"><a class="row" href="' + esc(href) + '">' + (p.img ? '<img alt="" src="' + esc(p.img) + '">' : '') + '<span>' + esc(p.name) + (p.price ? '<small>' + esc(p.price) + '</small>' : '') + '</span></a><button class="btn" data-del="' + i + '" aria-label="Retirer ' + esc(p.name) + '">Retirer</button></div>';
     }).join('') : '<p class="muted">Touchez le cœur d’un produit pour le retrouver ici.</p>';
   }
   document.getElementById('favs').addEventListener('click', function (e) {
@@ -39,6 +42,16 @@
     favs();
   });
   favs();
+  // Les liens des photos expirent : on reprend photo et prix à jour dans le catalogue.
+  if (list('cs_favs_v1').length) fetch('/api/catalogue', { headers: { Accept: 'application/json' } })
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+    .then(function (d) {
+      var f = list('cs_favs_v1'), by = {};
+      (d.products || []).forEach(function (p) { by['/produit/' + encodeURIComponent(p.slug)] = p; });
+      f.forEach(function (x) { var p = by[x.href]; if (p) { x.img = p.imageUrl || ''; x.price = money(p.price); } });
+      try { localStorage.setItem('cs_favs_v1', JSON.stringify(f)); } catch (err) {}
+      favs();
+    }).catch(function () {});
 
   var d = read('cs_last_delivery_v1', null);
   var addr = d && [d.city, d.address, d.reception].filter(Boolean).join(' · ');

@@ -243,3 +243,22 @@ html.ns-dark body #ns-tabbar :is(a,button):not(.on):not([aria-current]):not(#a#b
  html.ns-dark body #es#es .es-search button:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#e9e3dc!important}
  html.ns-dark body #es#es>.ux-chips:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){border-bottom-color:#55524e!important}
 }
+
+/* Mon espace : logo encadré, bouton d'installation seulement s'il sert, mode sombre lisible. */
+html body.ns-espace .top .logo:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){display:flex;align-items:center;gap:10px;font-size:19px!important;letter-spacing:.1em;text-transform:uppercase}
+html body.ns-espace .top .logo>span:last-child:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){font-weight:700!important}
+html body.ns-espace .top .logo i:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){color:#ff624c!important;margin-left:-.1em}
+html body.ns-espace .btn[hidden]:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){display:none!important}
+html body.ns-espace #favs small:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){display:block;color:#c23d2a;font-size:13px}
+html body.ns-espace #favs img:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){border-radius:0!important;flex:none}
+html.ns-dark body.ns-espace :is(h1,h2):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){color:#f3f1ee!important;border-color:#55524e!important}
+html.ns-dark body.ns-espace .card:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){background:#1c1d22!important;border-color:#2c2d33!important;color:#e9e3dc!important}
+html.ns-dark body.ns-espace .card :is(b,p,summary,details,.muted,.liens a,.row,.row>span):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o),html.ns-dark body.ns-espace .liens a:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o),html.ns-dark body.ns-espace .muted:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){color:#e9e3dc!important;border-color:#33343a!important}
+html.ns-dark body.ns-espace :is(#favs small,.card p a):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){color:#ff8a78!important}
+
+@media (min-width:900px){
+ html body #es#es>.ux-chips:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){border-top:0!important;border-bottom:0!important;overflow:visible!important}
+ html body #es#es>.ux-chips:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n)::after{content:"";position:absolute;bottom:0;left:var(--l,12px);right:var(--r,12px);height:1px;background:#111}
+ html.ns-dark body #es#es>.ux-chips:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n)::after{background:#6b6762}
+ html body #es#es .es-side:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){border-top:1px solid #e3dbd2!important;padding-top:18px!important}
+}
