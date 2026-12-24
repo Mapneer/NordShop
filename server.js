@@ -203,7 +203,7 @@ app.post('/api/documents', runDocuments);
 app.get('/api/documents', rateLimit, runDocuments);
 
 // Ne pas exposer les sources serveur ni les fichiers de dépendances via le site statique.
-app.get(['/server.js', '/package.json', '/package-lock.json', '/README.md', '/netlify/functions/orders.js', '/netlify/functions/documents.js', '/netlify/functions/documents-logo.js', '/netlify/functions/compta.js', '/netlify/functions/admin.js', '/netlify/functions/livraison.js'], (_req, res) => res.status(404).send('Page introuvable.'));
+app.get(['/server.js', '/package.json', '/package-lock.json', '/README.md', '/netlify/functions/orders.js', '/netlify/functions/documents.js', '/netlify/functions/documents-logo.js', '/netlify/functions/documents-polices.js', '/netlify/functions/compta.js', '/netlify/functions/admin.js', '/netlify/functions/livraison.js'], (_req, res) => res.status(404).send('Page introuvable.'));
 app.use(express.static(path.join(__dirname, 'public'), { index: 'index.html', dotfiles: 'ignore' }));
 app.use((req, res) => res.status(404).sendFile(path.join(__dirname, 'public', '404.html')));
 app.use((error, _req, res, _next) => {
