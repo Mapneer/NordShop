@@ -1,5 +1,7 @@
 (function () {
   'use strict';
+  // « sur WhatsApp » seulement si le numéro est publié dans brand.js.
+  var SUR_WA = window.BRAND && window.BRAND.payment && window.BRAND.payment.whatsapp ? ' sur WhatsApp' : '';
   var TRASH_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
   var form = document.getElementById('track-form');
   if (!form) return;
@@ -125,14 +127,14 @@
     if (bad) {
       box.className += ' is-bad';
       box.appendChild(el('div', 'oc-now oc-b', bad));
-      box.appendChild(el('div', 'oc-msg', 'Contactez-nous sur WhatsApp pour la suite.'));
+      box.appendChild(el('div', 'oc-msg', 'Contactez-nous' + SUR_WA + ' pour la suite.'));
       return box;
     }
     var idx = stepIndex(d);
     var MSG = ['Votre commande a bien été enregistrée.', 'Les frais de livraison sont validés.', 'Votre commande est confirmée.', 'Nous préparons votre colis.', 'Votre colis est en route.', 'Merci pour votre commande !'];
     var msgText = MSG[idx];
     if (idx === 0 && d.feeState === 'À vérifier') msgText = 'Preuve de paiement reçue, vérification en cours.';
-    if (idx === 0 && d.feeState === 'Échoué') msgText = 'Preuve de paiement non validée : contactez-nous sur WhatsApp.';
+    if (idx === 0 && d.feeState === 'Échoué') msgText = 'Preuve de paiement non validée : contactez-nous' + SUR_WA + '.';
     box.appendChild(el('div', 'oc-now oc-b', STEPS[idx]));
     box.appendChild(el('div', 'oc-msg', msgText));
     var bar = el('div', 'oc-bar');
@@ -331,15 +333,15 @@
     result.appendChild(el('div', 'ref', group ? 'Livraison regroupée : ' + refs.length + ' commandes livrées ensemble' : 'Commande ' + d.reference));
 
     if (view.orderStatus === 'Rejetée' || view.stage === 'Rejetée') {
-      result.appendChild(el('div', 'note cancel', 'Cette commande n’a pas pu être acceptée. Contactez-nous sur WhatsApp pour en savoir plus.'));
+      result.appendChild(el('div', 'note cancel', 'Cette commande n’a pas pu être acceptée. Contactez-nous' + SUR_WA + ' pour en savoir plus.'));
       return;
     }
     if (view.orderStatus === 'Annulée') {
-      result.appendChild(el('div', 'note cancel', 'Cette commande a été annulée. Contactez-nous sur WhatsApp si vous avez une question.'));
+      result.appendChild(el('div', 'note cancel', 'Cette commande a été annulée. Contactez-nous' + SUR_WA + ' si vous avez une question.'));
       return;
     }
     if (view.deliveryStatus === 'Retournée' || view.receipt === 'Retournée') {
-      result.appendChild(el('div', 'note cancel', 'Cette commande a été retournée. Contactez-nous sur WhatsApp pour la suite.'));
+      result.appendChild(el('div', 'note cancel', 'Cette commande a été retournée. Contactez-nous' + SUR_WA + ' pour la suite.'));
       return;
     }
     if (view.deliveryStatus === 'Échec') {
@@ -443,7 +445,7 @@
         var m = reached ? DONE_MSG[i] : WAIT_MSG[i];
         if (i === 1 && !reached) {
           if (view.feeState === 'À vérifier') m = 'Preuve de paiement reçue, vérification en cours';
-          else if (view.feeState === 'Échoué') m = 'Preuve non validée : contactez-nous sur WhatsApp';
+          else if (view.feeState === 'Échoué') m = 'Preuve non validée : contactez-nous' + SUR_WA;
         }
         row.appendChild(el('span', 'tl-msg', m));
         box.appendChild(row);
@@ -453,7 +455,7 @@
     });
     var note = null;
     if (view.feeState === 'À vérifier') note = 'Votre preuve de paiement des frais est bien reçue. Nous la vérifions.';
-    else if (view.feeState === 'Échoué') note = 'Votre preuve de paiement n’a pas pu être validée. Contactez-nous sur WhatsApp.';
+    else if (view.feeState === 'Échoué') note = 'Votre preuve de paiement n’a pas pu être validée. Contactez-nous' + SUR_WA + '.';
     else if (idx === 1) note = 'Frais validés. Votre commande sera confirmée dès que le stock est réservé.';
     else if (idx === 5) note = 'Merci pour votre commande !';
     if (note) result.appendChild(el('div', 'note', note));

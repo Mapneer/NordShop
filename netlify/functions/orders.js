@@ -498,7 +498,7 @@ async function notifyProofOnTelegram({ paymentId, orderReference, clientName, ph
 }
 
 async function handlePaymentProof(event) {
-  if (!process.env.AIRTABLE_TOKEN) return json(503, { error: 'Service momentanément indisponible. Contactez la boutique sur WhatsApp.' });
+  if (!process.env.AIRTABLE_TOKEN) return json(503, { error: 'Service momentanément indisponible. Contactez la boutique.' });
   let body;
   try { body = JSON.parse(event.body || '{}'); } catch { return json(400, { error: 'Données invalides.' }); }
   if (!body || typeof body !== 'object' || Array.isArray(body)) return json(400, { error: 'Données invalides.' });
@@ -506,7 +506,7 @@ async function handlePaymentProof(event) {
   const orderId = clean(body.orderId, 40);
   const token = clean(body.proofToken, 100);
   if (!/^rec[A-Za-z0-9]{14}$/.test(orderId) || !token || !safeEqual(token, makeProofToken(orderId))) {
-    return json(403, { error: 'Envoi non autorisé pour cette commande. Utilisez le bouton WhatsApp pour nous envoyer votre preuve.' });
+    return json(403, { error: 'Envoi non autorisé pour cette commande. Contactez la boutique pour envoyer votre preuve.' });
   }
   const base64 = String(body.image || '').replace(/^data:[^,]*,/, '').replace(/\s/g, '');
   if (!base64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) return json(400, { error: 'Image manquante ou illisible.' });
@@ -584,7 +584,7 @@ async function handlePaymentProof(event) {
       try { await airtable(`${TABLES.payments}/${paymentId}`, 'DELETE'); }
       catch (rollbackError) { console.error('Nettoyage de la fiche de paiement échoué :', paymentId, rollbackError.message); }
     }
-    return json(502, { error: 'La preuve n’a pas pu être enregistrée. Réessayez, ou envoyez-la sur WhatsApp.' });
+    return json(502, { error: 'La preuve n’a pas pu être enregistrée. Réessayez dans un instant.' });
   }
 }
 
@@ -2364,7 +2364,7 @@ exports.handler = async event => {
   if (isTelegram) return method === 'POST' ? handleTelegram(event) : json(405, { error: 'Méthode non autorisée.' });
 
   if (method !== 'POST') return json(405, { error: 'Méthode non autorisée.' });
-  if (!process.env.AIRTABLE_TOKEN) return json(503, { error: 'Service momentanément indisponible. Contactez la boutique sur WhatsApp.' });
+  if (!process.env.AIRTABLE_TOKEN) return json(503, { error: 'Service momentanément indisponible. Contactez la boutique.' });
 
   let body;
   try { body = JSON.parse(event.body || '{}'); }
@@ -2429,7 +2429,7 @@ exports.handler = async event => {
         const skuQuery = new URLSearchParams({ maxRecords: '2', returnFieldsByFieldId: 'true', filterByFormula: `{SKU / Référence}='${escapeFormula(sku)}'` });
         result = await airtable(`${TABLES.products}?${skuQuery}`, 'GET');
         if (result.records?.length > 1) {
-          return json(422, { error: "Un article de votre panier ne peut pas être commandé en ligne. La commande n'a pas été créée : contactez la boutique sur WhatsApp." });
+          return json(422, { error: "Un article de votre panier ne peut pas être commandé en ligne. La commande n'a pas été créée : contactez la boutique." });
         }
       }
       // Repli sur le nom uniquement si aucun produit n'a été trouvé par SKU.
@@ -2451,9 +2451,9 @@ exports.handler = async event => {
       if (fields[F.productActive] !== true || fields[F.productPublication] !== 'Publié') {
         return json(422, { error: `Le produit ${productName} n'est plus disponible à la commande.` });
       }
-      if (!Number.isFinite(price) || price <= 0) return json(422, { error: `${productName} ne peut pas être commandé en ligne pour le moment. Contactez la boutique sur WhatsApp.` });
-      if (!Number.isFinite(stock) || stock < 0) return json(422, { error: `${productName} ne peut pas être commandé en ligne pour le moment. Contactez la boutique sur WhatsApp.` });
-      if (!Number.isFinite(cost) || cost < 0) return json(422, { error: `${productName} ne peut pas être commandé en ligne pour le moment. Contactez la boutique sur WhatsApp.` });
+      if (!Number.isFinite(price) || price <= 0) return json(422, { error: `${productName} ne peut pas être commandé en ligne pour le moment. Contactez la boutique.` });
+      if (!Number.isFinite(stock) || stock < 0) return json(422, { error: `${productName} ne peut pas être commandé en ligne pour le moment. Contactez la boutique.` });
+      if (!Number.isFinite(cost) || cost < 0) return json(422, { error: `${productName} ne peut pas être commandé en ligne pour le moment. Contactez la boutique.` });
       const lineName = clean(fields[F.productName], 160) || productName;
       if (offer) {
         // Prix négocié : le serveur ne croit jamais le prix envoyé par le navigateur. Le code d'offre est vérifié
@@ -2631,7 +2631,7 @@ exports.handler = async event => {
         return json(502, { error: 'La commande n’a pas été enregistrée. Réessayez dans un instant.' });
       } catch (rollbackError) {
         console.error('Nettoyage incomplet', orderReference, rollbackError.message);
-        return json(502, { error: `La commande ${orderReference} n’a pas pu être confirmée. Ne la renvoie pas : contacte la boutique sur WhatsApp.` });
+        return json(502, { error: `La commande ${orderReference} n’a pas pu être confirmée. Ne la renvoyez pas : contactez la boutique.` });
       }
     }
     return json(502, { error: 'La commande n’a pas été enregistrée. Vérifiez la connexion avant de réessayer.' });

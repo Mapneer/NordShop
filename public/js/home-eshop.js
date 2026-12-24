@@ -7,7 +7,7 @@
     adresse: 'Garoua, Cameroun', telephone: '+237 6XX XX XX XX',
     facebook: '', twitter: '', instagram: '',
     heroTitre: 'Des essentiels du quotidien et de beauté, à petits prix.',
-    heroTexte: 'Livraison disponible. Commandez en ligne ou directement sur WhatsApp.',
+    heroTexte: 'Livraison disponible. Commandez en ligne, en quelques minutes.',
     heroImage: '' /* ex. '/img/hero.jpg' ; vide = photos de vos produits */
   };
   var wa = String((B.payment && B.payment.whatsapp) || '').replace(/\D/g, ''); // vide = boutons WhatsApp masqués
@@ -36,7 +36,7 @@
   function social(k, l) { return CFG[k] ? '<a href="' + esc(CFG[k]) + '" target="_blank" rel="noopener">' + l + '</a>' : '<button type="button" data-soon="' + k + '">' + l + '</button>'; }
 
   function shell() {
-    var feats = [[I.head, 'Disponible', 'Service client sur WhatsApp'], [I.shield, 'Sécurisé', 'MTN MoMo, Orange Money'], [I.truck, 'Livraison', 'Livraison à domicile']];
+    var feats = [[I.head, 'Disponible', wa ? 'Service client sur WhatsApp' : 'Service client à votre écoute'], [I.shield, 'Sécurisé', 'MTN MoMo, Orange Money'], [I.truck, 'Livraison', 'Livraison à domicile']];
     
     $('#root').innerHTML = '<div id="es">' +
       '<div class="es-top es-wrap"><span>' + ico(I.pin) + esc(CFG.adresse) + '</span>' + (wa ? '<a class="es-wa" href="' + waUrl + '" target="_blank" rel="noopener">' + ico(I.chat) + 'WhatsApp</a>' : '') + '<nav class="es-links" aria-label="Liens utiles"><a href="/suivi">Suivre ma commande</a></nav></div>' +

@@ -103,7 +103,7 @@ fetch('/api/catalogue',{headers:{Accept:'application/json'}})
     const bg=document.createElement('div');bg.className='ns-sheet-bg open';
     const rows=isShoe?'<tr><th>Pointure</th><th>Longueur du pied (cm)</th></tr>'+V.filter(v=>v.footCm).map(v=>'<tr><td>'+esc(v.size)+'</td><td>'+esc(v.footCm)+'</td></tr>').join(''):(isBracelet?'<tr><th>Taille</th><th>Tour de poignet (cm)</th></tr>'+V.filter(v=>v.wristCm).map(v=>'<tr><td>'+esc(v.size)+'</td><td>'+esc(v.wristCm)+'</td></tr>').join(''):'');
     const hasRows=/<td>/.test(rows);
-    bg.innerHTML='<div class="ns-sheet" role="dialog" aria-modal="true" aria-label="Guide des tailles"><button class="ns-close" type="button" aria-label="Fermer">×</button><h2>Guide des tailles</h2>'+(hasRows?'<table>'+rows+'</table>':'<p>Le guide des tailles sera bientôt disponible. En cas de doute, écrivez-nous sur WhatsApp avant de commander.</p>')+'</div>';
+    bg.innerHTML='<div class="ns-sheet" role="dialog" aria-modal="true" aria-label="Guide des tailles"><button class="ns-close" type="button" aria-label="Fermer">×</button><h2>Guide des tailles</h2>'+(hasRows?'<table>'+rows+'</table>':'<p>Le guide des tailles sera bientôt disponible. En cas de doute, contactez-nous avant de commander.</p>')+'</div>';
    const closeIt=()=>bg.remove();bg.addEventListener('click',e=>{if(e.target===bg||e.target.closest('.ns-close'))closeIt()});document.body.appendChild(bg)});
   }
   infoCol.insertBefore(actions,anchor.nextSibling);
