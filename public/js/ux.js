@@ -12,7 +12,8 @@
   if (!/^\/produit\//.test(location.pathname)) return;
   document.body.classList.add('ux-product');
   var back = document.createElement('div'); back.className = 'ux-back';
-  back.innerHTML = '<a href="/#boutique">‹ Boutique</a><a href="/">NordShop</a>';
+  var B = window.BRAND || {}, nom = String(B.name || 'NordShop').replace(/[<>&"]/g, '');
+  back.innerHTML = '<a class="ns-marque" href="/" aria-label="Accueil"><span class="ns-marque-logo" aria-hidden="true">' + (B.logoSvg || '') + '</span><span>' + nom + '<b>.</b></span></a><a href="/#boutique">‹ Boutique</a>';
   document.body.insertBefore(back, document.body.firstChild);
   var find = document.createElement('form'); find.className = 'ux-find'; find.action = '/'; find.method = 'get'; find.setAttribute('role', 'search');
   find.innerHTML = '<input type="search" name="q" placeholder="Rechercher un produit…" aria-label="Rechercher un produit" required>';

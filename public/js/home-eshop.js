@@ -262,10 +262,11 @@
     else if (go === 'boutique' || go === 'contact') setTimeout(function () { var x = document.getElementById(go); if (x) x.scrollIntoView(); }, 700);
   }
   shell();
-  $('.es-search').addEventListener('submit', function (e) { e.preventDefault(); goShop(); });
+  $('.es-search').addEventListener('submit', function (e) { e.preventDefault(); });
   var motCle = new URLSearchParams(location.search).get('q');
   if (motCle) { q = motCle; $('.es-search input').value = motCle; fill(); setTimeout(goShop, 600); }
-  $('.es-search input').addEventListener('input', function (e) { q = e.target.value; low = false; view = ''; fill(); });
+  // La saisie ne filtre plus la page (les suggestions suffisent) ; champ vidé = tous les produits.
+  $('.es-search input').addEventListener('input', function (e) { if (!e.target.value && q) { q = ''; fill(); } });
   document.addEventListener('DOMContentLoaded', function () {
     var c = document.getElementById('cs-float-count'); if (c) new MutationObserver(total).observe(c, { childList: true, characterData: true, subtree: true });
     total();

@@ -163,3 +163,32 @@ html body #es#es .es-logo .es-mark svg:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){width:1
  html.ns-dark body #es#es .es-search:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n),html.ns-dark body #es#es .es-search input:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){background:#24201d!important;color:#f3efea!important;border-color:#8a837d!important}
 }
 @media (min-width:900px){html.ns-dark body #es#es .ux-chips button:not([aria-pressed=true]):not(.on):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#e9e3dc!important;background:transparent!important}}
+
+/* Téléphone : logo + NORDSHOP. partout, comme sur ordinateur, en clair et en sombre. */
+html body .ux-back .ns-marque:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:flex;align-items:center;gap:8px;font-size:19px!important;font-weight:700!important;letter-spacing:.1em;text-transform:uppercase;color:#1c1c1e!important}
+html body .ux-back .ns-marque-logo{display:inline-block;width:34px;height:34px}
+html body .ux-back .ns-marque-logo svg{width:100%;height:100%}
+html body .ns-marque b:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#ff624c!important;letter-spacing:0;margin-left:-.1em}
+@media (max-width:899px){
+ html body #hp#hp .hp-name:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){font-size:19px!important;font-weight:700!important;letter-spacing:.1em!important;text-transform:uppercase;color:#1c1c1e!important}
+ html body #hp#hp .hp-name::after{content:".";color:#ff624c;letter-spacing:0;margin-left:-.1em}
+ html body #hp#hp .hp-tag:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:none!important}
+ html.ns-dark body #hp#hp,html.ns-dark body #hp#hp .hp-main:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){background:#121317!important;border-color:#2c2d33!important}
+ html.ns-dark body #es#es .es-search:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n),html.ns-dark body #es#es .es-search input:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n),html.ns-dark body .hp-find input:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n),html.ns-dark body .ux-find input:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){background:#24201d!important;color:#f3efea!important;border-color:#8a837d!important}
+ html.ns-dark body #es#es .es-search :is(button,svg):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#f3efea!important;background:transparent!important}
+}
+html.ns-dark body .ux-back .ns-marque:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n),html.ns-dark body #hp#hp .hp-name:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#f3f1ee!important}
+@media (max-width:899px){
+ html body #hp#hp#hp .hp-name:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n)::after{content:"."!important;display:inline!important;position:static!important;color:#ff624c!important;background:none!important;width:auto!important;height:auto!important}
+ html.ns-dark body #hp#hp .hp-find:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){background:transparent!important;border:0!important;box-shadow:none!important}
+ html.ns-dark body #hp#hp .hp-find input:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){border:1px solid #8a837d!important;border-radius:0!important}
+ html.ns-dark body #es#es .es-head button:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){background:transparent!important;color:#f3efea!important;border-color:#8a837d!important}
+}
+html body .ux-back .ns-marque span:not(.ns-marque-logo):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){font-weight:700!important;font-size:19px!important;color:inherit!important}
+html body .ns-logo-bg:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:none}
+
+/* Cadre du logo : noir en mode clair, blanc en mode sombre. */
+html body .es-mark:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n):not(.z),html body .ux-back .ns-marque-logo:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n):not(.z),html body .hp-logo:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n):not(.z),html body .cs-brand-mark:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n):not(.z){box-sizing:border-box!important;border:var(--ns-cadre,2px) solid #111!important;border-radius:0!important;padding:3px!important}
+html.ns-dark body .es-mark:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n):not(.z),html.ns-dark body .ux-back .ns-marque-logo:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n):not(.z),html.ns-dark body .hp-logo:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n):not(.z),html.ns-dark body .cs-brand-mark:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n):not(.z){border-color:#fff!important}
+html body :is(.es-mark,.ns-marque-logo,.hp-logo,.cs-brand-mark) svg:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;margin:0!important;transform:none!important;position:static!important}
+html body :is(.es-mark,.ns-marque-logo,.hp-logo,.cs-brand-mark):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){display:block!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex:0 0 42px!important;overflow:hidden!important;line-height:0!important}
