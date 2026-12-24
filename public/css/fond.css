@@ -144,3 +144,22 @@ html body .product-layout .ns-paybox span:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){disp
 html.ns-dark body .product-layout .stock:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n),html.ns-dark body .product-layout .ns-paybox:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#c9c2bb!important}
 html.ns-dark body .product-layout .price:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#ff8a78!important}
 html body .product-layout .details-note:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin-top:12px!important;font-size:12px!important;font-weight:300!important;color:#8a837d!important}
+
+/* Logo sans fond, qui suit le mode clair ou sombre. */
+html body .cs-brand-mark:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n),html body .hp-logo:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n),html body #es#es .es-brand-mark:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){background:transparent!important;box-shadow:none!important;border-radius:0!important;border:0!important}
+html.ns-dark body .ns-logo-l:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:none}
+html.ns-dark body .ns-logo-d:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:inline}
+/* Ordinateur : de l'air dans le menu des rayons et dans le champ de recherche. */
+@media (min-width:900px){
+ html body #es#es .es-side:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){padding:4px 18px 16px!important}
+ html body #es#es .es-search input:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n),html body .hp-find input:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n),html body .ux-find input:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){padding-left:18px!important;padding-right:14px!important;text-indent:0}
+}
+
+html body #es#es .es-logo .es-mark:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:inline-block;width:40px;height:40px;flex:none;vertical-align:middle;margin-right:8px}
+html body #es#es .es-logo .es-mark svg:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){width:100%;height:100%;display:block}
+/* Mode sombre sur ordinateur : menu et recherche lisibles. */
+@media (min-width:900px){
+ html.ns-dark body #es#es .es-links:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n),html.ns-dark body #es#es .es-links :is(a,button):not([aria-pressed=true]):not(.on):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#e9e3dc!important}
+ html.ns-dark body #es#es .es-search:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n),html.ns-dark body #es#es .es-search input:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){background:#24201d!important;color:#f3efea!important;border-color:#8a837d!important}
+}
+@media (min-width:900px){html.ns-dark body #es#es .ux-chips button:not([aria-pressed=true]):not(.on):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#e9e3dc!important;background:transparent!important}}

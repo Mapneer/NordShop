@@ -40,7 +40,7 @@
     
     $('#root').innerHTML = '<div id="es">' +
       '<div class="es-top es-wrap"><span>' + ico(I.pin) + esc(CFG.adresse) + '</span>' + (wa ? '<a class="es-wa" href="' + waUrl + '" target="_blank" rel="noopener">' + ico(I.chat) + 'WhatsApp</a>' : '') + '<nav class="es-links" aria-label="Liens utiles"><a href="/suivi">Suivre ma commande</a></nav></div>' +
-      '<header class="es-head es-wrap"><a class="es-logo" href="/"><img src="/favicon.svg?v=2" alt="" width="34" height="34">' + esc(B.name || 'NordShop') + '<b>.</b></a>' +
+      '<header class="es-head es-wrap"><a class="es-logo" href="/"><span class="es-mark" aria-hidden="true">' + (B.logoSvg || '') + '</span>' + esc(B.name || 'NordShop') + '<b>.</b></a>' +
       '<form class="es-search" role="search"><input type="search" placeholder="Rechercher un produit…" aria-label="Rechercher un produit"><button aria-label="Rechercher">' + ico(I.search) + '</button></form>' +
       '<a class="es-act es-me" href="/mon-espace">' + ico(I.user) + '<span>Mon<strong>espace</strong></span></a>' +
       '<button type="button" class="es-act es-cartbtn" data-go="cart">' + ico(I.cart) + '<em id="es-n">0</em><span>Panier<strong id="es-total">0 FCFA</strong></span></button>' +
