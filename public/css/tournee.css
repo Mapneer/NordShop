@@ -43,3 +43,7 @@ svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .plein #app{height:100dvh}
 .entree{flex:1;display:grid;place-items:center;padding:20px}.entree form{width:100%;max-width:380px;background:var(--carte);border:1px solid var(--trait);border-top:4px solid var(--corail);padding:24px 20px}
 .entree h1{margin:0 0 6px;font-size:23px;font-weight:500}.entree p{margin:0 0 14px;color:var(--doux);font-size:15px}.entree label{display:block;margin:12px 0 5px;font-size:15px}.entree input{width:100%;height:52px;padding:0 13px;border:1px solid var(--doux);background:var(--fond);font-size:16px}.entree .b{margin-top:18px}.err{color:var(--lien);margin-top:12px;font-size:15px}
+
+.feuille{width:min(560px,100%);max-width:none;margin:auto auto 0;padding:16px 16px max(18px,env(safe-area-inset-bottom));border:0;border-top:4px solid var(--corail);background:var(--carte);color:var(--encre)}
+.feuille::backdrop{background:rgba(0,0,0,.55)}.feuille .l1{display:flex;gap:8px;align-items:flex-start}.feuille .t{flex:1;min-width:0;overflow-wrap:anywhere}.feuille h2{margin:0;font-size:19px;font-weight:500}.feuille p{margin:2px 0 0;color:var(--doux);font-size:15px}.feuille .ic{color:inherit;margin:-6px -8px 0 0;font-size:20px}
+.modes{display:grid;grid-template-columns:1fr 1fr;margin:14px 0;border:1px solid var(--encre)}.modes button{height:48px;border:0;background:none}.modes [aria-pressed=true]{background:var(--encre);color:var(--carte)}.feuille .aide{text-align:center;margin-top:12px}

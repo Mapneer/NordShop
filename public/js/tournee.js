@@ -77,15 +77,41 @@
   }
 
   // ── Actions ──
-  function guidage(a) { // Android : choix de l'application (MAPS.ME ou autre) ; iPhone : MAPS.ME ; ordinateur : Google Maps
-    var p = a.lat + ',' + a.lng, nom = encodeURIComponent(a.client);
-    if (/Android/i.test(navigator.userAgent)) return 'geo:' + p + '?q=' + p + '(' + nom + ')';
-    if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) return 'mapsme://map?v=1&ll=' + p + '&n=' + nom;
-    return google(a);
+  // Itinéraire : MAPS.ME demande le point de départ, donc on lit d'abord la position du téléphone.
+  // Android : lien documenté dlink.maps.me, envoyé à l'application MAPS.ME ; si elle est absente, Google Maps s'ouvre. iPhone : mapsme://
+  var MODES = [['vehicle', 'Moto / voiture', 'driving'], ['pedestrian', 'À pied', 'walking']];
+  var ANDROID = /Android/i.test(navigator.userAgent), IPHONE = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  function google(a, mode) { return 'https://www.google.com/maps/dir/?api=1&destination=' + a.lat + ',' + a.lng + '&travelmode=' + (mode || MODES[0])[2] + '&dir_action=navigate'; }
+  function mapsme(a, mode, ici) {
+    var chemin = ici ? 'route?sll=' + ici.lat + ',' + ici.lng + '&saddr=' + encodeURIComponent('Ma position') + '&dll=' + a.lat + ',' + a.lng + '&daddr=' + encodeURIComponent(a.client) + '&type=' + mode[0]
+      : 'map?v=1&ll=' + a.lat + ',' + a.lng + '&n=' + encodeURIComponent(a.client);
+    if (!ANDROID) return 'mapsme://' + chemin;
+    return 'intent://' + (ici ? 'dlink.maps.me/' : '') + chemin + '#Intent;scheme=' + (ici ? 'https' : 'mapsme') + ';package=com.mapswithme.maps.pro;S.browser_fallback_url=' + encodeURIComponent(google(a, mode)) + ';end';
   }
-  function google(a) { return 'https://www.google.com/maps/dir/?api=1&destination=' + a.lat + ',' + a.lng; }
+  function metres(a, b) { var d = dist(a, b) * 111195; return d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(d < 10000 ? 1 : 0).replace('.', ',') + ' km'; }
+  function itineraire(a) {
+    var mode = MODES.filter(function (m) { return m[0] === lire('ns_tournee_mode'); })[0] || MODES[0], ici = null, echec = '', dlg = h('dialog', { class: 'feuille', 'aria-label': 'Itinéraire vers ' + a.client });
+    function fermer() { dlg.close(); }
+    function peindreFeuille() {
+      var pret = ici || echec;
+      dlg.replaceChildren.apply(dlg, [h('div', { class: 'l1' }, h('div', { class: 't' }, h('h2', {}, 'Aller chez ' + a.client), h('p', {}, lieu(a) + (ici ? ' · à ' + metres(ici, a) + ' à vol d’oiseau' : ''))), h('button', { class: 'ic', type: 'button', 'aria-label': 'Fermer', onclick: fermer }, '✕')),
+        h('div', { class: 'modes' }, MODES.map(function (m) { return h('button', { type: 'button', 'aria-pressed': String(m === mode), onclick: function () { mode = m; ecrire('ns_tournee_mode', m[0]); peindreFeuille(); } }, m[1]); })),
+        echec && h('div', { class: 'avis' }, echec),
+        !ANDROID && !IPHONE ? h('div', { class: 'avis' }, 'MAPS.ME s’ouvre depuis le téléphone du livreur.')
+          : pret ? h('a', { class: 'b fort', href: mapsme(a, mode, ici) }, ic('aller'), ici ? 'Itinéraire dans MAPS.ME' : 'Voir le point dans MAPS.ME') : h('button', { class: 'b fort', disabled: true }, 'Recherche de ta position…'),
+        h('a', { class: 'b', style: 'margin-top:10px', href: google(a, mode), rel: 'noopener' }, 'Google Maps (avec réseau)'),
+        ici && (ANDROID || IPHONE) && h('p', { class: 'aide' }, 'Dans MAPS.ME, appuie ensuite sur « Démarrer ».')].filter(Boolean));
+    }
+    function trouve(p) { ici = { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6) }; echec = ''; if (dlg.open) peindreFeuille(); }
+    peindreFeuille(); document.body.appendChild(dlg);
+    dlg.addEventListener('close', function () { dlg.remove(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) fermer(); });
+    dlg.showModal();
+    var rate = function (e) { echec = e && e.code === 1 ? 'Position refusée : autorise la localisation pour ce site, sinon MAPS.ME montre seulement le point.' : 'Position introuvable : active le GPS du téléphone, sinon MAPS.ME montre seulement le point.'; if (dlg.open) peindreFeuille(); };
+    if (navigator.geolocation) navigator.geolocation.getCurrentPosition(trouve, rate, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 }); else rate();
+  }
   function appeler(a) { return a.tel ? h('a', { class: 'b', href: 'tel:+' + a.tel }, ic('tel'), 'Appeler') : h('button', { class: 'b', disabled: true }, 'Pas de numéro'); }
-  function aller(a, texte) { return a.lat === null ? h('button', { class: 'b', disabled: true }, 'Pas de position') : h('a', { class: 'b fort', href: guidage(a) }, ic('aller'), texte || 'Y aller'); }
+  function aller(a, texte) { return a.lat === null ? h('button', { class: 'b', disabled: true }, 'Pas de position') : h('button', { class: 'b fort', type: 'button', onclick: function () { itineraire(a); } }, ic('aller'), texte || 'Y aller'); }
 
   // ── Écrans ──
   function peindre() {
@@ -139,7 +165,7 @@
     var corps = h('main', { class: 'corps' },
       h('div', { class: 'gros' }, h('span', {}, a.du === 0 ? 'Rien à encaisser' : 'À encaisser'), h('strong', {}, du(a))),
       h('div', { class: 'deux', style: 'margin-bottom:10px' }, appeler(a), a.wa ? h('a', { class: 'b', href: 'https://wa.me/' + a.wa, rel: 'noopener' }, ic('msg'), 'WhatsApp') : h('button', { class: 'b', disabled: true }, 'WhatsApp')),
-      aller(a, 'Y aller'),
+      aller(a, 'Itinéraire'),
       a.lat === null ? h('div', { class: 'avis' }, 'Pas de position GPS : appelle le client pour trouver l’adresse.') : flou && h('div', { class: 'avis' }, a.precision ? 'Position approximative (' + a.precision + ' m) : appelle avant de partir.' : 'Position imprécise : appelle avant de partir.'),
       h('section', { class: 'bloc' }, h('h2', {}, 'Lieu'), h('p', {}, lieu(a)), a.repere && a.ville && norm(a.ville) !== norm(a.repere) && h('p', { style: 'font-size:15px' }, a.ville),
         a.lat !== null && h('p', { style: 'font-size:15px;margin-top:6px' }, h('a', { href: google(a), rel: 'noopener' }, 'Ouvrir dans Google Maps'))),
