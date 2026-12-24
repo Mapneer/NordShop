@@ -1,4 +1,4 @@
-/* NordShop — fond et navigation en blanc, blocs en crème. Le mode sombre n'est pas concerné. */
+/* NordShop — fond crème (le blanc fatigue les yeux), sur téléphone et ordinateur */
 html:not(.ns-dark) body:not(#a#b#c#d#e#f#g#h#i#j#k#l),
 html:not(.ns-dark) body #root:not(#a#b#c#d#e#f#g#h#i#j#k#l),
 html:not(.ns-dark) body #es:not(#a#b#c#d#e#f#g#h#i#j#k#l),
@@ -7,27 +7,32 @@ html:not(.ns-dark) body .wrap:not(#a#b#c#d#e#f#g#h#i#j#k#l),
 html:not(.ns-dark) body header.site-header:not(#a#b#c#d#e#f#g#h#i#j#k#l),
 html:not(.ns-dark) body #hp#hp:not(#a#b#c#d#e#f#g#h#i#j#k#l),
 html:not(.ns-dark) body #es#es .es-head:not(#a#b#c#d#e#f#g#h#i#j#k#l),
-html:not(.ns-dark) body .ux-back:not(#a#b#c#d#e#f#g#h#i#j#k#l),
+html:not(.ns-dark) body .ux-back:not(#a#b#c#d#e#f#g#h#i#j#k#l){background-color:#f3efea!important}
+html:not(.ns-dark) body #es#es .es-head:not(#a#b#c#d#e#f#g#h#i#j#k#l){box-shadow:0 0 0 100vmax #f3efea}
 html:not(.ns-dark) body #ns-tabbar:not(#a#b#c#d#e#f#g#h#i#j#k#l),
+html:not(.ns-dark) body #cs-cart-panel:not(#a#b#c#d#e#f#g#h#i#j#k#l),
+html:not(.ns-dark) body .ux-buy:not(#a#b#c#d#e#f#g#h#i#j#k#l),
+html:not(.ns-dark) body #es#es .ux-deal:not(#a#b#c#d#e#f#g#h#i#j#k#l),
+html:not(.ns-dark) body .oc:not(#a#b#c#d#e#f#g#h#i#j#k#l),
+html:not(.ns-dark) body .es-side:not(#a#b#c#d#e#f#g#h#i#j#k#l),
 html:not(.ns-dark) body #es#es .es-search:not(#a#b#c#d#e#f#g#h#i#j#k#l),
 html:not(.ns-dark) body .hp-find:not(#a#b#c#d#e#f#g#h#i#j#k#l),
 html:not(.ns-dark) body .ux-find:not(#a#b#c#d#e#f#g#h#i#j#k#l),
-html:not(.ns-dark) body .ux-buy:not(#a#b#c#d#e#f#g#h#i#j#k#l){background-color:#fff!important}
-html:not(.ns-dark) body #es#es .es-head:not(#a#b#c#d#e#f#g#h#i#j#k#l){box-shadow:0 0 0 100vmax #fff}
-html:not(.ns-dark) body #es#es article.es-card:not(#a#b#c#d#e#f#g#h#i#j#k#l){background-color:#f3efea!important;padding:8px 8px 10px!important}
-html:not(.ns-dark) body #es#es article.es-card .es-img:not(#a#b#c#d#e#f#g#h#i#j#k#l),
-html:not(.ns-dark) body #es#es .es-art .ux-deal-img img:not(#a#b#c#d#e#f#g#h#i#j#k#l){background-color:#eae5de!important}
-html:not(.ns-dark) body #es#es .es-feats li:not(#a#b#c#d#e#f#g#h#i#j#k#l),
-html:not(.ns-dark) body #es#es #contact li:not(#a#b#c#d#e#f#g#h#i#j#k#l),
-html:not(.ns-dark) body #es#es .ux-deal:not(#a#b#c#d#e#f#g#h#i#j#k#l),
-html:not(.ns-dark) body .oc:not(#a#b#c#d#e#f#g#h#i#j#k#l),
-html:not(.ns-dark) body .history-empty:not(#a#b#c#d#e#f#g#h#i#j#k#l),
-html:not(.ns-dark) body .es-side:not(#a#b#c#d#e#f#g#h#i#j#k#l),
+html:not(.ns-dark) body #es#es .es-add:not(#a#b#c#d#e#f#g#h#i#j#k#l),
 html:not(.ns-dark) body .rel-card:not(#a#b#c#d#e#f#g#h#i#j#k#l),
 html:not(.ns-dark) body .pcard:not(#a#b#c#d#e#f#g#h#i#j#k#l),
-html:not(.ns-dark) body #es#es .es-add:not(#a#b#c#d#e#f#g#h#i#j#k#l),
-html:not(.ns-dark) body.ns-espace .card:not(#a#b#c#d#e#f#g#h#i#j#k#l),
-html:not(.ns-dark) body.ns-espace .card a:not(#a#b#c#d#e#f#g#h#i#j#k#l),
-html:not(.ns-dark) body #cs-cart-panel:not(#a#b#c#d#e#f#g#h#i#j#k#l),
-html:not(.ns-dark) body #cs-order-dialog:not(#a#b#c#d#e#f#g#h#i#j#k#l){background-color:#f3efea!important}
-html:not(.ns-dark) body #cs-cart-panel .cs-cart-row:not(#a#b#c#d#e#f#g#h#i#j#k#l){background-color:#fff!important}
+html:not(.ns-dark) body .history-empty:not(#a#b#c#d#e#f#g#h#i#j#k#l){background-color:#faf7f2!important}
+html:not(.ns-dark) body #es#es .es-feats li:not(#a#b#c#d#e#f#g#h#i#j#k#l),
+html:not(.ns-dark) body #es#es article.es-card .es-img:not(#a#b#c#d#e#f#g#h#i#j#k#l),
+html:not(.ns-dark) body #es#es .es-art .ux-deal-img img:not(#a#b#c#d#e#f#g#h#i#j#k#l){background-color:#eae5de!important}
+/* Page de suivi seulement : fond et navigation en blanc, blocs en crème */
+html:not(.ns-dark) body.ns-suivi:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html:not(.ns-dark) body.ns-suivi .wrap:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html:not(.ns-dark) body.ns-suivi header.site-header:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html:not(.ns-dark) body.ns-suivi #hp#hp:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html:not(.ns-dark) body.ns-suivi #ns-tabbar:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html:not(.ns-dark) body.ns-suivi .hp-find:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){background-color:#fff!important}
+html:not(.ns-dark) body.ns-suivi .oc:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html:not(.ns-dark) body.ns-suivi .history-empty:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html:not(.ns-dark) body.ns-suivi .pcard:not(#a#b#c#d#e#f#g#h#i#j#k#l#m),
+html:not(.ns-dark) body.ns-suivi .card:not(#a#b#c#d#e#f#g#h#i#j#k#l#m){background-color:#f3efea!important}
