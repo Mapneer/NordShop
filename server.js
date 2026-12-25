@@ -29,7 +29,7 @@ app.use((req, res, next) => {
 // Les captures de preuve de paiement (images réduites) ont besoin d'une limite plus large que le reste.
 const jsonSmall = express.json({ limit: '50kb', strict: true });
 const jsonProof = express.json({ limit: '6mb', strict: true });
-app.use((req, res, next) => (req.path === '/api/payment-proof' ? next() : jsonSmall(req, res, next)));
+app.use((req, res, next) => (req.path === '/api/payment-proof' || (req.path === '/api/orders' && req.method === 'POST') ? next() : jsonSmall(req, res, next)));
 
 function rateLimit(req, res, next) {
   const now = Date.now();
@@ -195,7 +195,7 @@ app.get('/image-produit/:slug', async (req, res) => {
     res.redirect(302, product.imageUrl);
   } catch (error) { console.error('Photo indisponible:', error.message); res.status(503).send('Indisponible.'); }
 });
-app.post('/api/orders', rateLimit, runFunction);
+app.post('/api/orders', rateLimit, jsonProof, runFunction); // la capture du paiement part avec la commande
 app.post('/api/search', rateLimit, runFunction);
 app.post('/api/track', rateLimit, runFunction);
 app.post('/api/payment-proof', jsonProof, rateLimit, runFunction);

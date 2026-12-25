@@ -537,6 +537,16 @@ async function notifyProofOnTelegram({ paymentId, orderReference, clientName, ph
   return true;
 }
 
+// Capture envoyée par le client : { base64, bytes, image } ou { status, error }.
+function readProofImage(raw) {
+  const base64 = String(raw || '').replace(/^data:[^,]*,/, '').replace(/\s/g, '');
+  if (!base64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) return { status: 400, error: 'Image manquante ou illisible.' };
+  const bytes = Buffer.from(base64, 'base64');
+  if (bytes.length > MAX_PROOF_BYTES) return { status: 413, error: 'Image trop lourde. Envoyez une simple capture d’écran.' };
+  const image = detectImage(bytes);
+  return image ? { base64, bytes, image } : { status: 400, error: 'Format non pris en charge. Envoyez une capture d’écran JPG ou PNG.' };
+}
+
 async function handlePaymentProof(event) {
   if (!process.env.AIRTABLE_TOKEN) return json(503, { error: 'Service momentanément indisponible. Contactez la boutique.' });
   let body;
@@ -548,12 +558,9 @@ async function handlePaymentProof(event) {
   if (!/^rec[A-Za-z0-9]{14}$/.test(orderId) || !token || !safeEqual(token, makeProofToken(orderId))) {
     return json(403, { error: 'Envoi non autorisé pour cette commande. Contactez la boutique pour envoyer votre preuve.' });
   }
-  const base64 = String(body.image || '').replace(/^data:[^,]*,/, '').replace(/\s/g, '');
-  if (!base64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) return json(400, { error: 'Image manquante ou illisible.' });
-  const bytes = Buffer.from(base64, 'base64');
-  if (bytes.length > MAX_PROOF_BYTES) return json(413, { error: 'Image trop lourde. Envoyez une simple capture d’écran.' });
-  const image = detectImage(bytes);
-  if (!image) return json(400, { error: 'Format non pris en charge. Envoyez une capture d’écran JPG ou PNG.' });
+  const proof = readProofImage(body.image);
+  if (proof.error) return json(proof.status, { error: proof.error });
+  const { base64, bytes, image } = proof;
 
   let paymentId = null;
   try {
@@ -2566,6 +2573,13 @@ exports.handler = async event => {
       return json(409, { error: "Les prix ou les offres ont changé depuis l'affichage de votre panier. Rechargez la page, vérifiez le total puis recommencez.", offersChanged: true });
     }
 
+    // RÈGLE : pas de commande sans capture du paiement des frais de livraison (sauf livraison offerte).
+    if (!freeDelivery) {
+      if (!body.proof) return json(422, { error: 'Ajoutez la capture de votre paiement pour envoyer la commande. Si vous ne voyez pas où l’ajouter, rechargez la page.', proofRequired: true });
+      const proof = readProofImage(body.proof);
+      if (proof.error) return json(proof.status, { error: proof.error, proofRequired: true });
+    }
+
     // Vente flash : une unité par commande. Offres limitées : réservées tout de suite, comptées après l'enregistrement.
     if (!basketCheck) {
       for (const item of totalsByProduct.values()) {
@@ -2672,8 +2686,16 @@ exports.handler = async event => {
     const totalRaw = savedFields[F.orderTotal];
     const calculatedFee = feeRaw === null || feeRaw === undefined || feeRaw === '' ? null : Number(feeRaw);
     const calculatedTotal = totalRaw === null || totalRaw === undefined || totalRaw === '' ? null : Number(totalRaw);
+    // La capture reçue avec la commande est enregistrée et transmise à l'équipe. En cas d'échec, la commande reste
+    // valable et le site propose au client de renvoyer sa capture.
+    let proofReceived = false;
+    if (!freeDelivery) {
+      const saved = await handlePaymentProof({ body: JSON.stringify({ orderId, proofToken: makeProofToken(orderId), image: body.proof }) });
+      proofReceived = saved.statusCode === 201;
+    }
     return json(201, {
       ok: true,
+      proofReceived,
       orderReference,
       orderId,
       proofToken: makeProofToken(orderId),

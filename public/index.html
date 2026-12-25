@@ -208,26 +208,24 @@ html body #cs-menu-overlay #cs-menu-panel :is(.cs-menu-label,.cs-menu-history-he
     <div class="cs-field"><label for="cs-name">Nom complet *</label><input id="cs-name" name="name" autocomplete="name" maxlength="100" required></div>
     <div class="cs-field"><label for="cs-phone">Téléphone / WhatsApp *</label><input id="cs-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="Ex. 6XXXXXXXX" required></div>
    </div>
-   <div class="cs-grid">
-    <div class="cs-field"><label for="cs-city">Ville / quartier *</label><input id="cs-city" name="city" autocomplete="address-level2" maxlength="120" required></div>
-    <div class="cs-field"><label for="cs-reception">Mode de réception *</label><select id="cs-reception" name="reception" required><option value="">Choisir…</option><option>Rencontre avec le vendeur</option><option>Retrait du colis</option><option>Livraison à domicile</option></select></div>
-   </div>
+   <div class="cs-field"><label for="cs-city">Ville / quartier *</label><input id="cs-city" name="city" autocomplete="address-level2" maxlength="120" required></div>
    <div class="cs-field"><label for="cs-address">Adresse ou point de rencontre / retrait *</label><div class="cs-addr-row"><textarea id="cs-address" name="address" maxlength="380" placeholder="Quartier, repère, lieu de rencontre…" required></textarea><button type="button" id="cs-geo" class="cs-geo-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span>Utiliser ma position</span></button></div><input type="hidden" id="cs-gps" name="gps" value=""><div id="cs-geo-status" class="cs-geo-status" role="status" aria-live="polite"></div></div>
+   <div class="cs-grid cs-duo">
+    <div class="cs-field"><label for="cs-reception">Comment recevoir la commande ? *</label><select id="cs-reception" name="reception" required><option value="">Choisir…</option><option>Rencontre avec le vendeur</option><option>Retrait du colis</option><option>Livraison à domicile</option></select></div>
+    <div class="cs-field"><label for="cs-payment">Comment payer les articles ? *</label><select id="cs-payment" name="payment" required><option value="">Choisir…</option><option>Paiement à la livraison</option><option>Paiement en ligne</option></select></div>
+   </div>
    <div class="cs-field"><label for="cs-source">Vous nous avez trouvés via…</label><select id="cs-source" name="source"><option>Autre</option><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>WhatsApp</option></select></div>
-   <div class="cs-nav"><button type="button" class="cs-retour" data-etape="0">‹ Retour au panier</button><button type="submit" class="cs-suivant">Continuer vers le paiement</button></div>
+   <div class="cs-nav"><button type="button" class="cs-retour" data-etape="0">‹ Retour</button><button type="submit" class="cs-suivant">Suivant ›</button></div>
    </div>
    <div class="cs-volet" data-volet="2" hidden>
    <div id="cs-recap" class="cs-recap"></div>
    <div id="cs-checkout-summary" class="cs-summary" aria-live="polite"></div>
-   <div class="cs-field"><label for="cs-payment">Mode de paiement *</label><select id="cs-payment" name="payment" required><option value="">Choisir…</option><option>Paiement à la livraison</option><option>Paiement en ligne</option></select></div>
    <div id="cs-turnstile" class="cs-field"></div>
    <div class="cs-honey" aria-hidden="true"><label for="cs-website">Ne pas remplir</label><input id="cs-website" name="website" tabindex="-1" autocomplete="off"></div>
-   <div class="cs-small">Le prix et les frais de livraison seront confirmés avant préparation. Le choix « Paiement en ligne » enregistre une demande de paiement.</div>
-   <details id="cs-pay-details" class="cs-paybox">
-    <summary><span class="cs-paybox-title">Régler maintenant et envoyer la preuve de paiement</span></summary>
-    <div id="cs-pay-body" class="cs-paybox-body"></div>
-   </details>
-   <div class="cs-nav"><button type="button" class="cs-retour" data-etape="1">‹ Retour à la livraison</button><button id="cs-submit" class="cs-suivant" type="submit">Envoyer ma commande</button></div>
+   <div class="cs-small">Le prix et les frais de livraison seront confirmés avant préparation.</div>
+   <section id="cs-pay-details" class="cs-paybox" aria-label="Paiement et preuve"><div id="cs-pay-body" class="cs-paybox-body"></div></section>
+   <p id="cs-verrou" class="cs-verrou" role="status" hidden>Ajoutez la capture de votre paiement pour envoyer la commande.</p>
+   <div class="cs-nav"><button type="button" class="cs-retour" data-etape="1">‹ Retour</button><button id="cs-submit" class="cs-suivant" type="submit">Envoyer ma commande</button></div>
    <div id="cs-order-notice" class="cs-notice" role="status" aria-live="polite"></div>
    </div>
   </form>
@@ -243,7 +241,7 @@ html body #cs-menu-overlay #cs-menu-panel :is(.cs-menu-label,.cs-menu-history-he
 <script src="/js/favorites.js?v=1-ux" defer></script>
 <script src="/js/cart.js?v=suivi-2" charset="utf-8"></script>
 
-<div id="cs-cart-overlay" aria-hidden="true"><section id="cs-cart-panel" role="dialog" aria-modal="true" aria-labelledby="cs-cart-title"><h2 id="cs-cart-title">Mon panier</h2><div id="cs-cart-content"></div><div class="cs-cart-actions"><button class="secondary" id="cs-cart-close">Continuer mes achats</button><button class="primary" id="cs-cart-checkout">Continuer vers la livraison</button></div></section></div>
+<div id="cs-cart-overlay" aria-hidden="true"><section id="cs-cart-panel" role="dialog" aria-modal="true" aria-labelledby="cs-cart-title"><h2 id="cs-cart-title">Mon panier</h2><div id="cs-cart-content"></div><div class="cs-cart-actions"><button class="secondary" id="cs-cart-close">Continuer mes achats</button><button class="primary" id="cs-cart-checkout">Suivant ›</button></div></section></div>
 <div id="cs-orders-overlay" aria-hidden="true"><section id="cs-orders-panel" role="dialog" aria-modal="true" aria-labelledby="cs-orders-title"><div class="cs-orders-heading"><div><p class="cs-orders-kicker">NORDSHOP</p><h2 id="cs-orders-title">Mes commandes</h2><p class="cs-orders-intro">Retrouvez chaque commande séparément et consultez son avancement.</p></div><button id="cs-orders-close" type="button" aria-label="Fermer mes commandes">×</button></div><div id="cs-orders-content"></div></section></div>
 <script src="/js/basket-offer.js?v=1-nv" charset="utf-8"></script>
 <script src="/js/order.js?v=cod27" charset="utf-8"></script>

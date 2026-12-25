@@ -144,13 +144,19 @@
     box.appendChild(bar);
     var meta = el('div', 'oc-meta');
     meta.appendChild(el('span', '', 'Étape ' + (idx + 1) + ' sur 6'));
-    if (idx < 5) meta.appendChild(el('span', '', 'Ensuite : ' + STEPS[idx + 1]));
     box.appendChild(meta);
+    // L'étape suivante est dite « pas encore commencée » : elle ne peut pas être prise pour l'étape en cours.
+    if (idx < 5) {
+      var next = el('div', 'oc-next');
+      next.appendChild(el('span', '', 'À venir : ' + STEPS[idx + 1]));
+      next.appendChild(el('small', '', 'Pas encore commencé'));
+      box.appendChild(next);
+    }
     var more = el('details', 'oc-more');
     var key = String(d.reference || '');
-    more.open = openSteps[key] !== false;
+    more.open = openSteps[key] === true;   // replié : le client l'ouvre s'il veut le détail
     more.addEventListener('toggle', function () { openSteps[key] = more.open; });
-    more.appendChild(el('summary', '', 'Historique de la commande'));
+    more.appendChild(el('summary', '', 'Voir l’historique'));
     var ol = el('ol', '');
     var dates = [orderDate || d.date, '', d.confirmedAt, d.preparingAt, d.deliveringAt, d.deliveredAt];
     STEPS.forEach(function (label, i) {

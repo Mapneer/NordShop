@@ -28,9 +28,10 @@ global.fetch = async (url, options = {}) => {
 };
 const { handler } = require('../netlify/functions/orders');
 const catalogue = async (path = '/api/catalogue', q = {}) => { const r = await handler({ httpMethod: 'GET', path, headers: {}, queryStringParameters: q }); return { status: r.statusCode, body: JSON.parse(r.body), raw: r.body }; };
-const order = async (quantity, expectedSubtotal) => {
+const CAPTURE = Buffer.from([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3, 4]).toString('base64');
+const order = async (quantity, expectedSubtotal, proof = CAPTURE) => {
   const r = await handler({ httpMethod: 'POST', path: '/api/orders', headers: { 'idempotency-key': require('crypto').randomUUID() }, body: JSON.stringify({
-    name: 'Test', phone: '690000000', city: 'Garoua', address: 'Test', reception: 'Livraison à domicile', payment: 'Paiement à la livraison', items: [{ name: 'Produit 001', sku: 'SKU-001', quantity }], expectedSubtotal, requestKey: require('crypto').randomUUID(), idempotencyKey: require('crypto').randomUUID() }) });
+    name: 'Test', phone: '690000000', city: 'Garoua', address: 'Test', reception: 'Livraison à domicile', payment: 'Paiement à la livraison', items: [{ name: 'Produit 001', sku: 'SKU-001', quantity }], expectedSubtotal, proof, requestKey: require('crypto').randomUUID(), idempotencyKey: require('crypto').randomUUID() }) });
   return { status: r.statusCode, body: JSON.parse(r.body) };
 };
 
@@ -46,11 +47,19 @@ test('Offres : aperçu refusé sans la bonne clé', async () => {
   assert.equal((await catalogue('/api/apercu-offres')).status, 404);
   assert.equal((await catalogue('/api/apercu-offres', { cle: 'x' })).status, 404);
 });
+test('Commande refusée sans capture du paiement, ou avec un fichier qui n’est pas une image', async () => {
+  const before = created;
+  const none = await order(1, 50, '');
+  assert.deepEqual([none.status, none.body.proofRequired], [422, true]);
+  assert.equal((await order(1, 50, Buffer.from('bonjour').toString('base64'))).status, 400);
+  assert.equal(created, before);   // rien n'a été créé dans Airtable
+});
 test('Vente flash : 1 par commande, puis retour au prix normal quand tout est vendu', async () => {
   const two = await order(2, 100);
   assert.equal(two.status, 409); assert.match(two.body.error, /une seule unité/);
   const first = await order(1, 50);
   assert.equal(first.status, 201, JSON.stringify(first.body));
+  assert.equal(first.body.proofReceived, true);
   const both = await Promise.all([order(1, 50), order(1, 50)]);   // un seul article reste
   assert.deepEqual(both.map(r => r.status).sort(), [201, 409]);
   assert.equal(FLASH.fields.fldlVzcyvoaYKYdRd, 2);

@@ -83,3 +83,23 @@ html.ns-dark body #cs-order-dialog .cs-retour:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){
 html body #cs-order-dialog .cs-close-row:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o),html body #cs-order-dialog #cs-close:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){position:static!important}
 html body #cs-order-dialog .cs-close-row:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){background:transparent!important;box-shadow:none!important}
 html.ns-dark body #cs-order-dialog select:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23ff8a78' stroke-width='2'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:16px!important}
+
+/* Capture du paiement, obligatoire pour envoyer la commande. */
+html body #cs-order-dialog .cs-capture:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:8px 12px;border:1px dashed #ff624c;background:#fff;color:#c23d2a;font-size:14px;font-weight:400;cursor:pointer;margin:0}
+html body #cs-order-dialog .cs-capture img:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){width:44px;height:56px;object-fit:cover}
+html body #cs-order-dialog .cs-capture img[hidden]:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:none}
+html body #cs-order-dialog .cs-capture-champ:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){position:absolute;width:1px;height:1px;opacity:0;padding:0;border:0}
+html body #cs-order-dialog .cs-capture-champ:focus-visible:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){outline:0}
+html body #cs-order-dialog .cs-capture:has(+.cs-capture-champ:focus-visible):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){outline:2px solid #1e1b18;outline-offset:2px}
+html body #cs-order-dialog #cs-inline-proof-status.ok:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#1f8a5b!important}
+html body #cs-order-dialog #cs-inline-proof-status.ko:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#c23d2a!important}
+html body #cs-order-dialog .cs-verrou:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){margin:10px 0 0;text-align:center;font-size:13px;color:#c23d2a}
+html body #cs-order-dialog .cs-verrou[hidden]:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:none}
+html.ns-dark body #cs-order-dialog .cs-capture:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){background:#1c1d22;color:#ff8a78}
+html.ns-dark body #cs-order-dialog .cs-verrou:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n),html.ns-dark body #cs-order-dialog #cs-inline-proof-status.ko:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){color:#ff8a78!important}
+/* « Suivant » toujours visible en bas du panier. */
+html body #cs-cart-panel .cs-cart-actions:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){position:sticky;bottom:0;z-index:6;display:grid!important;grid-template-columns:auto 1fr;gap:10px;margin:14px -16px 0!important;padding:12px 16px calc(12px + env(safe-area-inset-bottom))!important;background:#faf7f2;border-top:1px solid #e0d7cc}
+html body #cs-cart-panel .cs-cart-actions button:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){width:100%!important;min-height:50px!important;margin:0!important;padding:8px 12px!important;font-size:13px!important}
+html body #cs-cart-panel #cs-cart-checkout:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){font-size:15px!important;letter-spacing:.05em;text-transform:uppercase}
+html.ns-dark body #cs-cart-panel .cs-cart-actions:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){background:#121317;border-color:#33343a}
+html body #cs-cart-panel:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){padding-bottom:0!important}
