@@ -211,6 +211,8 @@ app.get('/api/documents', rateLimit, runDocuments);
 // Ne pas exposer les sources serveur ni les fichiers de dépendances via le site statique.
 app.get(['/server.js', '/package.json', '/package-lock.json', '/README.md', '/netlify/functions/orders.js', '/netlify/functions/documents.js', '/netlify/functions/documents-logo.js', '/netlify/functions/documents-polices.js', '/netlify/functions/compta.js', '/netlify/functions/admin.js', '/netlify/functions/livraison.js'], (_req, res) => res.status(404).send('Page introuvable.'));
 app.get(/\.html$/, (req, res, next) => { const file = req.path.slice(1); return pages.existe(file) ? envoyer(res, pages.lire(file)) : next(); });
+// Image de lancement : la voir demandée prouve qu'un téléphone a bien installé la nouvelle version de l'application.
+app.get('/icon-lancement-1024.png', (req, _res, next) => { console.log('[APPLI] Image de lancement demandée par :', String(req.headers['user-agent'] || '').slice(0, 160)); next(); });
 app.use(express.static(path.join(__dirname, 'public'), { index: 'index.html', dotfiles: 'ignore' }));
 app.use((req, res) => envoyer(res.status(404), pages.lire('404.html')));
 app.use((error, _req, res, _next) => {

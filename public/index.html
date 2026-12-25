@@ -36,48 +36,16 @@ setTimeout(function(){var b=document.getElementById('cs-boot');if(b)b.classList.
 })();
 </script>
 <style id="cs-boot-css">
-@keyframes cs-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+/* Écran de chargement : mêmes tailles que l'image de lancement de l'application (icon-lancement-1024.png). */
 @keyframes cs-bar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
-.cs-boot{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#ffffff!important;color:#191c1f;font-family:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif;opacity:1;transition:opacity .45s ease,visibility 0s}
+.cs-boot{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#ffffff!important;color:#191c1f;font-family:Poppins,ui-sans-serif,system-ui,sans-serif;opacity:1;transition:opacity .45s ease,visibility 0s}
 .cs-boot-hide{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility 0s .45s}
-.cs-boot-logo{position:relative;width:84px;height:84px;margin-bottom:6px}
-.cs-boot-logo svg{width:84px;height:84px;display:block;animation:cs-pulse 1.8s ease-in-out infinite;filter:drop-shadow(0 8px 18px rgba(255,98,76,.25))}
-.cs-boot-name{font-size:24px;font-weight:800;letter-spacing:-.02em}
-.cs-boot-bar{position:fixed;left:0;right:0;bottom:0;width:100%;height:4px;border-radius:0;background:rgba(255,98,76,.10);overflow:hidden}
-.cs-boot-bar i{display:block;width:40%;height:100%;border-radius:0;background:#ff624c;animation:cs-bar 1.2s ease-in-out infinite}
-.cs-boot-msg{font-size:13px;font-weight:500;color:#6c7278;display:flex;align-items:center}
-@media (prefers-reduced-motion:reduce){.cs-boot-logo svg,.cs-boot-bar i{animation-duration:3s}}
-
-/* Correctif écran de chargement : aucun point animé, barre horizontale conservée. */
-.cs-boot-msg::before,.cs-boot-msg::after,.cs-boot .loading-dot,.cs-boot .boot-dot,.cs-boot .loader-dot,.cs-boot .bounce-dot{content:none!important;display:none!important;animation:none!important}
-.cs-boot-bar{display:block!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:4px!important;overflow:hidden!important}
-.cs-boot-bar i{display:block!important;width:40%!important;height:100%!important;background:#ff624c!important;animation:cs-bar 1.2s ease-in-out infinite!important}
-/* Logo de chargement : carré à coins arrondis, image ajustée au cadre. */
-.cs-boot-logo{width:84px!important;height:84px!important;overflow:hidden!important;border-radius:16px!important;flex:0 0 84px!important;background:#fff!important}
-.cs-boot-logo svg{width:100%!important;height:100%!important;display:block!important;animation:cs-pulse 1.8s ease-in-out infinite;filter:none!important;border-radius:inherit!important}
-
-/* NordShop — écran de chargement final : logo carré arrondi, barre juste dessous, aucun point. */
-.cs-boot{gap:10px!important;}
-.cs-boot-logo{width:84px!important;height:84px!important;margin:0!important;flex:0 0 84px!important;overflow:hidden!important;border-radius:16px!important;background:#fff!important;box-shadow:none!important;}
-.cs-boot-logo svg{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;overflow:hidden!important;border-radius:16px!important;clip-path:inset(0 round 16px)!important;animation:none!important;filter:none!important;}
-.cs-boot-logo svg image{width:100%!important;height:100%!important;}
-.cs-boot-bar{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;width:84px!important;height:4px!important;flex:0 0 4px!important;margin:0!important;border-radius:8px!important;background:rgba(255,98,76,.16)!important;overflow:hidden!important;display:block!important;}
-.cs-boot-bar i{display:block!important;width:42%!important;height:100%!important;border-radius:8px!important;background:#ff624c!important;animation:cs-bar 1.2s ease-in-out infinite!important;}
-.cs-boot-msg,.cs-boot-msg::before,.cs-boot-msg::after{display:none!important;content:none!important;visibility:hidden!important;animation:none!important;}
-
-
-/* CORRECTIF FINAL NORDSHOP : logo bien rempli et arrondi, barre sous le nom */
-.cs-boot{gap:12px!important;}
-.cs-boot-logo{width:112px!important;height:112px!important;flex:0 0 112px!important;margin:0!important;padding:0!important;overflow:hidden!important;border-radius:22px!important;background:#fff!important;box-shadow:none!important;}
-.cs-boot-logo svg{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;overflow:hidden!important;border-radius:inherit!important;clip-path:inset(0 round 22px)!important;animation:none!important;filter:none!important;}
-.cs-boot-logo svg image{width:100%!important;height:100%!important;}
-.cs-boot-name{margin:0!important;}
-.cs-boot-bar{position:relative!important;inset:auto!important;display:block!important;width:112px!important;height:5px!important;flex:0 0 5px!important;margin:0!important;border-radius:999px!important;background:rgba(255,98,76,.16)!important;overflow:hidden!important;}
-.cs-boot-bar i{display:block!important;width:42%!important;height:100%!important;border-radius:999px!important;background:#ff624c!important;animation:cs-bar 1.2s ease-in-out infinite!important;}
-.cs-boot-msg,.cs-boot-msg::before,.cs-boot-msg::after{display:none!important;content:none!important;visibility:hidden!important;animation:none!important;}
-.cs-header .cs-brand-mark{display:inline-flex!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;flex:0 0 42px!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;border-radius:11px!important;background:#ff624c!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:none!important;padding:0!important;}
-.cs-header .cs-brand-mark svg{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;overflow:hidden!important;border-radius:inherit!important;clip-path:inset(0 round 11px)!important;}
-.cs-header .cs-brand-mark svg image{width:100%!important;height:100%!important;}
+.cs-boot-logo{width:112px!important;height:112px!important;flex:0 0 112px!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
+.cs-boot-logo svg{display:block!important;width:100%!important;height:100%!important}
+.cs-boot-name{margin:0!important;font-size:24px;font-weight:400;letter-spacing:-.02em}
+.cs-boot-bar{position:relative!important;width:112px!important;height:5px!important;flex:0 0 5px!important;margin:0!important;border-radius:999px!important;background:rgba(255,98,76,.16)!important;overflow:hidden!important}
+.cs-boot-bar i{display:block!important;width:42%!important;height:100%!important;border-radius:999px!important;background:#ff624c!important;animation:cs-bar 1.2s ease-in-out infinite!important}
+@media (prefers-reduced-motion:reduce){.cs-boot-bar i{animation-duration:3s!important}}
 </style>
 <script src="/js/api-cache.js?v=3-of"></script>
 <script src="/js/offres.js?v=1"></script>
@@ -191,7 +159,7 @@ html body #cs-menu-overlay #cs-menu-panel :is(.cs-menu-label,.cs-menu-history-he
 <script>window.nsTheme&&window.nsTheme()</script>
 </head>
   <body>
-    <div id="cs-boot" class="cs-boot" role="status" aria-live="polite"><div class="cs-boot-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#ffffff"/><path d="M16 11h9v35h-9zM39 11h9v35h-9z" fill="#ee5540"/><path d="M16 11h9l23 35h-9z" fill="#ff624c"/><rect x="16" y="51" width="32" height="3.5" rx="1.75" fill="#ff624c"/></svg></div><div class="cs-boot-name">NordShop</div><div class="cs-boot-bar"><i></i></div></div>
+    <div id="cs-boot" class="cs-boot" role="status" aria-live="polite"><div class="cs-boot-logo"></div><div class="cs-boot-name">NordShop</div><div class="cs-boot-bar"><i></i></div></div>
 <script>(function(){var B=window.BRAND||{};var b=document.getElementById('cs-boot');if(!b)return;if(B.name){var n=b.querySelector('.cs-boot-name');if(n)n.textContent=B.name}if(B.logoSvg){var l=b.querySelector('.cs-boot-logo');if(l)l.innerHTML=''+B.logoSvg}})();</script>
 <div id="root"></div>
     
