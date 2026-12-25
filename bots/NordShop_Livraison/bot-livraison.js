@@ -755,6 +755,7 @@ async function handleDeliveryStep(callback, ack, orderId, step) {
       const deliveryLabel = amountDue > 0 ? `📥 Saisir montant (${formatFcfa(amountDue)})` : '📥 Confirmer livraison (0 FCFA)';
       await ack({ callback_query_id: callback.id, text: 'En cours de livraison.' });
       await finishText(`🚚 En cours de livraison. À la remise du colis, encaisse ${formatFcfa(amountDue)} puis confirme avec le bouton.`, deliveryKeyboard('d', deliveryLabel, orderId));
+      sendDepartureSlips(chatId, [{ orderId, deliveryId }], callback.message?.is_topic_message ? callback.message.message_thread_id : undefined);
       return;
     }
 
@@ -1508,6 +1509,45 @@ async function envoyerCarte(chatId, carte, threadId, vide, titre = '🗺️ Cart
 // Bouton « 📄 Fiche » : génère la fiche de livraison à jour (avec le lien GPS cliquable du client) et l'envoie en PDF.
 // Un livreur ne peut recevoir que les fiches de SES commandes ; le propriétaire / « livraisons_toutes » les voit toutes.
 const escapeHtml = value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Envoie le PDF de la fiche, avec le montant à récupérer sous le document.
+async function sendSlipPdf(chatId, orderId, threadId) {
+  const slip = await require('../../netlify/functions/documents').getDeliverySlip(orderId);
+  const caption = [
+    `📄 Fiche de livraison ${escapeHtml(slip.reference)}`,
+    slip.remaining > 0 ? `💰 À encaisser : <b>${formatFcfa(slip.remaining)}</b>` : '💰 Déjà payé, rien à encaisser',
+    `👤 ${escapeHtml(slip.clientName)}${slip.clientPhone ? ` · ${escapeHtml(slip.clientPhone)}` : ''}`,
+    slip.gps
+      ? `📍 <a href="${escapeHtml(slip.gps.url)}">Ouvrir la position GPS du client</a>${slip.gpsCount > 1 ? ` (+${slip.gpsCount - 1} autre(s) sur la fiche)` : ''}`
+      : '📍 Pas de position GPS : se référer à l’adresse écrite sur la fiche.'
+  ].join('\n').slice(0, 1000);
+  const form = new FormData();
+  form.append('chat_id', String(chatId));
+  if (threadId) form.append('message_thread_id', String(threadId));
+  form.append('caption', caption);
+  form.append('parse_mode', 'HTML');
+  form.append('document', new Blob([slip.bytes], { type: 'application/pdf' }), slip.filename);
+  await telegram('sendDocument', null, form);
+}
+// Au départ d'une livraison, la fiche arrive toute seule dans la discussion. Une seule par fiche regroupée, l'une après l'autre,
+// sans faire attendre le bouton. Un échec ne touche pas au départ : le livreur peut la redemander.
+let slipQueue = Promise.resolve();
+function sendDepartureSlips(chatId, departures, threadId) {
+  if (!chatId) return slipQueue;
+  const unique = [...new Map(departures.map(d => [d.deliveryId || d.orderId, d])).values()];
+  slipQueue = slipQueue.then(async () => {
+    for (const { orderId } of unique) {
+      try { await sendSlipPdf(chatId, orderId, threadId); }
+      catch (error) {
+        console.error('[LIVRAISON] Fiche au départ :', orderId, error.message);
+        await telegram('sendMessage', { chat_id: chatId, text: '⚠️ Le départ est enregistré, mais la fiche PDF n’a pas pu être envoyée.', reply_markup: { inline_keyboard: [[{ text: '📄 Recevoir la fiche', callback_data: `f:${orderId}` }]] }, ...(threadId ? { message_thread_id: threadId } : {}) })
+          .catch(sendError => console.error('[LIVRAISON] sendMessage :', sendError.message));
+      }
+      if (unique.length > 1) await sleep(1300); // limite Airtable de 5 requêtes/seconde
+    }
+  });
+  return slipQueue;
+}
+
 async function sendDeliverySlip(callback, ack, orderId, actor) {
   const chatId = callback.message?.chat?.id;
   const threadId = callback.message?.is_topic_message ? callback.message.message_thread_id : undefined;
@@ -1524,21 +1564,7 @@ async function sendDeliverySlip(callback, ack, orderId, actor) {
       }
     }
     await ack({ callback_query_id: callback.id, text: '📄 Préparation de la fiche…' });
-    const slip = await require('../../netlify/functions/documents').getDeliverySlip(orderId);
-    const caption = [
-      `📄 Fiche de livraison ${escapeHtml(slip.reference)}`,
-      `👤 ${escapeHtml(slip.clientName)}${slip.clientPhone ? ` · ${escapeHtml(slip.clientPhone)}` : ''}`,
-      slip.gps
-        ? `📍 <a href="${escapeHtml(slip.gps.url)}">Ouvrir la position GPS du client</a>${slip.gpsCount > 1 ? ` (+${slip.gpsCount - 1} autre(s) sur la fiche)` : ''}`
-        : '📍 Pas de position GPS : se référer à l’adresse écrite sur la fiche.'
-    ].join('\n').slice(0, 1000);
-    const form = new FormData();
-    form.append('chat_id', String(chatId));
-    if (threadId) form.append('message_thread_id', String(threadId));
-    form.append('caption', caption);
-    form.append('parse_mode', 'HTML');
-    form.append('document', new Blob([slip.bytes], { type: 'application/pdf' }), slip.filename);
-    await telegram('sendDocument', null, form);
+    await sendSlipPdf(chatId, orderId, threadId);
   } catch (error) {
     console.error('[LIVRAISON] Fiche de livraison :', orderId, error.message);
     await ack({ callback_query_id: callback.id, text: 'Fiche indisponible pour le moment.' }).catch(() => {});
@@ -1603,9 +1629,11 @@ async function handleBoardCallback(callback, ack, code, orderId, actor = { role:
     let toast = 'Liste actualisée.';
     let alert = false;
     let keep = selected;
+    let departed = [];
     if (code === 'g' || code === 'G') {
       const ids = code === 'g' ? [orderId] : [...selected];
       const { done, refused } = await startDeliveries(board, ids, actor);
+      departed = done;
       report = reportLines(code === 'g' ? '🚚 Départ' : `🚚 Tournée : ${done.length} partie(s), ${refused.length} refusée(s)`, done, refused);
       toast = refused.length ? `${done.length} partie(s), ${refused.length} refusée(s).` : (code === 'g' ? 'En cours de livraison.' : `${done.length} commande(s) en cours de livraison.`);
       alert = refused.length > 0 && done.length === 0;
@@ -1620,6 +1648,7 @@ async function handleBoardCallback(callback, ack, code, orderId, actor = { role:
     }
     await ack({ callback_query_id: callback.id, text: toast, show_alert: alert });
     await editBoardMessage(chatId, messageId, renderDeliveryBoard(boardFor(board, actor), { selected: keep, report, who: seesAll(actor) ? '' : actor.name }));
+    if (departed.length) sendDepartureSlips(chatId, departed, callback.message?.is_topic_message ? callback.message.message_thread_id : undefined);
   } catch (error) {
     console.error('[LIVRAISON] Tableau de livraisons :', code, error.message);
     await ack({ callback_query_id: callback.id, text: 'Erreur Airtable : rien n’a été modifié. Réessaie dans un instant.', show_alert: true });
@@ -1629,7 +1658,7 @@ async function handleBoardCallback(callback, ack, code, orderId, actor = { role:
 // « Ma tournée » et « Répartir » : voir tournee.js.
 const tournee = require('./tournee')({
   telegram, airtable, clean, formatFcfa, can, seesAll, sameName, selectName, sleep, teamMembers, loadDeliveryBoard, setOrderAndDeliveryInTransit,
-  beginDeliveryAmountEntry, cloturerExact, avecClients, envoyerCarte, clearCache: () => airtableCache.clearAll(), TABLES, F, DELIVERY_STATUS_FIELD, LIVREUR: ORDER_LIVREUR_FIELD
+  sendDepartureSlips, beginDeliveryAmountEntry, cloturerExact, avecClients, envoyerCarte, clearCache: () => airtableCache.clearAll(), TABLES, F, DELIVERY_STATUS_FIELD, LIVREUR: ORDER_LIVREUR_FIELD
 });
 
 // ===== Webhook Telegram du bot Livraison ===========================================================

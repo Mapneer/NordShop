@@ -55,7 +55,7 @@ module.exports = io => {
     if (a.tel) bas.push({ text: '💬 WhatsApp', url: `https://wa.me/${a.tel}` });
     if (a.du > 0) bas.push({ text: '✏️ Autre montant', callback_data: `T:a:${a.id}` });
     if (bas.length) rangs.push(bas);
-    rangs.push([{ text: '⏭ Plus tard', callback_data: `T:n:${a.id}` }, { text: '📋 Ma liste', callback_data: 'T:l' }], [{ text: '🗺️ Ma carte KML (MAPS.ME)', callback_data: 'T:k' }]);
+    rangs.push([{ text: '⏭ Plus tard', callback_data: `T:n:${a.id}` }, { text: '📋 Ma liste', callback_data: 'T:l' }], [{ text: '📄 Fiche', callback_data: `f:${a.id}` }, { text: '🗺️ Ma carte KML (MAPS.ME)', callback_data: 'T:k' }]);
     return { inline_keyboard: rangs };
   }
   function fiche(a, reste) {
@@ -69,7 +69,9 @@ module.exports = io => {
   }
 
   // Le client affiché passe tout de suite « En cours de livraison » : le suivi du site est donc à jour sans geste en plus.
+  // Retourne true si au moins une commande vient de partir (la fiche PDF est alors envoyée).
   async function partir(a) {
+    let parti = false;
     for (const c of a.commandes) {
       if (c.orderStatus === 'En cours de livraison' && c.delivStatus === 'En cours de livraison') continue;
       const order = await airtable(`${TABLES.orders}/${c.orderId}?returnFieldsByFieldId=true`, 'GET');
@@ -77,14 +79,17 @@ module.exports = io => {
       if (!['En préparation', 'En cours de livraison'].includes(io.selectName(order.fields?.[F.orderStatus]))) continue;
       if (!['En attente', 'En cours de livraison'].includes(io.selectName(delivery.fields?.[io.DELIVERY_STATUS_FIELD]))) continue;
       await io.setOrderAndDeliveryInTransit(order, delivery, c.deliveryId);
+      parti = true;
     }
+    return parti;
   }
   async function suivant(chatId, actor, userId, threadId) {
     const t = etat(chatId, userId); const l = await mesArrets(actor, t);
     if (!l.length) return ouvrir(chatId, actor, userId, threadId);
-    t.active = true; const a = l[0]; let note = '';
-    try { await partir(a); } catch (error) { console.error('[TOURNEE] Départ :', a.id, error.message); note = '\n\n⚠️ Le départ n’a pas pu être enregistré. Appuie sur « Ma liste » puis « Continuer » avant de livrer.'; }
+    t.active = true; const a = l[0]; let note = ''; let parti = false;
+    try { parti = await partir(a); } catch (error) { console.error('[TOURNEE] Départ :', a.id, error.message); note = '\n\n⚠️ Le départ n’a pas pu être enregistré. Appuie sur « Ma liste » puis « Continuer » avant de livrer.'; }
     await telegram('sendMessage', { chat_id: chatId, text: fiche(a, l.length) + note, reply_markup: boutons(a), ...sujet(threadId) });
+    if (parti) io.sendDepartureSlips(chatId, a.commandes, threadId);
   }
 
   const verrous = new Set();

@@ -39,6 +39,9 @@ function commande(n, { lat, lng, du = 1000, tel, livreur, fiche } = {}) {
   db[T.orders][o] = { id: o, fields: { [O.ref]: `CS-${n}`, [O.statut]: 'En préparation', [O.fiche]: [d], [O.du]: du, [O.client]: [`Client ${n}`], [O.tel]: [tel || `6${String(n).padStart(8, '0')}`], [O.adresse]: lat ? `GPS : https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)} (±20 m)\nRue ${n}` : `Marché ${n}`, ...(livreur ? { [O.livreur]: livreur } : {}) } };
   if (!db[T.deliveries][d]) db[T.deliveries][d] = { id: d, fields: { [D.statut]: 'En attente', [D.commandes]: [] } };
   db[T.deliveries][d].fields[D.commandes].push(o);
+  const ligne = id('LIG', n);
+  (db.tbl7mrLk4IoZ72W2C || (db.tbl7mrLk4IoZ72W2C = {}))[ligne] = { id: ligne, fields: { fldmPMYGjimg36A5o: [o], fldgDJJo63nvCTTrR: [`Article ${n}`], fldoodiXrbtzrpTyA: 1, fldzxF9qLZZnqMz96: du } };
+  db[T.orders][o].fields.fldBp34YTM6cISrJC = [ligne];
   return o;
 }
 let maj = 0;
@@ -58,6 +61,11 @@ test('tournée : départ, confirmation, clôture et client suivant automatique',
   const premier = messages().at(-1).text.includes('Client 1') ? [a, b, 14000] : [b, a, 0];
   assert.strictEqual(db[T.orders][premier[0]].fields[O.statut], 'En cours de livraison');
   assert.strictEqual(db[T.orders][premier[1]].fields[O.statut], 'En préparation');
+  // la fiche PDF de ce client, et d'elle seule, arrive avec le montant à récupérer
+  for (let i = 0; i < 60 && !envois.some(e => e.m === 'sendDocument'); i += 1) await new Promise(r => setTimeout(r, 50));
+  const pdf = envois.filter(e => e.m === 'sendDocument');
+  assert.strictEqual(pdf.length, 1); assert.match(pdf[0].document.name, /\.pdf$/);
+  assert.match(pdf[0].caption, premier[2] ? /À encaisser : <b>14.000 FCFA/ : /Déjà payé/);
   assert.match(bouton('🧭 Y aller').url, /google\.com\/maps\/dir/);
   await appuyer(22222, bouton('✅').callback_data);
   assert.strictEqual(db[T.orders][premier[0]].fields[O.statut], 'En cours de livraison'); // un seul appui n'enregistre rien
@@ -135,4 +143,20 @@ test('carte KML de la tournée : mêmes numéros que la liste, seulement ses cli
   assert.ok(!kml.includes('Client 5')); assert.match(envoi.caption, /Ma tournée : 3 points/);
   assert.match(messages().at(-1).text, /Sans position GPS \(1\)[\s\S]*Client 4/);
   await ecrire(11111, '🗺️ Carte du jour'); assert.match(envois.filter(e => e.m === 'sendDocument').at(-1).caption, /Carte du jour : 4 points/);
+});
+
+test('« En cours de livraison » : le livreur reçoit la fiche PDF, une seule fois', async () => {
+  const o = commande(7, { du: 3500, livreur: 'Alifa' });
+  const pdfs = () => envois.filter(e => e.m === 'sendDocument');
+  const attendre = async () => { for (let i = 0; i < 60 && !pdfs().length; i += 1) await new Promise(r => setTimeout(r, 50)); };
+  await appuyer(22222, `g:${o}`, { reply_markup: { inline_keyboard: [] } });
+  await attendre();
+  assert.strictEqual(db[T.orders][o].fields[O.statut], 'En cours de livraison');
+  assert.strictEqual(pdfs().length, 1);
+  assert.strictEqual(String(pdfs()[0].chat_id), '22222');
+  assert.match(pdfs()[0].caption, /À encaisser : <b>3.500 FCFA/);
+  assert.strictEqual(Buffer.from(await pdfs()[0].document.arrayBuffer()).subarray(0, 4).toString(), '%PDF');
+  await appuyer(22222, `g:${o}`, { reply_markup: { inline_keyboard: [] } });   // déjà partie : pas de doublon
+  await new Promise(r => setTimeout(r, 300));
+  assert.strictEqual(pdfs().length, 1);
 });

@@ -44,3 +44,7 @@ Bouton « 🗺️ Carte du jour » : envoie un fichier KML des commandes « En p
 - **Ma carte KML** : ses clients dans MAPS.ME, avec les numéros de sa liste.
 - **Ma tournée** : un client à la fois. L'afficher passe la commande « En cours de livraison » ; « Livré » puis « Oui » clôture au montant exact ; le suivant arrive tout seul. « Autre montant » garde la saisie habituelle.
 - Une fiche regroupée reste « En cours de livraison » jusqu'à la clôture de sa dernière commande ; montants et écritures s'additionnent.
+
+## Fiche PDF au départ
+
+Quand une livraison passe « En cours de livraison » (bouton 🚚, départ groupé ou « Ma tournée »), la fiche PDF arrive toute seule dans la discussion, avec le montant à encaisser. Une seule fiche par livraison regroupée. Le bouton « 📄 Fiche » permet de la redemander.

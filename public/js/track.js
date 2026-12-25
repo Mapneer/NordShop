@@ -116,11 +116,50 @@
     });
     syncClearButton();
   }
+  // Preuve de paiement refusée ou jamais arrivée : le client en envoie une ici, sans avoir à contacter la boutique.
+  function lireCapture(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var r = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * r)); c.height = Math.max(1, Math.round(img.naturalHeight * r));
+        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', 0.82).split(',')[1]);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Image illisible. Choisissez une capture d’écran JPG ou PNG.')); };
+      img.src = url;
+    });
+  }
+  var champs = 0;
+  function preuve(box, d) {
+    var p = d.proofRetry, montant = new Intl.NumberFormat('fr-FR').format(Number(p.amount) || 0) + ' FCFA', pay = (window.BRAND && window.BRAND.payment) || {};
+    box.className += ' is-bad';
+    box.appendChild(el('div', 'oc-now oc-b', p.refused ? 'Paiement non validé' : 'Capture du paiement à envoyer'));
+    box.appendChild(el('div', 'oc-msg', (p.refused ? 'Nous n’avons pas pu valider votre capture. ' : 'Votre commande est enregistrée, mais votre capture ne nous est pas parvenue. ') +
+      'Envoyez une capture qui montre bien le paiement de ' + montant + ' et le numéro (ID) de la transaction.'));
+    var nums = [['Orange Money', pay.orangeMoney], ['MTN MoMo', pay.mtnMomo]].filter(function (x) { return x[1]; }).map(function (x) { return x[0] + ' : ' + String(x[1]).replace(/ /g, '\u00a0'); }).join(' · ');
+    if (nums) box.appendChild(el('div', 'oc-msg oc-nums', 'Pas encore payé ? ' + nums));
+    var id = 'preuve-' + (++champs), lab = el('label', 'oc-envoi', p.refused ? 'Envoyer une nouvelle capture' : 'Envoyer ma capture'), input = el('input', 'oc-fichier'), info = el('div', 'oc-msg');
+    lab.htmlFor = id; input.type = 'file'; input.id = id; input.accept = 'image/*'; info.setAttribute('role', 'status');
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0]; if (!file) return;
+      input.disabled = true; lab.classList.add('is-busy'); info.textContent = 'Envoi de la capture…';
+      lireCapture(file).then(function (image) {
+        return fetch('/api/payment-proof', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId: p.orderId, proofToken: p.proofToken, image: image }) });
+      }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (x) { if (!r.ok || x.ok !== true) throw new Error(x.error || 'Envoi impossible. Réessayez dans un instant.'); }); })
+        .then(function () { // la commande repart : preuve en cours de vérification
+          delete d.proofRetry; d.feeState = 'À vérifier'; d.orderStatus = 'À confirmer'; d.stage = 'En attente de confirmation';
+          renderRecentHistory();
+        }).catch(function (e) { input.disabled = false; input.value = ''; lab.classList.remove('is-busy'); info.textContent = e.message || 'Erreur de connexion. Réessayez.'; });
+    });
+    box.appendChild(input); box.appendChild(lab); box.appendChild(info);
+  }
   // Bloc d'état : l'étape en cours en grand, une barre à 6 segments, le détail à la demande.
   var openSteps = {};
   function statusBlock(d, orderDate) {
     var box = el('div', 'oc-status');
     var st = String(d.orderStatus || '').trim();
+    if (d.proofRetry) { preuve(box, d); return box; }
     var bad = st === 'Annulée' ? 'Commande annulée' : st === 'Rejetée' || d.stage === 'Rejetée' ? 'Commande rejetée'
       : d.deliveryStatus === 'Retournée' || d.receipt === 'Retournée' ? 'Commande retournée'
       : d.deliveryStatus === 'Échec' ? 'Livraison non aboutie' : '';

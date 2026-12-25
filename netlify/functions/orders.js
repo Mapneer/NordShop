@@ -511,7 +511,7 @@ const proofKeyboard = (paymentId) => ({ inline_keyboard: [
 // Une preuve du site (capture jointe) sans compte lié doit passer par les boutons Momo / Orange Money.
 const proofNeedsAccount = fields => Array.isArray(fields?.[F.payProof]) && fields[F.payProof].length > 0 && !firstOf(fields?.[F.payAccount]);
 
-async function notifyProofOnTelegram({ paymentId, orderReference, clientName, phone, deliveryFee, bytes, image }) {
+async function notifyProofOnTelegram({ again, paymentId, orderReference, clientName, phone, deliveryFee, bytes, image }) {
   const target = notifyTarget('paiements');
   const chatId = target.chat_id;
   if (!process.env.TELEGRAM_BOT_TOKEN || !chatId) {
@@ -519,7 +519,7 @@ async function notifyProofOnTelegram({ paymentId, orderReference, clientName, ph
     return false;
   }
   const caption = [
-    'Preuve de paiement des frais de livraison',
+    again ? '🔁 NOUVELLE preuve de paiement (la précédente a été refusée)' : 'Preuve de paiement des frais de livraison',
     `Commande : ${orderReference}`,
     clientName ? `Client : ${clientName}` : '',
     phone ? `Téléphone : ${phone}` : '',
@@ -563,6 +563,7 @@ async function handlePaymentProof(event) {
   const { base64, bytes, image } = proof;
 
   let paymentId = null;
+  let refusedBefore = false;
   try {
     let order;
     try {
@@ -577,6 +578,8 @@ async function handlePaymentProof(event) {
     if (rawDeliveryFee === null || rawDeliveryFee === undefined || rawDeliveryFee === '') {
       return json(409, { error: 'Les frais de livraison ne sont pas encore calculés. Réessayez dans un instant.' });
     }
+    const orderState = selectName(fields[F.orderStatus]);
+    if (orderState === 'Annulée') return json(409, { error: 'Cette commande est annulée.' });
     const deliveryFee = Number(rawDeliveryFee);
     if (!Number.isFinite(deliveryFee) || deliveryFee <= 0) {
       return json(409, { error: 'Aucun frais de livraison à régler pour cette commande.' });
@@ -588,8 +591,9 @@ async function handlePaymentProof(event) {
       const formula = `OR(${existingIds.map(id => `RECORD_ID()='${id}'`).join(',')})`;
       const query = new URLSearchParams({ returnFieldsByFieldId: 'true', filterByFormula: formula });
       const existing = await airtable(`${TABLES.payments}?${query}`, 'GET');
-      const blocking = (existing.records || []).some(r => ['À vérifier', 'Confirmé'].includes(selectName(r.fields?.[F.payState])));
-      if (blocking) return json(409, { error: 'Nous avons déjà reçu une preuve pour cette commande ; elle est en cours de vérification.' });
+      const states = (existing.records || []).map(r => selectName(r.fields?.[F.payState]));
+      refusedBefore = states.includes('Échoué');
+      if (states.some(state => ['À vérifier', 'Confirmé'].includes(state))) return json(409, { error: 'Nous avons déjà reçu une preuve pour cette commande ; elle est en cours de vérification.' });
     }
 
     const created = await airtable(TABLES.payments, 'POST', { records: [{ fields: {
@@ -608,9 +612,15 @@ async function handlePaymentProof(event) {
       filename: `preuve-${orderReference}.${image.ext}`
     });
 
+    // Nouvelle capture après un refus : la commande « Rejetée » redevient « À confirmer », sinon l'équipe ne pourrait pas la valider.
+    if (orderState === 'Rejetée') {
+      await airtable(`${TABLES.orders}/${orderId}`, 'PATCH', { fields: { [F.orderStatus]: 'À confirmer' } });
+    }
+
     let notified = false;
     try {
       notified = await notifyProofOnTelegram({
+        again: refusedBefore,
         paymentId, orderReference,
         clientName: clean(firstOf(fields[F.orderClientName]), 100),
         phone: clean(firstOf(fields[F.orderClientPhone]), 30),
@@ -2137,6 +2147,29 @@ async function trackByPhone(phoneDigits, name) {
   return json(200, { ok: true, limited: true, orders });
 }
 
+// Commandes pas encore confirmées : où en est la preuve de paiement ? Si elle a été refusée, ou n'est jamais arrivée,
+// le client reçoit le droit d'en envoyer une (jeton valable pour cette commande seulement).
+async function addProofState(orders, results) {
+  const waiting = orders.map((order, i) => ({ order, result: results[i], status: selectName(order.fields?.[F.orderStatus]), ids: (order.fields?.[F.orderPayments] || []).filter(id => /^rec[A-Za-z0-9]{14}$/.test(id)) }))
+    .filter(x => x.result.deliveryFee > 0 && ['', 'Nouvelle', 'À confirmer', 'Rejetée'].includes(x.status));
+  if (!waiting.length) return;
+  try {
+    const ids = [...new Set(waiting.flatMap(x => x.ids))].slice(0, 60);
+    const payments = ids.length ? await listAirtableRecords(TABLES.payments, `OR(${ids.map(id => `RECORD_ID()='${id}'`).join(',')})`) : [];
+    const stateOf = new Map(payments.map(record => [record.id, selectName(record.fields?.[F.payState])]));
+    for (const { order, result, status, ids: own } of waiting) {
+      const states = own.map(id => stateOf.get(id) || '');
+      if (states.includes('Confirmé')) { result.feeState = 'Confirmé'; continue; }
+      if (states.includes('À vérifier')) { result.feeState = 'À vérifier'; continue; }
+      const refused = states.includes('Échoué');
+      if (status === 'Rejetée' && !refused) continue;      // rejetée pour une autre raison que le paiement
+      if (refused) result.feeState = 'Échoué';
+      if (own.length && !refused) continue;                // état inconnu : on n'ouvre rien
+      result.proofRetry = { orderId: order.id, proofToken: makeProofToken(order.id), refused, amount: result.deliveryFee };
+    }
+  } catch (error) { console.error('[SUIVI COMMANDES] État de la preuve ignoré :', error.message); }
+}
+
 async function handleTrack(body) {
   let reference = clean(body?.reference, 60);
   const rawPhone = clean(body?.phone, 30);
@@ -2196,6 +2229,7 @@ async function handleTrack(body) {
         items
       };
     });
+    await addProofState(orders, resultOrders);
     // Livraisons regroupées + liens de documents (facture, fiche), liés à la fiche LIVRAISONS.
     try {
       const sign = require('./documents').documentSignature;

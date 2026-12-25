@@ -1060,7 +1060,7 @@ async function getDeliverySlip(recordId) {
   const data = await loadOrderWithDocs(recordId, { wait: false });
   if (!data.items.length) throw new Error('Commande sans ligne : fiche impossible.');
   const bytes = await buildDeliverySlip(data);
-  return { bytes, filename: pdfName('fiche', data), reference: data.reference, clientName: data.clientName, clientPhone: data.clientPhone, gps: (data.gpsList || [])[0] || null, gpsCount: (data.gpsList || []).length };
+  return { bytes, remaining: data.remaining, filename: pdfName('fiche', data), reference: data.reference, clientName: data.clientName, clientPhone: data.clientPhone, gps: (data.gpsList || [])[0] || null, gpsCount: (data.gpsList || []).length };
 }
 
 // Exposés pour les tests locaux.
