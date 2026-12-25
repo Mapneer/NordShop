@@ -106,7 +106,7 @@
       var inv = c.docs && c.docs.invoice;
       if (inv && inv.url) {
         var foot = el('div', 'oc-foot');
-        if (d && d.invoicePaymentStatus) foot.appendChild(el('span', 'oc-pay ' + (d.invoicePaymentStatus === 'Payé' ? 'is-paid' : 'is-due'), 'Facture : ' + d.invoicePaymentStatus));
+        if (d && d.invoicePaymentStatus) foot.appendChild(el('span', 'oc-pay ' + (d.invoicePaymentStatus === 'Payé' ? 'is-paid' : 'is-due'), d.invoicePaymentStatus === 'Payé' ? 'Payée' : d.invoicePaymentStatus));
         var a = el('a', 'oc-doc', 'Télécharger la facture');
         a.href = inv.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
         foot.appendChild(a);

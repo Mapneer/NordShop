@@ -18,7 +18,8 @@ global.fetch = async (url, o = {}) => {
   const [t, r] = new URL(url).pathname.split('/').slice(3), rows = db[t] || (db[t] = {}), b = o.body ? JSON.parse(o.body) : null;
   if (o.method === 'PATCH') { Object.assign(rows[r], b.fields); return ok({ id: r, fields: rows[r] }); }
   if (o.method === 'POST') { const n = 'recNEWPAY00000011'; rows[n] = b.records[0].fields; db.tblXE4ct4uX24SKDi[ORD][id('orderPayments')].push(n); return ok({ records: [{ id: n, fields: rows[n] }] }); }
-  return ok(r ? { id: r, fields: rows[r] } : { records: Object.entries(rows).map(([k, fields]) => ({ id: k, fields })) });
+  const f = new URL(url).searchParams.get('filterByFormula') || '', equal = /^\{[^}]+\}='([^']*)'$/.exec(f), ids = [...f.matchAll(/RECORD_ID\(\)='(\w+)'/g)].map(m => m[1]);
+  return ok(r ? { id: r, fields: rows[r] } : { records: Object.entries(rows).filter(([k, v]) => (!equal || Object.values(v).includes(equal[1])) && (!ids.length || ids.includes(k))).map(([k, fields]) => ({ id: k, fields })) });
 };
 const { handler } = require('../netlify/functions/orders');
 const post = async (path, body) => { const r = await handler({ httpMethod: 'POST', path, headers: {}, body: JSON.stringify(body) }); return { status: r.statusCode, ...JSON.parse(r.body) }; };
@@ -47,4 +48,20 @@ test('recherche par nom et numéro : état de la preuve visible, mais aucun droi
 test('preuve : rien à envoyer si elle est en vérification, si la commande est annulée ou rejetée pour une autre raison', async () => {
   for (const [status, pay] of [['À confirmer', 'À vérifier'], ['Annulée', 'Échoué'], ['Rejetée', ''], ['Confirmée', 'Confirmé']]) { reset(status, pay); assert.equal((await track()).proofRetry, undefined, status); }
   reset('À confirmer', ''); assert.equal((await track()).proofRetry.refused, false);        // capture jamais arrivée
+});
+
+test('suivi : 8 livraisons lues en un seul appel, état de chaque facture juste', async () => {
+  reset('Confirmée', 'Confirmé');
+  const orders = db.tblXE4ct4uX24SKDi, first = orders[ORD]; db.tblNDzf7BEtctjNE4 = {};
+  for (let n = 1; n <= 8; n += 1) {
+    const o = n === 1 ? ORD : `recORDER0000001${String(n).padStart(2, '0')}`, d = `recDELIV0000001${String(n).padStart(2, '0')}`;
+    orders[o] = { ...first, [id('orderReference')]: `CS-TEST-${n}`, fld7u9kJMoZmM4Bmk: [d], flddQqHedAOSLxe1R: n % 2 ? 0 : 1500 };
+    db.tblNDzf7BEtctjNE4[d] = { fldLVh2CbQtLBjxis: `FAC-${n}`, fldk7z0Un6qxv8b3D: [o], fldhgT90bzVRK7r33: 'Confirmé' };
+  }
+  const real = global.fetch; let calls = 0; global.fetch = (...a) => { calls += 1; return real(...a); };
+  const r = await track(); global.fetch = real; assert.equal(r.status, 200, r.error);
+  assert.deepEqual(r.orders.map(o => o.invoicePaymentStatus), ['Payé', 'À régler', 'Payé', 'À régler', 'Payé', 'À régler', 'Payé', 'À régler']);
+  assert.equal(r.orders[2].documents.invoice.number, 'FAC-3');
+  console.log('appels Airtable :', calls);
+  assert.ok(calls <= 7, `${calls} appels`);
 });

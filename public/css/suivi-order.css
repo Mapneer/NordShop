@@ -32,8 +32,8 @@ html body .oc-items img,html body .oc-noimg{flex:0 0 44px;width:44px;height:44px
 html body .oc-name{flex:1;min-width:0;overflow-wrap:anywhere}
 html body .oc-total{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid #ece4dc;font-size:13px;color:#756d66}
 html body .oc-total .oc-b{font-size:17px;color:#1e1b18;white-space:nowrap}
-html body .oc-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
-html body .oc-pay{font-size:13px;padding:6px 11px;border-radius:999px;background:#fdf0d8;color:#8a5a00}
+html body .oc-foot{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+html body .oc-pay{flex:none;display:flex;align-items:center;min-height:42px;font-size:13px;padding:6px 14px;border-radius:0;background:#fdf0d8;color:#8a5a00}
 html body .oc-pay.is-paid{background:#e2f5e9;color:#176b37}
 html body .wrap .oc-doc{margin-left:auto;padding:10px 16px;border-radius:999px;background:#ff624c;color:#fff;font-size:13px}
 /* mode sombre : segments restants et texte d'état lisibles */
@@ -47,3 +47,9 @@ html body .oc .oc-envoi{display:flex;align-items:center;justify-content:center;m
 html body .oc .oc-fichier:focus-visible+.oc-envoi{outline:2px solid #1e1b18;outline-offset:2px}
 html body .oc .oc-envoi.is-busy{opacity:.55;cursor:default}
 html body .oc .oc-nums{margin-top:8px}
+/* État de la facture et bouton : même ligne, même hauteur, angles droits. */
+html body .oc-foot{align-items:stretch}
+html body .wrap .oc-foot .oc-doc{display:flex;align-items:center;justify-content:center;min-height:42px;white-space:nowrap}
+@media (max-width:374px){html body .wrap .oc-foot .oc-doc{padding:8px 10px;font-size:11.5px;letter-spacing:.02em!important}html body .oc-foot .oc-pay{padding:6px 10px}}
+html.ns-dark body.ns-suivi .oc .oc-pay:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){background:#3a2c0c!important;color:#ffc766!important}
+html.ns-dark body.ns-suivi .oc .oc-pay.is-paid:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){background:#17382a!important;color:#6fdcae!important}

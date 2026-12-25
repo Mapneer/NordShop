@@ -2088,7 +2088,19 @@ const TRACK_FIELDS = {
   deliveringAt: 'fldUV3kBxrdSGZ2Tg', // « En livraison le »
   deliveredAt: 'fldyadszRydOECApz'   // « Livrée le »
 };
-const DELIVERY_FEE_STATE_NAME = 'Statut paiement frais'; // LIVRAISONS : À vérifier / Confirmé / Échoué
+// LIVRAISONS lues par le suivi : « Statut paiement frais », « N° facture », « Fiche de livraison (PDF) », « Commande liée ».
+const TRACK_DELIVERY = { feeState: 'fldhgT90bzVRK7r33', invoiceNo: 'fldLVh2CbQtLBjxis', slip: 'fldTrxGcEYEVGuDXz', orders: 'fldk7z0Un6qxv8b3D' };
+const TRACK_ORDER_DUE = 'flddQqHedAOSLxe1R'; // COMMANDES « Reste à encaisser (FCFA) »
+// Toutes les fiches en un seul appel : Airtable n'accepte que 5 demandes par seconde.
+async function readDeliveries(ids) {
+  const found = new Map();
+  try {
+    for (let i = 0; i < ids.length; i += 50) {
+      for (const record of await listAirtableRecords(TABLES.deliveries, `OR(${ids.slice(i, i + 50).map(id => `RECORD_ID()='${escapeFormula(id)}'`).join(',')})`)) found.set(record.id, record);
+    }
+  } catch (error) { console.warn('[SUIVI COMMANDES] Fiches de livraison indisponibles :', error.message); }
+  return found;
+}
 const STAGE_RANK = ['en attente de confirmation', 'paiement confirmé', 'en préparation', 'en cours de livraison', 'livrée'];
 function stageRankOf(o) {
   const k = STAGE_RANK.indexOf(String(o?.stage || '').trim().toLowerCase());
@@ -2131,22 +2143,20 @@ async function trackByPhone(phoneDigits, name) {
     .sort((a, b) => String(b.fields?.[F.orderDate] || '').localeCompare(String(a.fields?.[F.orderDate] || '')))
     .slice(0, 5);
   if (!found.length) return json(404, { ok: false, error: 'Aucune commande trouvée avec ce nom et ce numéro.' });
-  const orders = await Promise.all(found.map(async order => {
+  const deliveryOf = order => (order.fields?.[ORDER_DELIVERIES_FIELD] || [])[0];
+  const deliveries = await readDeliveries([...new Set(found.map(deliveryOf).filter(Boolean))]);
+  const states = found.map(order => {
+    const status = statusForOrder(order.fields || {});
+    const known = asTextList(deliveries.get(deliveryOf(order))?.fields?.[TRACK_DELIVERY.feeState])[0];
+    return { ...status, feeState: known || status.feeState, deliveryFee: Number(order.fields?.[F.deliveryFee]) || 0 };
+  });
+  await addProofState(found, states);
+  const orders = found.map((order, i) => {
     const fields = order.fields || {};
-    const status = statusForOrder(fields);
-    const deliveryId = (fields[ORDER_DELIVERIES_FIELD] || [])[0];
-    if (deliveryId) {
-      try {
-        const delivery = await airtable(`${TABLES.deliveries}/${deliveryId}`, 'GET');
-        status.feeState = asTextList(delivery.fields?.[DELIVERY_FEE_STATE_NAME])[0] || status.feeState;
-      } catch (_) { /* frais inconnus : l'étape de la commande suffit */ }
-    }
+    const { proofRetry, deliveryFee, ...status } = states[i];   // seul l'état est repris : le droit d'envoyer une capture demande la référence
     const total = Number(fields['fldQMSCCYI4ThiAtl']);
-    const proof = { deliveryFee: Number(fields[F.deliveryFee]) || 0, feeState: status.feeState };
-    await addProofState([order], [proof]);   // seul l'état est repris : le droit d'envoyer une capture demande la référence
-    status.feeState = proof.feeState;
     return { reference: clean(fields[F.orderReference], 60).replace(/[^-]+$/, '••••'), date: fields[F.orderDate] || order.createdTime || null, ...status, total: Number.isFinite(total) ? total : null };
-  }));
+  });
   return json(200, { ok: true, limited: true, orders });
 }
 
@@ -2244,26 +2254,31 @@ async function handleTrack(body) {
         if (!byDelivery.has(did)) byDelivery.set(did, []);
         byDelivery.get(did).push(i);
       });
+      const deliveries = await readDeliveries([...byDelivery.keys()]);
       await Promise.all([...byDelivery.entries()].map(async ([did, idxs]) => {
-        let invoiceNo = '', fiche = false, feeState = '';
-        try {
-          const rec = await airtable(`${TABLES.deliveries}/${did}`, 'GET');
-          feeState = asTextList(rec.fields?.[DELIVERY_FEE_STATE_NAME])[0] || '';
-          invoiceNo = String(rec.fields?.['N° facture'] || '').trim();
-          fiche = Array.isArray(rec.fields?.['Fiche de livraison (PDF)']) && rec.fields['Fiche de livraison (PDF)'].length > 0;
-        } catch (_) { /* documents indisponibles : le suivi reste affiché */ }
+        const rec = deliveries.get(did); // null : documents indisponibles, le suivi reste affiché
+        const feeState = asTextList(rec?.fields?.[TRACK_DELIVERY.feeState])[0] || '';
+        const invoiceNo = String(rec?.fields?.[TRACK_DELIVERY.invoiceNo] || '').trim();
+        const fiche = (rec?.fields?.[TRACK_DELIVERY.slip] || []).length > 0;
         const anchorId = orders[idxs[0]].id;
         const link = type => `/api/documents?type=${type}&order=${anchorId}&sig=${sign(type, anchorId)}`;
         const documents = {};
         if (invoiceNo) documents.invoice = { url: link('facture'), number: invoiceNo };
         if (fiche) documents.deliverySheet = { url: link('fiche') };
-        // Statut live de la facture : calculé sur le solde réel Airtable de toute la livraison.
+        // Statut de la facture : solde réel de toutes les commandes de la livraison, déjà lues plus haut. Si l'une manque
+        // (livraison partagée avec un autre client), on relit la livraison complète.
         let invoicePaymentStatus = '';
-        try {
-          const paymentInfo = await require('./documents').getInvoicePaymentStatus(anchorId);
-          invoicePaymentStatus = paymentInfo.invoicePaymentStatus || '';
-        } catch (paymentError) {
-          console.warn('[SUIVI COMMANDES] Statut facture indisponible :', paymentError.message);
+        const known = new Set(idxs.map(i => orders[i].id));
+        const due = idxs.map(i => orders[i].fields?.[TRACK_ORDER_DUE]);
+        if ((rec?.fields?.[TRACK_DELIVERY.orders] || []).every(id => known.has(id)) && due.every(value => Number.isFinite(value))) {
+          invoicePaymentStatus = due.reduce((sum, value) => sum + Math.max(0, value), 0) <= 0 ? 'Payé' : 'À régler';
+        } else {
+          try {
+            const paymentInfo = await require('./documents').getInvoicePaymentStatus(anchorId);
+            invoicePaymentStatus = paymentInfo.invoicePaymentStatus || '';
+          } catch (paymentError) {
+            console.warn('[SUIVI COMMANDES] Statut facture indisponible :', paymentError.message);
+          }
         }
         idxs.forEach(i => {
           resultOrders[i].documents = documents;
