@@ -6,8 +6,8 @@
   var CFG = {
     adresse: 'Garoua, Cameroun', telephone: '+237 6XX XX XX XX',
     facebook: '', twitter: '', instagram: '',
-    heroTitre: 'Beauté et maison à Garoua, à petits prix.',
-    heroTexte: 'Livraison disponible. Commandez en ligne, en quelques minutes.',
+    heroTitre: 'Vos essentiels du quotidien, à petits prix.',
+    heroTexte: 'Livraison à Garoua en 24 à 48 h. Commandez en ligne, en quelques minutes.',
     heroImage: '' /* ex. '/img/hero.jpg' ; vide = photos de vos produits */
   };
   var wa = String((B.payment && B.payment.whatsapp) || '').replace(/\D/g, ''); // vide = boutons WhatsApp masqués
