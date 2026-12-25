@@ -55,6 +55,8 @@ fetch('/api/catalogue',{headers:{Accept:'application/json'}})
  const revs=Array.isArray(p.reviews)?p.reviews.slice(0,6):[];
  const reviewsHtml=!revs.length?'':`<section class="reviews"><h2>Ce que disent nos clients</h2><div class="reviews-grid">${revs.map(r=>`<figure class="review"><div class="stars" aria-hidden="true">★★★★★</div><blockquote>“${esc(r.text)}”</blockquote><figcaption>${esc(r.who||'')}</figcaption></figure>`).join('')}</div></section>`;
  const related=items.filter(x=>x.id!==p.id).sort((a,b)=>(b.category===p.category)-(a.category===p.category)).slice(0,10);
+ // Un lot plus cher que ses articles achetés séparément (vente flash en cours) n'est pas proposé.
+ const lotUtile=o=>{const v=o.products.reduce((s,n)=>s+(Number((items.find(x=>x.name===n)||{}).price)||0)*(Number(o.qty)>0?Math.floor(o.qty):1),0);return !(Number(o.price)>0)||Number(o.price)<v};
  root.innerHTML=`
  <div class="crumb"><a href="/">Accueil</a> › <a href="/?cat=${encodeURIComponent(String(p.category||'').toLowerCase())}">${esc(p.category||'Boutique')}</a> › ${esc(p.name)}</div>
  <article class="product-layout">
@@ -63,7 +65,7 @@ fetch('/api/catalogue',{headers:{Accept:'application/json'}})
    <div class="eyebrow">${esc(p.category||'Boutique')}${p.isNew?' · Nouveau':''}</div>
    <h1 class="product-title">${esc(p.name)}</h1>
    ${p.sku?`<div class="sku">Référence : ${esc(p.sku)}</div>`:''}
-   <div class="price-row"><span class="price">${money(p.price)}</span><span class="price-label">Prix affiché en FCFA</span></div>${window.nsOffers.promoHtml(p)}${(d.offers||[]).filter(o=>o.type==='lot'&&o.products.includes(p.name)&&window.nsOffers.live(o)).map(o=>{const others=o.products.filter(n=>n!==p.name);return `<button type="button" class="pd-lot" data-lot-names="${esc(JSON.stringify(o.products))}" data-lot-qty="${Number(o.qty)>0?Math.floor(o.qty):1}"><b>Offre lot : ${Number(o.price)>0?money(o.price):esc(o.name)}</b>${others.length?`<span>avec ${others.map(esc).join(' + ')}</span>`:''}<u>Ajouter le lot</u></button>`}).join('')}
+   <div class="price-row"><span class="price">${money(p.price)}</span><span class="price-label">Prix affiché en FCFA</span></div>${window.nsOffers.promoHtml(p)}${(d.offers||[]).filter(o=>o.type==='lot'&&o.products.includes(p.name)&&window.nsOffers.live(o)&&lotUtile(o)).map(o=>{const others=o.products.filter(n=>n!==p.name);return `<button type="button" class="pd-lot" data-lot-names="${esc(JSON.stringify(o.products))}" data-lot-qty="${Number(o.qty)>0?Math.floor(o.qty):1}"><b>Offre lot : ${Number(o.price)>0?money(o.price):esc(o.name)}</b>${others.length?`<span>avec ${others.map(esc).join(' + ')}</span>`:''}<u>Ajouter le lot</u></button>`}).join('')}
    <div class="stock ${Number(p.stock)<=0?'stock-out':(Number(p.stock)<=3?'stock-low':'')}"><span class="stock-dot"></span>${Number(p.stock)<=0?'Rupture de stock':(Number(p.stock)<=3?'Stock limité':'En stock')}</div>
    <section class="pd" aria-labelledby="pd-title"><h2 id="pd-title">Description</h2><div class="pd-body" id="pd-body">${descHtml(p.description)}</div><button type="button" class="pd-more" id="pd-more" aria-expanded="false" aria-controls="pd-body" hidden>Lire la suite</button></section>
       <div class="details-note">Disponibilité et livraison sont confirmées à la commande. <a href="/livraison-retours">Livraison et retours</a></div>

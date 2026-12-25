@@ -156,6 +156,7 @@ async function runNegociation(req, res, next) {
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.get('/api/products', runFunction);
 app.get('/api/catalogue', runFunction);
+app.get('/api/apercu-offres', runFunction); // offres préparées, visibles seulement avec la clé d'aperçu
 app.get('/api/negociation', runNegociation);
 app.post('/api/negociation', runNegociation);
 app.post('/api/negociation-admin', runNegociation);

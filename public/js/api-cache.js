@@ -44,7 +44,7 @@
     try {
       var d = JSON.parse(body);
       (d.products || []).forEach(function (p) {
-        if (p.offerEnd && Date.parse(p.offerEnd) <= Date.now()) { p.price = p.oldPrice; delete p.oldPrice; delete p.offerEnd; }
+        if (p.offerEnd && Date.parse(p.offerEnd) <= Date.now()) { p.price = p.oldPrice; if (p.stockAfter) p.stock = p.stockAfter; delete p.oldPrice; delete p.offerEnd; delete p.deal; delete p.dealLeft; }
       });
       return JSON.stringify(d);
     } catch (e) { return body; }

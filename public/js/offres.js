@@ -111,18 +111,38 @@
     return 'Jusqu’au ' + new Date(end).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
   }
   // Ancien prix barré, pourcentage et échéance ; chaîne vide si le produit n'est pas en promo.
+  // Compte à rebours en direct (Black Friday, vente flash) : le texte de [data-ns-fin] est mis à jour chaque seconde.
+  function clock(end) {
+    var s = Math.floor((Date.parse(end) - Date.now()) / 1000);
+    if (!(s > 0)) return '';
+    function two(n) { return ('0' + n).slice(-2); }
+    var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600);
+    return (d ? d + ' j ' : '') + two(h) + ' h ' + two(Math.floor(s % 3600 / 60)) + ' min ' + two(s % 60) + ' s';
+  }
+  var DEALS = { bf: 'Black Friday', flash: 'Vente flash' };
   function promoHtml(p) {
     if (!p || !(Number(p.oldPrice) > Number(p.price))) return '';
     var end = p.offerEnd ? endText(p.offerEnd) : '';
+    if (p.deal && end) end = '<b data-ns-fin="' + p.offerEnd + '">' + clock(p.offerEnd) + '</b>';
+    if (p.deal) end = DEALS[p.deal] + (end ? ' : ' + end : '');
     return '<div class="of-line"><s>' + money(p.oldPrice) + '</s><em>-' + Math.round((1 - p.price / p.oldPrice) * 100) + '%</em>' + (end ? '<span>' + end + '</span>' : '') + '</div>';
   }
   if (typeof document !== 'undefined') {
     var st = document.createElement('style');
     st.textContent = '.of-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;font-size:12px;line-height:1.4}' +
       '.of-line s{opacity:.6}.of-line em{font-style:normal;font-weight:700;background:#ff624c;color:#fff;border-radius:999px;padding:1px 8px}' +
-      '.of-row{display:flex;justify-content:space-between;gap:10px}.of-line span{color:#c23d2a;font-weight:600}.of-win,.of-win *{color:#1F8A5B!important;font-weight:700}';
+      '.of-row{display:flex;justify-content:space-between;gap:10px}.of-line span{color:#c23d2a;font-weight:600}.of-line span b{font-weight:600;font-variant-numeric:tabular-nums}.of-win,.of-win *{color:#1F8A5B!important;font-weight:700}';
     document.head.appendChild(st);
+    setInterval(function () {
+      var over = false;
+      document.querySelectorAll('[data-ns-fin]').forEach(function (el) {
+        var t = clock(el.getAttribute('data-ns-fin'));
+        if (!t) { over = true; el.removeAttribute('data-ns-fin'); }
+        el.textContent = t || 'terminé';
+      });
+      if (over) window.dispatchEvent(new Event('ns-offre-finie'));
+    }, 1000);
   }
 
-  return { live: live, promo: promo, compute: compute, delivery: delivery, endText: endText, promoHtml: promoHtml };
+  return { live: live, promo: promo, compute: compute, delivery: delivery, endText: endText, promoHtml: promoHtml, clock: clock, DEALS: DEALS };
 });

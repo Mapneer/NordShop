@@ -13,6 +13,7 @@
   var wa = String((B.payment && B.payment.whatsapp) || '').replace(/\D/g, ''); // vide = boutons WhatsApp masqués
   var waUrl = 'https://wa.me/' + wa + '?text=' + encodeURIComponent('Bonjour, je voudrais commander.');
   var P = [], cat = 'all', q = '', low = false, view = '', O = [];
+  var APERCU = new URLSearchParams(location.search).get('apercu') || '';
   function inOffer(p) { return Number(p.oldPrice) > Number(p.price) || O.some(function (o) { return o.type === 'lot' && window.nsOffers.live(o) && o.products.indexOf(p.name) > -1; }); }
   function hasOffers() { return P.some(inOffer); }
 
@@ -47,6 +48,7 @@
       '<button type="button" class="es-act ux-gear" data-theme-toggle aria-label="Mode sombre"></button></header>' +
       '<nav class="ux-chips es-wrap" aria-label="Rayons"></nav>' +
       '<section class="es-hero es-wrap"><div><h1>' + CFG.heroTitre + '</h1><p>' + esc(CFG.heroTexte) + '</p></div><div class="es-art"></div></section>' +
+      '<section class="ns-bf es-wrap" id="ns-bf" hidden></section>' +
       '<section class="es-offres es-wrap" id="es-offres" hidden></section>' +
       '<ul class="es-feats es-wrap">' + feats.map(function (f) { return '<li>' + ico(f[0]) + '<p><b>' + f[1] + '</b>' + f[2] + '</p></li>'; }).join('') + '</ul>' +
       '<section class="es-wrap"><div class="es-title"><h2>Produits à la une</h2><a class="es-btn es-more" href="#boutique">Voir tout ⟶</a></div><div class="es-grid es-feat" id="es-feat"></div></section>' +
@@ -115,7 +117,7 @@
 
   function card(p) {
     var stock = Number(p.stock), href = p.slug ? '/produit/' + encodeURIComponent(p.slug) : '';
-    var badge = stock <= 0 ? 'Rupture' : lotOf(p) || Number(p.oldPrice) > Number(p.price) ? 'Offre' : stock <= 3 ? 'Stock limité' : '';
+    var badge = stock <= 0 ? 'Rupture' : p.deal ? window.nsOffers.DEALS[p.deal] : lotOf(p) || Number(p.oldPrice) > Number(p.price) ? 'Offre' : stock <= 3 ? 'Stock limité' : '';
     var img = p.imageUrl ? '<img src="' + esc(p.imageUrl) + '" alt="' + esc(p.name) + '" loading="lazy">' : '<span class="es-noimg">Image à venir</span>';
     return '<article class="cs-pcard es-card" data-product-name="' + esc(norm(p.name)) + '">' + (badge ? '<span class="es-badge">' + badge + '</span>' : '') +
       (href ? '<a class="es-img" href="' + href + '">' + img + '</a>' : '<div class="es-img">' + img + '</div>') +
@@ -133,6 +135,31 @@
     $('#es-all').innerHTML = list.map(card).join('') || none;
     $('#es-h').textContent = low ? (hasOffers() ? 'Offres en cours' : 'Offres limitées') : view === 'best' ? 'Meilleures ventes' : view === 'new' ? 'Nouveautés' : cat !== 'all' ? cat : 'Tous les produits';
     $('#es-cat-label').textContent = cat === 'all' ? 'Toutes les catégories' : cat;
+  }
+  // Black Friday et ventes flash : section sombre juste sous le bandeau d'accueil.
+  function deals(kind) { return P.filter(function (p) { return p.deal === kind && Number(p.stock) > 0; }).sort(function (a, b) { return b.price / b.oldPrice < a.price / a.oldPrice ? 1 : -1; }); }
+  function blackFriday() {
+    var box = $('#ns-bf'); if (!box) return;
+    function pct(p) { return Math.round((1 - p.price / p.oldPrice) * 100); }
+    function tile(p) {
+      var href = p.slug ? '/produit/' + encodeURIComponent(p.slug) : '#boutique';
+      return '<article class="bf-card"><a class="bf-img" href="' + href + '">' + (p.imageUrl ? '<img src="' + esc(p.imageUrl) + '" alt="' + esc(p.name) + '">' : '') + '<em>-' + pct(p) + '%</em></a>' +
+        '<a class="bf-name" href="' + href + '">' + esc(p.name) + '</a><p class="bf-price"><strong>' + money(p.price) + '</strong><s>' + money(p.oldPrice) + '</s></p>' +
+        '<small>' + (p.dealLeft ? (p.dealLeft > 10 ? 'Quantité limitée' : p.dealLeft > 1 ? 'Plus que ' + p.dealLeft + ' à ce prix' : 'Dernier à ce prix') : '') + (p.deal === 'flash' ? (p.dealLeft ? ' · ' : '') + '1 par commande' : '') + '</small>' +
+        '<button type="button" data-add="' + esc(p.name) + '"><span>Ajouter au panier</span></button></article>';
+    }
+    function fin(list) {   // l'échéance la plus proche
+      var e = list.map(function (p) { return p.offerEnd; }).filter(Boolean).sort()[0];
+      return e ? '<p class="bf-fin">Se termine dans <b data-ns-fin="' + esc(e) + '">' + window.nsOffers.clock(e) + '</b></p>' : '';
+    }
+    function part(cls, title, list) {
+      if (!list.length) return '';
+      var max = Math.max.apply(null, list.map(pct));
+      return '<div class="' + cls + '"><header><h2>' + title + '</h2><span>' + (list.length > 1 ? 'Jusqu’à ' : '') + '-' + max + '%</span>' + fin(list) + '</header><div class="bf-list">' + list.map(tile).join('') + '</div></div>';
+    }
+    var html = part('bf-flash', 'Vente flash', deals('flash')) + part('bf-main', 'Black Friday', deals('bf'));
+    box.hidden = !html;
+    box.innerHTML = html ? (APERCU ? '<p class="bf-apercu">Aperçu : les offres non activées ne sont visibles que par ce lien.</p>' : '') + html : '';
   }
   var offresOuvertes = false;
   // Les offres en cours, juste après le carrousel : lots, prix réduits, livraison offerte.
@@ -155,7 +182,7 @@
       if (ok && price < value) rows.push(row('es-of-lot', pics, esc(o.name), price, value, o.end, '<button type="button" data-lot="' + esc(o.id) + '">Ajouter le lot</button>', o.offerRank));
     });
     P.forEach(function (p) {
-      if (!(Number(p.oldPrice) > Number(p.price)) || Number(p.stock) <= 0) return;
+      if (p.deal || !(Number(p.oldPrice) > Number(p.price)) || Number(p.stock) <= 0) return;   // Black Friday et ventes flash : section à part
       var href = p.slug ? '/produit/' + encodeURIComponent(p.slug) : '';
       rows.push(row('', href ? '<a href="' + href + '">' + pic(p) + '</a>' : pic(p), href ? '<a href="' + href + '">' + esc(p.name) + '</a>' : esc(p.name), p.price, p.oldPrice, p.offerEnd,
         '<button type="button" data-add="' + esc(p.name) + '"><span>Ajouter au panier</span></button>', p.offerRank));
@@ -199,12 +226,14 @@
     var cats = []; P.forEach(function (p) { if (p.category && cats.indexOf(p.category) < 0) cats.push(p.category); });
     var on = view || (low ? 'low' : cat);
     var list = [['data-cat', 'all', 'Tout']].concat(cats.map(function (c) { return ['data-cat', c, c]; }));
+    if (deals('bf').length) list.splice(1, 0, ['data-go', 'bf', 'Black Friday']);
+    else if (deals('flash').length) list.splice(1, 0, ['data-go', 'bf', 'Vente flash']);
     if (hasOffers()) list.push(['data-go', 'low', 'Offres']);
     list.push(['data-go', 'new', 'Nouveautés'], ['data-go', 'best', 'Meilleures ventes']);
     $('.ux-chips').innerHTML = list.map(function (x) { return '<button type="button" ' + x[0] + '="' + esc(x[1]) + '" aria-pressed="' + (on === x[1]) + '">' + esc(x[2]) + '</button>'; }).join('') + '<a href="/blog">Blog</a><a href="#contact">Contact</a>';
     var side = $('.es-side');
     if (side) side.innerHTML = '<h3>Rayons</h3>' + [['all', 'Tous les produits', P.length]].concat(cats.map(function (c) { return [c, c, P.filter(function (p) { return p.category === c; }).length]; })).map(function (x) { return '<button type="button" data-cat="' + esc(x[0]) + '" aria-pressed="' + (on === x[0]) + '"><span>' + esc(x[1]) + '</span><small>' + x[2] + '</small></button>'; }).join('') +
-      '<h3>Sélections</h3>' + (hasOffers() ? [['low', 'Offres']] : []).concat([['new', 'Nouveautés'], ['best', 'Meilleures ventes']]).map(function (x) { return '<button type="button" data-go="' + x[0] + '" aria-pressed="' + (on === x[0]) + '"><span>' + x[1] + '</span></button>'; }).join('');
+      '<h3>Sélections</h3>' + (deals('bf').length ? [['bf', 'Black Friday']] : deals('flash').length ? [['bf', 'Vente flash']] : []).concat(hasOffers() ? [['low', 'Offres']] : []).concat([['new', 'Nouveautés'], ['best', 'Meilleures ventes']]).map(function (x) { return '<button type="button" data-go="' + x[0] + '" aria-pressed="' + (on === x[0]) + '"><span>' + x[1] + '</span></button>'; }).join('');
   }
   // La colonne fixe des rayons commence juste sous la ligne du menu, qu'on soit en haut de page ou non.
   function placeSide() {
@@ -231,6 +260,7 @@
     chips();
     hero();
     promoBox();
+    blackFriday();
     offres();
     fill(); total();
   }
@@ -256,6 +286,7 @@
     if (el.dataset.cat) choose(el.dataset.cat);
     if (el.dataset.go === 'cart') $('#cs-cart-launch').click();
     if (el.dataset.go === 'menu') { var m = $('#cs-menu-launch'); if (m) m.click(); }
+    if (el.dataset.go === 'bf') $('#ns-bf').scrollIntoView({ behavior: 'smooth' });
     if (el.dataset.go === 'low') { low = true; view = ''; cat = 'all'; goShop(); }
     if (el.dataset.go === 'best' || el.dataset.go === 'new') { view = el.dataset.go; low = false; cat = 'all'; q = ''; $('.es-search input').value = ''; goShop(); }
     if (el.classList.contains('es-ar')) el.parentNode.querySelector('.es-track').scrollBy({ left: el.classList.contains('es-next') ? 420 : -420, behavior: 'smooth' });
@@ -265,10 +296,19 @@
       else navigator.clipboard.writeText(url).then(function () { toast('Lien copié'); }, function () { toast(url); });
     }
   });
+  // Aperçu du gérant : rien ne part au panier, les prix préparés ne sont pas encore valables.
+  if (APERCU) document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('[data-add],[data-lot],.bf-card a,.es-img,.cs-pcard-name a')) return;
+    e.preventDefault(); e.stopImmediatePropagation(); toast('Aperçu : la commande est désactivée ici.');
+  }, true);
+  // Une offre vient de se terminer : la boutique reprend les prix du moment.
+  window.addEventListener('ns-offre-finie', function () {
+    if (!APERCU) setTimeout(function () { load('/api/catalogue', 'reload').then(function (d) { O = d.offers || []; P = (d.products || []).filter(function (p) { return p && p.name; }); render(); }, function () {}); }, 1500);
+  });
   window.addEventListener('cs-cat', function (e) { choose(e.detail); });
 
   function hideBoot() { var b = $('#cs-boot'); if (b) { b.classList.add('cs-boot-hide'); setTimeout(function () { b.remove(); }, 600); } }
-  function load(url) { return fetch(url, { headers: { Accept: 'application/json' } }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+  function load(url, mode) { return fetch(url, { cache: mode || 'default', headers: { Accept: 'application/json' } }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
 
   // Liens venant des autres pages : /?cat=maison, /?go=boutique, /?go=contact
   function arrivee() {
@@ -289,7 +329,7 @@
     var c = document.getElementById('cs-float-count'); if (c) new MutationObserver(total).observe(c, { childList: true, characterData: true, subtree: true });
     total();
   });
-  load('/api/catalogue').catch(function () { return load('/api/products'); })
+  (APERCU ? load('/api/apercu-offres?cle=' + encodeURIComponent(APERCU)).catch(function () { APERCU = ''; return load('/api/catalogue'); }) : load('/api/catalogue')).catch(function () { return load('/api/products'); })
     .then(function (d) { O = d.offers || []; P = (d.products || []).filter(function (p) { return p && p.name; }); })
     .catch(function () { toast('Catalogue indisponible, réessayez.'); })
     .then(function () { render(); hideBoot(); arrivee(); });

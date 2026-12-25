@@ -4,7 +4,7 @@
 // Les livraisons sont gérées par le bot Livraison (bots/NordShop_Livraison/bot-livraison.js).
 const ENABLE_EXTRA_SLASH_COMMANDS = true;
 
-const { randomUUID, createHmac, timingSafeEqual } = require('crypto');
+const { randomUUID, createHash, createHmac, timingSafeEqual } = require('crypto');
 const negociation = require('../../lib/negociation'); // prix négociés : vérification d'un code d'offre à la commande
 const offers = require('../../public/js/offres.js');
 const AIRTABLE_API = 'https://api.airtable.com/v0';
@@ -315,19 +315,31 @@ async function getBestSellers() {
 const OF = {
   name: 'fldT9fDzNLtbebAGy', type: 'fldWETDaKaV2ZsuFr', products: 'fld8FNS1a3AHtFj9i', price: 'fld0cFa7vfJg0KA42',
   pct: 'flddjwSlseaGSOPku', qty: 'fld6Rovk6qp4cbrfs', min: 'fld0ueLOc3vHjUMyU', start: 'fld6FGbkshjcUhDOj',
-  end: 'fldQ2ynRAYCEgC2xw', active: 'fldDcEuaOy6gPdzx9'
+  end: 'fldQ2ynRAYCEgC2xw', active: 'fldDcEuaOy6gPdzx9', limit: 'fldfEbduhZV7OAMmj', sold: 'fldlVzcyvoaYKYdRd', underFloor: 'fldfIlbisS9JVO4UO'
 };
-const OFFER_TYPES = { 'Prix promo': 'promo', 'Lot': 'lot', 'Livraison offerte': 'delivery' };
+const PRODUCT_FLOOR = 'fldFGrcI957USvTWI'; // Prix plancher (FCFA) : reste sur le serveur
+const OFFER_TYPES = { 'Prix promo': 'promo', 'Lot': 'lot', 'Livraison offerte': 'delivery', 'Black Friday': 'promo', 'Vente flash': 'promo' };
+const OFFER_DEALS = { 'Black Friday': 'bf', 'Vente flash': 'flash' };
+// Lien d'aperçu réservé au gérant : seule l'empreinte de la clé est dans le code.
+const PREVIEW_HASH = 'be54b91d89fca487d045b1a42ec7052863f3c2f505f67197b18a94aba652b175';
+const isPreviewKey = key => Boolean(key) && timingSafeEqual(createHash('sha256').update(String(key)).digest(), Buffer.from(PREVIEW_HASH, 'hex'));
+const offerPending = new Map(); // unités à prix limité prises par des commandes en cours d'enregistrement
 
 // Offres cochées « Active ? » et dans leurs dates. La clé des produits est l'identifiant Airtable.
-async function getOffers() {
+// preview : ajoute les offres Black Friday / Vente flash non cochées, sans tenir compte du plancher ni de la date de début.
+async function getOffers(preview = false) {
   const query = new URLSearchParams({ pageSize: '100', returnFieldsByFieldId: 'true' });
   const page = await airtable(`${TABLES.offers}?${query}`, 'GET');
-  return (page.records || []).map(record => {
+  const list = (page.records || []).map(record => {
     const f = record.fields || {};
+    const limit = Number(f[OF.limit]) || 0;
     return {
       id: record.id,
       name: clean(f[OF.name], 120),
+      deal: OFFER_DEALS[selectName(f[OF.type])] || '',
+      pendingSeen: offerPending.get(record.id) || 0,
+      left: limit > 0 ? Math.max(0, limit - (Number(f[OF.sold]) || 0) - (offerPending.get(record.id) || 0)) : null,
+      underFloor: f[OF.underFloor] === true,
       type: OFFER_TYPES[selectName(f[OF.type])],
       active: f[OF.active] === true,
       products: (Array.isArray(f[OF.products]) ? f[OF.products] : []).map(p => (typeof p === 'string' ? p : p.id)),
@@ -338,7 +350,30 @@ async function getOffers() {
       start: f[OF.start] || '',
       end: f[OF.end] || ''
     };
-  }).filter(offer => offer.active && offer.type && offers.live(offer));
+  }).filter(offer => offer.type && (preview && offer.deal
+    ? offers.live({ end: offer.end })
+    : offer.active && offers.live(offer) && offer.left !== 0));
+  if (preview || !list.some(offer => offer.deal)) return list;
+  // RÈGLE : une offre Black Friday ou flash ne descend sous le « Prix plancher » que si la case prévue est cochée.
+  // Produit sans plancher : l'offre attend aussi cette case.
+  const products = new Map((await getProducts()).map(r => [r.id, r.fields || {}]));
+  return list.map(offer => (!offer.deal || offer.underFloor ? offer : {
+    ...offer,
+    products: offer.products.filter(id => {
+      const f = products.get(id) || {}, price = Number(f[F.productSalePrice]), floor = Number(f[PRODUCT_FLOOR]);
+      return floor > 0 && offers.promo(id, price, [offer]).price >= floor;
+    })
+  })).filter(offer => !offer.deal || offer.products.length);
+}
+// Compte les unités vendues d'une offre limitée. Les mises à jour passent une par une et relisent la valeur à jour.
+let offerCounter = Promise.resolve();
+function countOfferSale(id, quantity) {
+  const job = offerCounter.then(async () => {
+    const record = await airtableRaw(`${TABLES.offers}/${id}?returnFieldsByFieldId=true`, 'GET');
+    await airtable(`${TABLES.offers}/${id}`, 'PATCH', { fields: { [OF.sold]: (Number(record.fields?.[OF.sold]) || 0) + quantity } });
+  });
+  offerCounter = job.catch(() => {});
+  return job;
 }
 // Pour l'affichage seulement : si la table des offres est illisible, la boutique reste ouverte au prix normal.
 async function getOffersSafe() {
@@ -347,7 +382,12 @@ async function getOffersSafe() {
 function withPromo(product, list) {
   const best = offers.promo(product.id, product.price, list);
   if (!best.offer) return product;
-  return { ...product, price: best.price, oldPrice: product.price, offerEnd: best.offer.end || null };
+  const { deal, left } = best.offer;
+  const shown = { ...product, price: best.price, oldPrice: product.price, offerEnd: best.offer.end || null };
+  if (!deal) return shown;
+  // Vente flash : une unité par commande. Offre limitée : pas plus que ce qui reste à ce prix.
+  const stock = Math.min(product.stock, left === null ? Infinity : left, deal === 'flash' ? 1 : Infinity);
+  return { ...shown, deal, stock, stockAfter: product.stock, ...(left === null ? {} : { dealLeft: Math.min(left, product.stock) }) };
 }
 // Lots et livraison offerte envoyés au navigateur, avec les noms des produits (tous doivent être en vente pour un lot).
 function publicOffers(list, products) {
@@ -2236,7 +2276,7 @@ exports.commercial = {
 exports.handler = async event => {
   const method = String(event.httpMethod || 'GET').toUpperCase();
   const isProducts = (event.path || '').endsWith('/api/products') || event.queryStringParameters?.resource === 'products';
-  const isCatalogue = (event.path || '').endsWith('/api/catalogue') || event.queryStringParameters?.resource === 'catalogue';
+  const isCatalogue = (event.path || '').endsWith('/api/catalogue') || (event.path || '').endsWith('/api/apercu-offres') || event.queryStringParameters?.resource === 'catalogue';
   const isSearch = (event.path || '').endsWith('/api/search') || event.queryStringParameters?.resource === 'search';
   const isProof = (event.path || '').endsWith('/api/payment-proof') || event.queryStringParameters?.resource === 'payment-proof';
   const isTelegram = (event.path || '').endsWith('/api/telegram') || event.queryStringParameters?.resource === 'telegram';
@@ -2311,6 +2351,8 @@ exports.handler = async event => {
   }
 
   if (isCatalogue && method === 'GET') {
+    const preview = (event.path || '').endsWith('/api/apercu-offres');
+    if (preview && !isPreviewKey(event.queryStringParameters?.cle)) return json(404, { error: 'Page introuvable.' });
     try {
       const records = await getProducts();
       const slugCounts = new Map();
@@ -2342,7 +2384,7 @@ exports.handler = async event => {
           product.name && Number.isFinite(product.price) && product.price > 0 &&
           Number.isFinite(product.stock) && product.stock > 0;
       });
-      const list = await getOffersSafe();
+      const list = preview ? await getOffers(true) : await getOffersSafe();
       const best = await getBestSellers();
       const recent = Date.now() - 30 * 864e5;
       const shown = published.map(p => ({ ...withPromo(p, list), isNew: p.added > recent, bestRank: best.indexOf(p.id) + 1 }));
@@ -2416,6 +2458,8 @@ exports.handler = async event => {
   const orderReference = makeReference();
   let orderId = null;
   const createdLineIds = [];
+  const taken = new Map(); // offre limitée -> unités de cette commande
+  let reserved = false;
   try {
     // Vérifier tous les produits et leurs stocks AVANT de créer un client ou une commande.
     const resolved = [];
@@ -2522,6 +2566,25 @@ exports.handler = async event => {
       return json(409, { error: "Les prix ou les offres ont changé depuis l'affichage de votre panier. Rechargez la page, vérifiez le total puis recommencez.", offersChanged: true });
     }
 
+    // Vente flash : une unité par commande. Offres limitées : réservées tout de suite, comptées après l'enregistrement.
+    if (!basketCheck) {
+      for (const item of totalsByProduct.values()) {
+        const used = offers.promo(item.id, item.price, activeOffers).offer;
+        if (!used || !used.deal) continue;
+        if (used.deal === 'flash' && item.quantity > 1) {
+          return json(409, { error: `Vente flash : une seule unité de « ${item.name} » par commande. Réduisez la quantité dans votre panier.` });
+        }
+        if (used.left === null) continue;
+        const wanted = item.quantity + (taken.get(used.id) || 0);
+        if (wanted > used.left - Math.max(0, (offerPending.get(used.id) || 0) - used.pendingSeen)) {
+          return json(409, { error: `« ${item.name} » : il ne reste plus assez d'articles à ce prix. Rechargez la page pour voir le prix actuel.`, offersChanged: true });
+        }
+        taken.set(used.id, wanted);
+      }
+      for (const [id, quantity] of taken) offerPending.set(id, (offerPending.get(id) || 0) + quantity);
+      reserved = true;
+    }
+
     // Rechercher le client par téléphone ; ne créer une fiche que si elle n'existe pas.
     const clientFormula = `{Téléphone}='${escapeFormula(phone)}'`;
     const clientQuery = new URLSearchParams({ maxRecords: '1', filterByFormula: clientFormula });
@@ -2591,6 +2654,11 @@ exports.handler = async event => {
       createdLineIds.push(...(batch.records || []).map(record => record.id));
     }
 
+    for (const [id, quantity] of taken) {
+      try { await countOfferSale(id, quantity); }
+      catch (error) { console.error('Vente à prix limité non comptée', orderReference, error.message); }
+    }
+
     // Relire les champs calculés : le site ne fixe et n'écrit aucun frais de livraison.
     let savedOrder;
     for (let attempt = 0; attempt < 4; attempt += 1) {
@@ -2635,5 +2703,7 @@ exports.handler = async event => {
       }
     }
     return json(502, { error: 'La commande n’a pas été enregistrée. Vérifiez la connexion avant de réessayer.' });
+  } finally {
+    if (reserved) for (const [id, quantity] of taken) offerPending.set(id, Math.max(0, (offerPending.get(id) || 0) - quantity));
   }
 };
