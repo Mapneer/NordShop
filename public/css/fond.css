@@ -383,48 +383,17 @@ html.ns-dark body #es#es .es-head .ux-gear .tg-lune:not(#a#b#c#d#e#f#g#h#i#j#k#l
 /* Mode sombre : prix des offres en corail clair. */
 html.ns-dark body :is(.of-card>b,.pd-lot>b,.es-of strong):not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o){color:#ff8a78!important}
 
-/* Black Friday et ventes flash : bloc sombre, comme le bandeau d'accueil. */
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){display:block;margin-top:24px;padding-top:0;padding-bottom:0;scroll-margin-top:160px}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n)[hidden]{display:none!important}
+/* Black Friday et ventes flash : même présentation que « Offres en cours ». */
+html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n){scroll-margin-top:160px}
+html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-fin{margin:0;font-size:12px;color:#c23d2a;white-space:nowrap}
+html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-fin b{font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
+html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .es-of-list+.es-title{margin-top:22px}
 html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-apercu{margin:0 0 10px;padding:10px 12px;border:1px dashed #c23d2a;color:#c23d2a;font-size:13px}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) :is(.bf-flash,.bf-main){padding:18px 14px 16px;background:#1e1b18;color:#fff}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-flash{background:#c23d2a}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-flash+.bf-main{margin-top:12px}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 14px;padding:0;background:none;border:0;position:static}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) h2{margin:0;font-size:22px;line-height:1.2;font-weight:600;color:#fff;text-transform:uppercase;letter-spacing:.05em}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) header span{padding:3px 9px;background:#ff624c;color:#fff;font-size:15px;font-weight:600}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-flash header span{background:#fff;color:#c23d2a}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-fin{flex-basis:100%;margin:0;font-size:13px;color:#fff}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-fin b{font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-flash .bf-list{grid-template-columns:1fr}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-card{display:flex;flex-direction:column;min-width:0;padding:8px;background:#faf7f2;color:#1e1b18}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-img{position:relative;display:block;aspect-ratio:1;background:#eae5de;overflow:hidden}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-img img{display:block;width:100%;height:100%;object-fit:cover}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-img em{position:absolute;left:0;top:0;padding:5px 9px;background:#ff624c;color:#fff;font-style:normal;font-weight:600;font-size:17px;line-height:1.2}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-name{margin-top:8px;min-height:2.7em;font-size:13px;line-height:1.35;color:inherit;text-decoration:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;margin:4px 0 0}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-price strong{font-size:18px;font-weight:600;color:#c23d2a}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-price s{font-size:12px;opacity:.6}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-card small{display:block;margin:2px 0 8px;font-size:11.5px;color:#6b625a}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-card small:empty{display:none}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-card button{width:100%;min-height:40px;margin-top:auto;padding:0 6px;border:1px solid #ff624c;border-radius:0;background:#ff624c;color:#fff;text-transform:uppercase;letter-spacing:.04em;font:400 11px Poppins,sans-serif;cursor:pointer}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-flash .bf-card{display:grid;grid-template-columns:118px minmax(0,1fr);column-gap:12px;grid-template-rows:auto auto auto 1fr}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-flash .bf-img{grid-row:1/5}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-flash .bf-name{min-height:0;margin-top:0;font-size:15px}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-flash .bf-price strong{font-size:24px}
-html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-flash .bf-card button{align-self:end}
-html.ns-dark body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-card{background:#26221e;color:#f3efea}
-html.ns-dark body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-price strong{color:#ff8a78}
-html.ns-dark body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-card small{color:#c9c2bb}
-html.ns-dark body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-main{border:1px solid #3a342e}
-@media (min-width:900px){
- html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) :is(.bf-flash,.bf-main){padding:24px}
- html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) h2{font-size:26px}
- html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-fin{flex-basis:auto;margin-left:auto}
- html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-list{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
- html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-flash .bf-list{grid-template-columns:repeat(2,minmax(0,1fr))}
- html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-flash .bf-card{grid-template-columns:160px minmax(0,1fr)}
-}
-html.ns-dark body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-flash header span{background:#faf7f2!important;color:#c23d2a!important}
+html.ns-dark body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-fin{color:#ff8a78}
 html body #es#es .es-hero:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .es-slide a b{color:#fff!important}
+/* Ventes flash : une seule rangée, à faire glisser. */
+html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .es-of-list.bf-rail.bf-rail{display:flex;overflow-x:auto;gap:10px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-rail::-webkit-scrollbar{display:none}
+html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-rail .es-of{flex:0 0 86%;box-sizing:border-box;scroll-snap-align:start}
+html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-rail .es-of:only-child{flex-basis:100%}
+@media (min-width:600px){html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-rail .es-of:is(*,:only-child){flex-basis:320px}}

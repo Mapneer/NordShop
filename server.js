@@ -172,6 +172,7 @@ async function loadProducts() {
 const home = (_req, res) => envoyer(res, seo.render('index.html', { ...seo.HOME, data: seo.STORE }));
 app.get(['/', '/index.html'], home);
 app.get('/blog', (_req, res) => envoyer(res, seo.render('blog.html', seo.BLOG)));
+app.get('/offres', (_req, res) => envoyer(res, seo.render('offres.html', seo.OFFRES)));
 app.get('/livraison-retours', (_req, res) => envoyer(res, seo.render('livraison-retours.html', seo.REGLES)));
 app.get('/robots.txt', (_req, res) => res.type('text/plain').send(seo.robots()));
 app.get('/sitemap.xml', async (_req, res) => {
