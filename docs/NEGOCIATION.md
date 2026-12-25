@@ -85,6 +85,10 @@ Modifiés : `netlify/functions/orders.js` (prix négocié vérifié), `server.js
   serveur (`GET /api/negociation?negotiable=recXXXX`, réponse oui/non) ; si non : « Le prix de cet article est fixe ».
 - Le serveur refuse aussi tout message sur un article à prix fixe (422, code `not-negotiable`). Le plancher n'est jamais envoyé au client.
 
+- **Un article concerné par une offre en cours n'est pas négociable** (prix réduit, Black Friday, vente flash, lot, livraison offerte sur cet article) :
+  422, code `on-offer`. Dans un « Panier entier », il garde son prix d'offre et seuls les autres articles baissent. Il redevient négociable à la fin
+  de l'offre. Un prix accepté avant le début de l'offre reste valable jusqu'à son échéance ; le client paie le moins cher des deux.
+
 ## 9. Synchronisation, panier et journal de diagnostic (v10)
 
 **Le serveur est la source de vérité.** Le navigateur ne garde qu'un cache : au chargement de la page (une fois toutes les 5 min par onglet), à l'ouverture de

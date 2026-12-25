@@ -28,6 +28,14 @@
     return best;
   }
 
+  // RÈGLE : un article concerné par une offre en cours (prix réduit, Black Friday, vente flash, lot, livraison offerte
+  // sur cet article) ne se négocie pas. Une offre sans article désigné (livraison offerte pour tous) ne bloque rien.
+  function onOffer(key, price, offers, now) {
+    return Boolean(promo(key, price, offers, now).offer) || (offers || []).some(function (o) {
+      return o.type !== 'promo' && live(o, now) && o.products.indexOf(key) > -1;
+    });
+  }
+
   /* lines : [{ key, qty, price (prix normal), negotiated (prix négocié pour 1 unité, facultatif) }]
      Règle : le prix négocié ne se cumule pas avec une offre ; le client paie le moins cher des deux. */
   function compute(lines, offers, now) {
@@ -144,5 +152,5 @@
     }, 1000);
   }
 
-  return { live: live, promo: promo, compute: compute, delivery: delivery, endText: endText, promoHtml: promoHtml, clock: clock, DEALS: DEALS };
+  return { live: live, promo: promo, onOffer: onOffer, compute: compute, delivery: delivery, endText: endText, promoHtml: promoHtml, clock: clock, DEALS: DEALS };
 });

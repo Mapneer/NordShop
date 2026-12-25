@@ -55,7 +55,9 @@ async function handleClient(event, method) {
       if (limited(`chk:${clientIp(event)}`, 60, 10 * 60 * 1000)) return json(429, { ok: false, error: 'Trop de demandes. Réessayez dans quelques minutes.' });
       const wanted = String(event.queryStringParameters.negotiable);
       try {
-        return json(200, { ok: true, negotiable: wanted.includes(',') ? await nego.isBasketNegotiable(wanted.split(',')) : await nego.isNegotiable(wanted) });
+        const negotiable = wanted.includes(',') ? await nego.isBasketNegotiable(wanted.split(',')) : await nego.isNegotiable(wanted);
+        const reason = negotiable ? '' : await nego.refusalReason(wanted.split(','));
+        return json(200, { ok: true, negotiable, ...(reason ? { reason } : {}) });
       } catch (error) { return fail(error); }
     }
     const thread = String(event.queryStringParameters?.thread || '');

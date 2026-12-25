@@ -239,10 +239,12 @@
         return catalogue;
       });
   }
+  var OFFRE = 'Cet article est en offre : son prix n’est pas négociable.';
+  var reason = '';                   // motif du dernier refus ('offer' : article en offre)
   function canNegotiate(id) {        // true / false ; en cas d'échec réseau : true (le serveur refusera de toute façon un prix fixe)
     return fetch('/api/negociation?negotiable=' + enc(id), { headers: { Accept: 'application/json' } })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .then(function (j) { return j.negotiable !== false; })
+      .then(function (j) { reason = j.reason || ''; return j.negotiable !== false; })
       .catch(function () { return true; });
   }
 
@@ -292,7 +294,7 @@
       wrap.appendChild(item);
       if (!(r.p && r.p.name)) loadCatalogue().then(function (list) { var f = list.filter(function (x) { return x.id === r.id; })[0]; if (f) { ttl.textContent = f.name; remember(f); } }).catch(function () {});
     });
-    wrap.appendChild(el('p', 'nm-note', 'Seuls certains produits peuvent être négociés. Les autres sont à prix fixe.'));
+    wrap.appendChild(el('p', 'nm-note', 'Seuls certains produits peuvent être négociés. Les autres sont à prix fixe, comme les articles en offre.'));
     var addN = el('button', 'nm-add', '+ Ajouter une négociation'); addN.type = 'button'; addN.onclick = browse;
     wrap.appendChild(addN); body.appendChild(wrap);
   }
@@ -322,7 +324,7 @@
           b.disabled = true;
           canNegotiate(p.id).then(function (ok) {
             if (ok) openChat(p);
-            else { b.disabled = false; homeApi && homeApi.shut(); notNegotiable({ id: p.id, name: p.name }); }
+            else { b.disabled = false; homeApi && homeApi.shut(); notNegotiable({ id: p.id, name: p.name }, reason === 'offer' ? OFFRE : ''); }
           });
         };
         list.appendChild(b);
@@ -573,7 +575,7 @@
     var cp = currentProduct();
     if (!cp) { picker(); return; }
     if (onProduct && !chosen && !cp.__ok) {     // fiche produit : on vérifie que l'article est négociable
-      canNegotiate(cp.id).then(function (ok) { if (ok) { cp.__ok = true; open(); } else notNegotiable(cp); });
+      canNegotiate(cp.id).then(function (ok) { if (ok) { cp.__ok = true; open(); } else notNegotiable(cp, reason === 'offer' ? OFFRE : ''); });
       return;
     }
     ensureThread();
@@ -642,8 +644,8 @@
       var merged = ids.map(function (id) { return byId[id]; }), normal = merged.reduce(function (a, l) { return a + l.unit * l.qty; }, 0);
       var cp = { id: basketId(merged.map(function (l) { return { id: l.pid, qty: l.qty }; })), basket: true, lines: merged, price: normal, name: 'Panier entier (' + merged.length + ' article' + (merged.length > 1 ? 's' : '') + ')' };
       return fetch('/api/negociation?negotiable=' + enc(ids.join(',')), { headers: { Accept: 'application/json' } })
-        .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { return j.negotiable !== false; }).catch(function () { return true; })
-        .then(function (ok) { if (ok) openChat(cp); else notNegotiable({ name: 'Votre panier' }, 'Aucun article de ce panier n’est négociable : les prix sont fixes.'); });
+        .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { reason = j.reason || ''; return j.negotiable !== false; }).catch(function () { return true; })
+        .then(function (ok) { if (ok) openChat(cp); else notNegotiable({ name: 'Votre panier' }, reason === 'offer' ? 'Les articles en offre ne se négocient pas, et les autres ont un prix fixe.' : 'Aucun article de ce panier n’est négociable : les prix sont fixes.'); });
     }).catch(function () { flash('Impossible de charger les produits pour le moment. Réessayez dans un instant.'); });
   };
   // Depuis le panier : « Voir la discussion » / « Renégocier ».

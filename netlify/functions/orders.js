@@ -2318,6 +2318,7 @@ async function handleTrack(body) {
 }
 
 // Fonctions commerciales réutilisées par le bot Livraison (bot unique).
+exports.getOffers = getOffers; // lib/negociation.js : un article en offre ne se négocie pas
 exports.commercial = {
   labels: BUTTON_LABELS,
   keyboardAction,
@@ -2633,7 +2634,7 @@ exports.handler = async event => {
     }
 
     // Vente flash : une unité par commande. Offres limitées : réservées tout de suite, comptées après l'enregistrement.
-    if (!basketCheck) {
+    if (!basketCheck || basketCheck.withOffer) {
       for (const item of totalsByProduct.values()) {
         const used = offers.promo(item.id, item.price, activeOffers).offer;
         if (!used || !used.deal) continue;

@@ -252,7 +252,7 @@
       return h('div', { class: 'bk-r' + (l.fixed ? ' fixed' : '') },
         h('span', { class: 'bk-n', text: l.name + ' ×' + l.qty }),
         h('span', { class: 'bk-p', text: money(l.sub) }),
-        h('small', { text: money(l.unit) + ' l’unité' + (l.fixed ? ' · prix fixe' : (l.floor !== null ? ' · plancher ' + money(l.floor) : '')) }));
+        h('small', { text: money(l.unit) + ' l’unité' + (l.offer ? ' · en offre, non négociable' : l.fixed ? ' · prix fixe' : (l.floor !== null ? ' · plancher ' + money(l.floor) : '')) }));
     });
     return h('div', { class: 'bk' }, rows,
       h('div', { class: 'bk-t' }, h('span', { text: 'Total normal' }), h('b', { text: money(b.normal) })),
