@@ -145,11 +145,14 @@
     var meta = el('div', 'oc-meta');
     meta.appendChild(el('span', '', 'Étape ' + (idx + 1) + ' sur 6'));
     box.appendChild(meta);
-    // L'étape suivante est dite « pas encore commencée » : elle ne peut pas être prise pour l'étape en cours.
-    if (idx < 5) {
+    // La suite est annoncée par une phrase au futur : elle ne peut pas être prise pour l'étape en cours.
+    var suite = SUITE[idx];
+    if (idx === 0 && d.feeState === 'À vérifier') suite = 'Dès que votre paiement est validé, nous confirmerons votre commande.';
+    if (idx === 0 && d.feeState === 'Échoué') suite = '';
+    if (suite) {
       var next = el('div', 'oc-next');
-      next.appendChild(el('span', '', 'À venir : ' + STEPS[idx + 1]));
-      next.appendChild(el('small', '', 'Pas encore commencé'));
+      next.appendChild(el('span', 'oc-b', 'Et après ? '));
+      next.appendChild(document.createTextNode(suite));
       box.appendChild(next);
     }
     var more = el('details', 'oc-more');
@@ -161,7 +164,7 @@
     var dates = [orderDate || d.date, '', d.confirmedAt, d.preparingAt, d.deliveringAt, d.deliveredAt];
     STEPS.forEach(function (label, i) {
       var li = el('li', (i <= idx ? 'on' : '') + (i === idx ? ' now' : ''));
-      li.appendChild(el('span', '', label));
+      li.appendChild(el('span', '', i <= idx ? label : A_FAIRE[i]));
       if (i <= idx && dates[i]) li.appendChild(el('small', '', fmtDate(dates[i])));
       ol.appendChild(li);
     });
@@ -269,6 +272,9 @@
   var opener = el('button', '', 'Retrouver une commande');
   opener.type = 'button'; opener.id = 'ns-retrouver';
   if (wrap) { wrap.parentNode.insertBefore(opener, wrap); opener.addEventListener('click', function () { ouvrirRecherche(true); }); }
+  // Étapes pas encore atteintes : ce qui reste à faire, et non un résultat déjà obtenu.
+  var A_FAIRE = ['', 'Vérification du paiement des frais', 'Confirmation de la commande', 'Préparation du colis', 'Départ du colis', 'Remise du colis'];
+  var SUITE = ['Nous allons vérifier votre commande, puis la confirmer.', 'Nous allons confirmer votre commande.', 'Nous allons préparer votre colis.', 'Votre colis partira en livraison.', 'Vous allez recevoir votre colis.', ''];
   var STEPS = ['Commande reçue', 'Frais de livraison vérifiés', 'Commande confirmée', 'En préparation', 'En cours de livraison', 'Livrée'];
 
   // Pré-remplissage depuis /suivi?ref=CS-...

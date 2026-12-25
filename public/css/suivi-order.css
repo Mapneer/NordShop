@@ -41,7 +41,6 @@ html.ns-dark body .oc .oc-bar i:not(.on){background:#4a4d55!important}
 html.ns-dark body .oc .oc-now,html.ns-dark body .oc .oc-more summary{color:#5fd0a3!important}
 html.ns-dark body .oc.oc .is-bad .oc-now{color:#ff8a80!important}
 
-/* Étape actuelle bien distincte de l'étape à venir. */
-html body .oc-next{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;margin-top:10px;padding-top:10px;border-top:1px dashed #b9b2aa;font-size:13px;color:#756d66}
-html body .oc-next small{font-size:12px;color:#756d66}
-html.ns-dark body .oc .oc-next,html.ns-dark body .oc .oc-next :is(span,small){color:#b9b2aa!important}
+/* Suite de la commande : une phrase au futur, séparée de l'étape en cours. */
+html body .oc-next{margin-top:10px;padding-top:10px;border-top:1px dashed #b9b2aa;font-size:13.5px;line-height:1.5;color:#4d4742}
+html.ns-dark body .oc .oc-next,html.ns-dark body .oc .oc-next span{color:#d9d2ca!important}
