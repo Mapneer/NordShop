@@ -2142,6 +2142,9 @@ async function trackByPhone(phoneDigits, name) {
       } catch (_) { /* frais inconnus : l'étape de la commande suffit */ }
     }
     const total = Number(fields['fldQMSCCYI4ThiAtl']);
+    const proof = { deliveryFee: Number(fields[F.deliveryFee]) || 0, feeState: status.feeState };
+    await addProofState([order], [proof]);   // seul l'état est repris : le droit d'envoyer une capture demande la référence
+    status.feeState = proof.feeState;
     return { reference: clean(fields[F.orderReference], 60).replace(/[^-]+$/, '••••'), date: fields[F.orderDate] || order.createdTime || null, ...status, total: Number.isFinite(total) ? total : null };
   }));
   return json(200, { ok: true, limited: true, orders });

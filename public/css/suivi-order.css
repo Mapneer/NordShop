@@ -41,9 +41,6 @@ html.ns-dark body .oc .oc-bar i:not(.on){background:#4a4d55!important}
 html.ns-dark body .oc .oc-now,html.ns-dark body .oc .oc-more summary{color:#5fd0a3!important}
 html.ns-dark body .oc.oc .is-bad .oc-now{color:#ff8a80!important}
 
-/* Suite de la commande : une phrase au futur, séparée de l'étape en cours. */
-html body .oc-next{margin-top:10px;padding-top:10px;border-top:1px dashed #b9b2aa;font-size:13.5px;line-height:1.5;color:#4d4742}
-html.ns-dark body .oc .oc-next,html.ns-dark body .oc .oc-next span{color:#d9d2ca!important}
 /* Nouvelle capture du paiement depuis le suivi. */
 html body .oc .oc-fichier{position:absolute;width:1px;height:1px;opacity:0;padding:0;border:0}
 html body .oc .oc-envoi{display:flex;align-items:center;justify-content:center;min-height:48px;margin:12px 0 8px;padding:8px 12px;background:#ff624c;color:#fff!important;font-size:14px;text-align:center;cursor:pointer}

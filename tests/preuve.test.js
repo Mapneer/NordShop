@@ -36,6 +36,14 @@ test('preuve refusée : nouvel envoi possible, la commande redevient « À confi
   assert.equal(after.proofRetry, undefined); assert.equal(after.feeState, 'À vérifier');
   assert.equal((await post('/api/payment-proof', { ...proofRetry, image })).status, 409);   // pas de doublon
 });
+test('recherche par nom et numéro : état de la preuve visible, mais aucun droit d’envoi', async () => {
+  reset('À confirmer', 'À vérifier');
+  db.tbloTw30Mi3qAS83d[CLI][id('clientName')] = 'Awa Test';
+  const r = await post('/api/track', { name: 'Awa', phone: '690001234' });
+  assert.equal(r.orders[0].feeState, 'À vérifier'); assert.ok(!JSON.stringify(r).includes('proof'));
+  reset('À confirmer', 'Échoué'); db.tbloTw30Mi3qAS83d[CLI][id('clientName')] = 'Awa Test';
+  assert.ok(!JSON.stringify(await post('/api/track', { name: 'Awa', phone: '690001234' })).includes('proof'));
+});
 test('preuve : rien à envoyer si elle est en vérification, si la commande est annulée ou rejetée pour une autre raison', async () => {
   for (const [status, pay] of [['À confirmer', 'À vérifier'], ['Annulée', 'Échoué'], ['Rejetée', ''], ['Confirmée', 'Confirmé']]) { reset(status, pay); assert.equal((await track()).proofRetry, undefined, status); }
   reset('À confirmer', ''); assert.equal((await track()).proofRetry.refused, false);        // capture jamais arrivée

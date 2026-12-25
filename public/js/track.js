@@ -170,12 +170,11 @@
       return box;
     }
     var idx = stepIndex(d);
-    var MSG = ['Votre commande a bien été enregistrée.', 'Les frais de livraison sont validés.', 'Votre commande est confirmée.', 'Nous préparons votre colis.', 'Votre colis est en route.', 'Merci pour votre commande !'];
-    var msgText = MSG[idx];
-    if (idx === 0 && d.feeState === 'À vérifier') msgText = 'Preuve de paiement reçue, vérification en cours.';
-    if (idx === 0 && d.feeState === 'Échoué') msgText = 'Preuve de paiement non validée : contactez-nous' + SUR_WA + '.';
-    box.appendChild(el('div', 'oc-now oc-b', STEPS[idx]));
-    box.appendChild(el('div', 'oc-msg', msgText));
+    // Un terme court pour l'étape en cours, une phrase courte au futur pour la suite.
+    var titre = STEPS[idx], suite = SUITE[idx];
+    if (idx === 0 && d.feeState === 'Échoué') { titre = 'Paiement non validé'; suite = 'Ouvrez la commande avec sa référence pour renvoyer une capture.'; }
+    box.appendChild(el('div', 'oc-now oc-b', titre));
+    if (suite) box.appendChild(el('div', 'oc-msg', suite));
     var bar = el('div', 'oc-bar');
     bar.setAttribute('role', 'img');
     bar.setAttribute('aria-label', 'Étape ' + (idx + 1) + ' sur 6');
@@ -184,16 +183,6 @@
     var meta = el('div', 'oc-meta');
     meta.appendChild(el('span', '', 'Étape ' + (idx + 1) + ' sur 6'));
     box.appendChild(meta);
-    // La suite est annoncée par une phrase au futur : elle ne peut pas être prise pour l'étape en cours.
-    var suite = SUITE[idx];
-    if (idx === 0 && d.feeState === 'À vérifier') suite = 'Dès que votre paiement est validé, nous confirmerons votre commande.';
-    if (idx === 0 && d.feeState === 'Échoué') suite = '';
-    if (suite) {
-      var next = el('div', 'oc-next');
-      next.appendChild(el('span', 'oc-b', 'Et après ? '));
-      next.appendChild(document.createTextNode(suite));
-      box.appendChild(next);
-    }
     var more = el('details', 'oc-more');
     var key = String(d.reference || '');
     more.open = openSteps[key] === true;   // replié : le client l'ouvre s'il veut le détail
@@ -203,7 +192,7 @@
     var dates = [orderDate || d.date, '', d.confirmedAt, d.preparingAt, d.deliveringAt, d.deliveredAt];
     STEPS.forEach(function (label, i) {
       var li = el('li', (i <= idx ? 'on' : '') + (i === idx ? ' now' : ''));
-      li.appendChild(el('span', '', i <= idx ? label : A_FAIRE[i]));
+      li.appendChild(el('span', '', i < idx ? FAIT[i] : i === idx ? label : A_FAIRE[i]));
       if (i <= idx && dates[i]) li.appendChild(el('small', '', fmtDate(dates[i])));
       ol.appendChild(li);
     });
@@ -311,10 +300,11 @@
   var opener = el('button', '', 'Retrouver une commande');
   opener.type = 'button'; opener.id = 'ns-retrouver';
   if (wrap) { wrap.parentNode.insertBefore(opener, wrap); opener.addEventListener('click', function () { ouvrirRecherche(true); }); }
-  // Étapes pas encore atteintes : ce qui reste à faire, et non un résultat déjà obtenu.
-  var A_FAIRE = ['', 'Vérification du paiement des frais', 'Confirmation de la commande', 'Préparation du colis', 'Départ du colis', 'Remise du colis'];
-  var SUITE = ['Nous allons vérifier votre commande, puis la confirmer.', 'Nous allons confirmer votre commande.', 'Nous allons préparer votre colis.', 'Votre colis partira en livraison.', 'Vous allez recevoir votre colis.', ''];
-  var STEPS = ['Commande reçue', 'Frais de livraison vérifiés', 'Commande confirmée', 'En préparation', 'En cours de livraison', 'Livrée'];
+  // Chaque étape a trois noms : en cours (STEPS), terminée (FAIT) et pas encore commencée (A_FAIRE).
+  var STEPS = ['Commande reçue', 'Vérification en cours', 'Commande confirmée', 'Colis en préparation', 'Colis en transit', 'Colis livré'];
+  var FAIT = ['Commande reçue', 'Frais vérifiés', 'Commande confirmée', 'Colis préparé', 'Colis expédié', 'Colis livré'];
+  var A_FAIRE = ['', 'Vérification des frais', 'Confirmation', 'Préparation du colis', 'Expédition du colis', 'Livraison'];
+  var SUITE = ['', 'Votre commande sera bientôt confirmée.', 'Nous allons bientôt préparer votre colis.', 'Votre colis va bientôt partir.', 'Vous allez bientôt recevoir votre colis.', 'Merci pour votre commande !'];
 
   // Pré-remplissage depuis /suivi?ref=CS-...
   var autoRun = false;
@@ -342,7 +332,9 @@
     //    Valeurs : En attente de confirmation / Paiement confirmé / En préparation /
     //    En cours de livraison / Livrée (Annulée et Rejetée sont traitées dans render()).
     var stg = normTxt(d.stage);
-    var feeOk = normTxt(d.feeState) === 'confirme';
+    //    Étape 2 = preuve reçue, en cours de vérification. Le bouton Telegram qui valide les frais confirme aussi la commande :
+    //    on passe donc directement à l'étape 3 (sauf stock insuffisant, où l'équipe vérifie encore).
+    var feeOk = ['confirme', 'a verifier'].indexOf(normTxt(d.feeState)) > -1;
     if (stg === 'livree') return 5;
     if (stg === 'en cours de livraison') return 4;
     if (stg === 'en preparation') return 3;
