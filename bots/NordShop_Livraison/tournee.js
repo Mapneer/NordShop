@@ -128,7 +128,9 @@ module.exports = io => {
       if (action === 'r') { await dire('Rien n’a été enregistré.'); return await clavier(boutons(a)); }
       if (action === 'a') {
         await partir(a);
-        for (const c of a.commandes.filter(x => x.amountDue > 0 || a.commandes.length === 1)) {
+        // Une saisie par fiche : le bot demande la somme de ses commandes regroupées.
+        const parFiche = new Map(a.commandes.filter(x => x.amountDue > 0 || a.commandes.length === 1).map(c => [c.deliveryId, c]));
+        for (const c of parFiche.values()) {
           const r = await io.beginDeliveryAmountEntry(chatId, c.orderId, actor);
           if (!r.ok) return await dire(`Impossible : ${r.reason}`, true);
         }

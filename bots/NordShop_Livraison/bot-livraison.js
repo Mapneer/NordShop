@@ -257,6 +257,37 @@ function amountDueFromOrder(fields) {
   return Number.isFinite(amount) && amount >= 0 ? Math.round(amount) : null;
 }
 
+// Fiche regroupée : le client remet l'argent en une seule fois. Le bot raisonne donc sur la SOMME de ses commandes ouvertes.
+// { liste : commandes à livrer maintenant, enRetard : références pas encore préparées, total : somme à encaisser ou null }
+const OUVERTES = ['En préparation', 'En cours de livraison'];
+async function lireFicheRegroupee(order, delivery) {
+  const liste = []; const enRetard = [];
+  const liees = delivery.fields?.[DELIVERY_ORDERS_FIELD] || [];
+  for (const id of liees.includes(order.id) ? liees : [order.id, ...liees]) { // même ordre partout : tableau, saisie, fiche PDF
+    const record = id === order.id ? order : await airtable(`${TABLES.orders}/${id}?returnFieldsByFieldId=true`, 'GET');
+    const statut = selectName(record.fields?.[F.orderStatus]);
+    if (record.id === order.id || OUVERTES.includes(statut)) liste.push(record);
+    else if (!['Terminée', 'Annulée', 'Rejetée'].includes(statut)) enRetard.push(clean(record.fields?.[F.orderReference], 60) || id);
+  }
+  const montants = liste.map(record => amountDueFromOrder(record.fields || {}));
+  return { liste, enRetard, montants, total: montants.includes(null) ? null : montants.reduce((s, m) => s + m, 0) };
+}
+const refsCourtes = refs => refs.map((ref, i) => (i ? String(ref).split('-').pop() : ref)).join(' + ');
+const detailSomme = montants => (montants.length > 1 ? ` (${montants.map(m => Math.round(m).toLocaleString('fr-FR')).join(' + ')})` : '');
+// Tableau : les commandes d'une même fiche forment une seule ligne, avec leur somme.
+function fusionnerFiches(items) {
+  const parFiche = new Map();
+  for (const item of items) {
+    const cle = item.deliveryId || item.orderId;
+    if (!parFiche.has(cle)) parFiche.set(cle, []);
+    parFiche.get(cle).push(item);
+  }
+  return [...parFiche.values()].map(l => (l.length === 1 ? l[0] : {
+    ...l[0], commandes: l, ref: refsCourtes(l.map(item => item.ref || item.orderId)), montants: l.map(item => item.amountDue),
+    amountDue: l.some(item => item.amountDue === null) ? null : l.reduce((s, item) => s + item.amountDue, 0)
+  }));
+}
+
 function formatFcfa(value) {
   return `${Math.round(Number(value) || 0).toLocaleString('fr-FR')} FCFA`;
 }
@@ -731,10 +762,10 @@ async function handleDeliveryStep(callback, ack, orderId, step) {
           await stampOrderDate(orderId, ORDER_DELIVERING_AT_FIELD, order.fields?.[ORDER_DELIVERING_AT_FIELD]);
         }
         await setOrderDeliveryStatus(orderId, ORDER_DELIVERY_STATUS.transit, order.fields?.[F.deliveryStatus]);
-        const amountDue = amountDueFromOrder(order.fields || {});
+        const { total: amountDue, montants } = await lireFicheRegroupee(order, delivery);
         await ack({ callback_query_id: callback.id, text: 'Déjà en cours de livraison.' });
         if (amountDue === null) await finishText('🚚 Déjà en cours de livraison. Montant dû indisponible : vérifie Airtable avant de clôturer.');
-        else await finishText(`🚚 Déjà en cours de livraison. À encaisser : ${formatFcfa(amountDue)}.`, deliveryKeyboard('d', amountDue > 0 ? `📥 Saisir montant (${formatFcfa(amountDue)})` : '📥 Confirmer livraison (0 FCFA)', orderId));
+        else await finishText(`🚚 Déjà en cours de livraison. À encaisser : ${formatFcfa(amountDue)}${detailSomme(montants)}.`, deliveryKeyboard('d', amountDue > 0 ? `📥 Saisir montant (${formatFcfa(amountDue)})` : '📥 Confirmer livraison (0 FCFA)', orderId));
         return;
       }
       if (current === 'Reçu par le client') {
@@ -746,15 +777,15 @@ async function handleDeliveryStep(callback, ack, orderId, step) {
         await ack({ callback_query_id: callback.id, text: `Impossible : commande « ${orderStatus || 'sans statut'} », livraison « ${current || 'sans statut'} ». Il faut « En préparation » et « En attente ».`, show_alert: true });
         return;
       }
-      const amountDue = amountDueFromOrder(order.fields || {});
+      const { liste, enRetard, montants, total: amountDue } = await lireFicheRegroupee(order, delivery);
       if (amountDue === null) {
         await ack({ callback_query_id: callback.id, text: 'Montant dû indisponible dans Airtable : départ non enregistré.', show_alert: true });
         return;
       }
-      await setOrderAndDeliveryInTransit(order, delivery, deliveryId);
+      for (const record of liste) await setOrderAndDeliveryInTransit(record, delivery, deliveryId); // toute la fiche regroupée part ensemble
       const deliveryLabel = amountDue > 0 ? `📥 Saisir montant (${formatFcfa(amountDue)})` : '📥 Confirmer livraison (0 FCFA)';
       await ack({ callback_query_id: callback.id, text: 'En cours de livraison.' });
-      await finishText(`🚚 En cours de livraison. À la remise du colis, encaisse ${formatFcfa(amountDue)} puis confirme avec le bouton.`, deliveryKeyboard('d', deliveryLabel, orderId));
+      await finishText(`🚚 En cours de livraison. À la remise du colis, encaisse ${formatFcfa(amountDue)}${detailSomme(montants)} puis confirme avec le bouton.${enRetard.length ? `\n⚠️ Même fiche, pas encore préparée : ${refsCourtes(enRetard)}.` : ''}`, deliveryKeyboard('d', deliveryLabel, orderId));
       sendDepartureSlips(chatId, [{ orderId, deliveryId }], callback.message?.is_topic_message ? callback.message.message_thread_id : undefined);
       return;
     }
@@ -822,7 +853,7 @@ async function loadDeliveryBoard() {
 }
 
 const boardLabel = item => `${item.ref || item.orderId} — ${item.client}`;
-const boardButtonName = item => `${(item.ref.split('-').pop() || item.orderId.slice(-6))} ${item.client}`.slice(0, 24);
+const boardButtonName = item => `${(item.commandes ? `${item.commandes.length} cmd` : item.ref.split('-').pop() || item.orderId.slice(-6))} ${item.client}`.slice(0, 24);
 const markupRows = markup => (Array.isArray(markup) ? markup : []);
 const isChecked = button => /^s:rec/.test(button?.callback_data || '') && String(button.text || '').startsWith('☑');
 const selectedFromMarkup = markup => new Set(markupRows(markup).flat().filter(isChecked).map(button => button.callback_data.slice(2)));
@@ -846,14 +877,15 @@ function withGroupButton(rows) {
 }
 
 function groupRow(count) {
-  return [{ text: `🚚 Partir avec ${count} commande${count > 1 ? 's' : ''}`, callback_data: 'L:g' }];
+  return [{ text: `🚚 Partir avec ${count} livraison${count > 1 ? 's' : ''}`, callback_data: 'L:g' }];
 }
 
 // Construit le texte (≤ 4096 caractères) et le clavier (≤ 100 boutons) à partir des données lues.
 function renderDeliveryBoard(board, { selected = new Set(), report = '', who = '' } = {}) {
-  const waiting = groupItems(board.items.filter(item => item.delivStatus === 'En attente')).flatMap(([, list]) => list);
-  const onRoad = groupItems(board.items.filter(item => item.delivStatus === 'En cours de livraison')).flatMap(([, list]) => list);
-  const ignored = board.items.length - waiting.length - onRoad.length;
+  const fiches = fusionnerFiches(board.items);
+  const waiting = groupItems(fiches.filter(item => item.delivStatus === 'En attente')).flatMap(([, list]) => list);
+  const onRoad = groupItems(fiches.filter(item => item.delivStatus === 'En cours de livraison')).flatMap(([, list]) => list);
+  const ignored = fiches.length - waiting.length - onRoad.length;
   const shownA = waiting.slice(0, BOARD_MAX_A);
   const shownB = onRoad.slice(0, BOARD_MAX_B);
   const groupsA = groupItems(shownA);
@@ -868,7 +900,7 @@ function renderDeliveryBoard(board, { selected = new Set(), report = '', who = '
     lines.push(`📦 À envoyer (${waiting.length}) : coche puis « Partir avec N », ou « 🚚 Partir » seul`);
     for (const [name, list] of groupsA) {
       if (groupsA.length >= 2) lines.push(`👤 ${livreurLabel(name)} (${list.length})`);
-      for (const item of list) lines.push(`• ${boardLabel(item)}`);
+      for (const item of list) lines.push(`• ${boardLabel(item)}${item.commandes && item.amountDue !== null ? ` — à encaisser : ${formatFcfa(item.amountDue)}${detailSomme(item.montants)}` : ''}`);
     }
     if (waiting.length > shownA.length) lines.push(`… et ${waiting.length - shownA.length} autre(s) : traite celles-ci puis « Actualiser ».`);
     lines.push('');
@@ -878,7 +910,7 @@ function renderDeliveryBoard(board, { selected = new Set(), report = '', who = '
     for (const [name, list] of groupsB) {
       if (groupsB.length >= 2) lines.push(`👤 ${livreurLabel(name)} (${list.length})`);
       for (const item of list) {
-        const dueLabel = item.amountDue === null ? 'montant dû indisponible' : item.amountDue > 0 ? `à encaisser : ${formatFcfa(item.amountDue)}` : 'déjà payé — 0 FCFA restant';
+        const dueLabel = item.amountDue === null ? 'montant dû indisponible' : item.amountDue > 0 ? `à encaisser : ${formatFcfa(item.amountDue)}${detailSomme(item.montants || [])}` : 'déjà payé — 0 FCFA restant';
         lines.push(`• ${boardLabel(item)} — ${dueLabel}`);
       }
     }
@@ -919,7 +951,11 @@ async function startDeliveries(board, orderIds, actor = { role: 'owner' }) {
   const done = [];
   const refused = [];
   const eligible = [];
-  for (const orderId of [...new Set(orderIds)]) {
+  // Une fiche regroupée part en entier : ses autres commandes prêtes suivent celle qui a été choisie.
+  const fichesChoisies = new Set(board.items.filter(item => orderIds.includes(item.orderId) && item.deliveryId).map(item => item.deliveryId));
+  const suivent = board.items.filter(item => fichesChoisies.has(item.deliveryId) && item.orderStatus === 'En préparation' && item.delivStatus === 'En attente' && canAct(item, actor)).map(item => item.orderId);
+  const parties = new Set();
+  for (const orderId of [...new Set([...orderIds, ...suivent])]) {
     const item = board.items.find(entry => entry.orderId === orderId);
     if (!item) { refused.push({ item: { orderId, ref: '', client: '' }, reason: 'commande introuvable ou déjà clôturée' }); continue; }
     if (!canAct(item, actor)) { refused.push({ item, reason: 'pas attribuée à toi (colonne « Livreur »)' }); continue; }
@@ -937,13 +973,14 @@ async function startDeliveries(board, orderIds, actor = { role: 'owner' }) {
     try {
       const order = await airtable(`${TABLES.orders}/${item.orderId}?returnFieldsByFieldId=true`, 'GET');
       const delivery = await airtable(`${TABLES.deliveries}/${item.deliveryId}?returnFieldsByFieldId=true`, 'GET');
-      if (selectName(order.fields?.[F.orderStatus]) !== 'En préparation' || selectName(delivery.fields?.[DELIVERY_STATUS_FIELD]) !== 'En attente') {
+      if (selectName(order.fields?.[F.orderStatus]) !== 'En préparation' || (selectName(delivery.fields?.[DELIVERY_STATUS_FIELD]) !== 'En attente' && !parties.has(item.deliveryId))) {
         refused.push({ item, reason: 'statut modifié entre-temps ; actualise la liste', retry: true });
         continue;
       }
       await setOrderAndDeliveryInTransit(order, delivery, item.deliveryId);
       item.orderStatus = 'En cours de livraison';
       item.delivStatus = 'En cours de livraison';
+      parties.add(item.deliveryId);
       done.push(item);
     } catch (error) {
       console.error('[LIVRAISON] Départ groupé : transition refusée :', item.orderId, error.message);
@@ -953,6 +990,8 @@ async function startDeliveries(board, orderIds, actor = { role: 'owner' }) {
   return { done, refused };
 }
 
+const refCommande = record => clean(record.fields?.[F.orderReference], 80) || record.id;
+const ligneCommandes = liste => `Commande${liste.length > 1 ? `s regroupées (${liste.length})` : ''} : ${refsCourtes(liste.map(refCommande))}`;
 // Le bouton de clôture ouvre une saisie libre : le livreur déclare le montant réellement reçu.
 // Telegram utilise ForceReply ; le code de suivi dans le message permet de retrouver la commande
 // sans mémoire serveur (important pour les fonctions serverless).
@@ -967,12 +1006,12 @@ async function beginDeliveryAmountEntry(chatId, orderId, actor = { role: 'owner'
   if (!seesAll(actor) && !sameName(livreur, actor.name)) return { ok: false, reason: 'cette commande ne t’est pas attribuée' };
   if (!['En cours de livraison', 'En préparation'].includes(orderStatus)) return { ok: false, reason: `la commande est « ${orderStatus || 'sans statut'} », pas « En cours de livraison »` };
   if (deliveryStatus !== 'En cours de livraison') return { ok: false, reason: `la livraison est « ${deliveryStatus || 'sans statut'} », pas « En cours de livraison »` };
-  const amountDue = amountDueFromOrder(order.fields || {});
+  const { liste, enRetard, montants, total: amountDue } = await lireFicheRegroupee(order, delivery);
   if (amountDue === null) return { ok: false, reason: 'montant restant à encaisser indisponible dans Airtable' };
   const marker = `[NORDSHOP_AMOUNT|${orderId}|${amountDue}]`;
   await telegram('sendMessage', {
     chat_id: chatId,
-    text: `📥 Saisie de l’encaissement\nCommande : ${clean(order.fields?.[F.orderReference], 80) || orderId}\nMontant attendu : ${formatFcfa(amountDue)}\n\nRéponds à ce message en indiquant le montant réellement encaissé, uniquement en chiffres (ex. : 8000).\nCode de suivi : ${marker}`,
+    text: `📥 Saisie de l’encaissement\n${ligneCommandes(liste)}\nMontant attendu : ${formatFcfa(amountDue)}${detailSomme(montants)}${enRetard.length ? `\n⚠️ Même fiche, pas encore préparée (non comptée) : ${refsCourtes(enRetard)}` : ''}\n\nRéponds à ce message en indiquant le montant réellement encaissé, uniquement en chiffres (ex. : 8000).\nCode de suivi : ${marker}`,
     reply_markup: { force_reply: true, selective: true, input_field_placeholder: 'Montant reçu en FCFA' }
   });
   return { ok: true, amountDue };
@@ -994,7 +1033,9 @@ async function savePendingCollectionDraft(chatId, orderId, expectedAmount, actua
   if (!['En cours de livraison', 'En préparation'].includes(orderStatus) || deliveryStatus !== 'En cours de livraison') {
     return { ok: false, reason: `état modifié (commande : ${orderStatus || 'sans statut'} ; livraison : ${deliveryStatus || 'sans statut'})` };
   }
-  const currentDue = amountDueFromOrder(order.fields || {});
+  // silencieux = une seule commande (« Ma tournée », ou répartition d'une fiche regroupée) ; sinon, somme de toute la fiche.
+  const groupe = silencieux ? null : await lireFicheRegroupee(order, delivery);
+  const currentDue = groupe ? groupe.total : amountDueFromOrder(order.fields || {});
   if (currentDue === null || currentDue !== expectedAmount) {
     return { ok: false, reason: 'le montant restant a changé. Actualise /livraisons et recommence.' };
   }
@@ -1014,10 +1055,10 @@ async function savePendingCollectionDraft(chatId, orderId, expectedAmount, actua
   const gapText = actualAmount !== expectedAmount
     ? `\n⚠️ ${formatCollectionDifference(expectedAmount, actualAmount)}\n📨 Cet écart sera traité dans le bot comptable. Tu peux quand même clôturer la commande ici.`
     : '';
-  const amountText = `Montant attendu : ${formatFcfa(expectedAmount)}\nMontant déclaré : ${formatFcfa(actualAmount)}${gapText}`;
+  const amountText = `Montant attendu : ${formatFcfa(expectedAmount)}${detailSomme(groupe.montants)}\nMontant déclaré : ${formatFcfa(actualAmount)}${gapText}`;
   await telegram('sendMessage', {
     chat_id: chatId,
-    text: `🧾 Encaissement prêt à être enregistré\nCommande : ${clean(order.fields?.[F.orderReference], 80) || orderId}\n${amountText}\n\nAppuie sur le bouton pour enregistrer le montant dans « ${COD_TRANSIT_ACCOUNT_NAME} ».`,
+    text: `🧾 Encaissement prêt à être enregistré\n${ligneCommandes(groupe.liste)}\n${amountText}\n\nAppuie sur le bouton pour enregistrer le montant dans « ${COD_TRANSIT_ACCOUNT_NAME} ».`,
     reply_markup: {
       inline_keyboard: [[{
         text: '💰 Enregistrer dans Encaissements en transit',
@@ -1222,6 +1263,60 @@ async function finalizeDeliveryCollection(orderId, token, actor) {
   };
 }
 
+// Partage le montant reçu entre les commandes d'une fiche : chacune est soldée dans l'ordre, la dernière prend le surplus.
+// Un manque reste ainsi sur un seul paiement partiel, que le bot comptable valide une seule fois.
+function partagerMontant(montants, recu) {
+  let reste = recu;
+  return montants.map((du, i) => { const part = i === montants.length - 1 ? reste : Math.min(du, reste); reste -= part; return part; });
+}
+// Clôture d'une fiche regroupée en une seule saisie : chaque commande garde son paiement et son écriture de journal.
+async function finalizeSlipCollection(orderId, token, actor) {
+  const order = await airtable(`${TABLES.orders}/${orderId}?returnFieldsByFieldId=true`, 'GET');
+  const deliveryId = firstOf(order.fields?.[ORDER_DELIVERIES_FIELD]);
+  const delivery = deliveryId ? await airtable(`${TABLES.deliveries}/${deliveryId}?returnFieldsByFieldId=true`, 'GET') : null;
+  if (!delivery || !OUVERTES.includes(selectName(order.fields?.[F.orderStatus]))) return finalizeDeliveryCollection(orderId, token, actor);
+  const { liste, montants, total } = await lireFicheRegroupee(order, delivery);
+  if (liste.length < 2) return finalizeDeliveryCollection(orderId, token, actor);
+
+  const saisie = new RegExp(`\\[NORDSHOP_PENDING_COLLECTION\\|${String(token).replace(/[^0-9a-f-]/gi, '')}\\|(\\d+)\\|(\\d+)\\|`).exec(String(delivery.fields?.[DELIVERY_NOTES_FIELD] || ''));
+  if (!saisie) return { ok: false, reason: 'cette saisie a expiré ou a déjà été traitée. Relance la saisie du montant.' };
+  const attendu = Number(saisie[1]); const recu = Number(saisie[2]);
+  if (total === null || total !== attendu) return { ok: false, reason: 'le montant total de la fiche a changé depuis la saisie. Actualise /livraisons et recommence.' };
+  if (!seesAll(actor) && liste.some(record => !sameName(selectName(record.fields?.[ORDER_LIVREUR_FIELD]) || 'Aucun', actor.name))) return { ok: false, reason: 'une commande de cette fiche est attribuée à un autre livreur' };
+
+  const autres = liste.map(record => record.id).filter(id => id !== orderId);
+  if (autres.some(id => collectionLocks.has(id))) return { ok: false, reason: 'enregistrement déjà en cours' };
+  autres.forEach(id => collectionLocks.add(id));
+  try {
+    const parts = partagerMontant(montants, recu);
+    const faits = []; let dernier = null;
+    for (let i = 0; i < liste.length; i += 1) {
+      let r;
+      try {
+        const saisieCommande = await savePendingCollectionDraft(null, liste[i].id, montants[i], parts[i], '', actor, undefined, true);
+        r = saisieCommande.ok ? await finalizeDeliveryCollection(liste[i].id, saisieCommande.token, actor) : saisieCommande;
+      } catch (error) {
+        console.error('[LIVRAISON] Fiche regroupée :', liste[i].id, error.message);
+        r = { ok: false, reason: 'Airtable ne répond pas' };
+      }
+      if (!r.ok) {
+        if (!faits.length) return r;
+        const note = parts.slice(0, faits.length).reduce((s, m) => s + m, 0);
+        return { ok: false, partiel: true, reason: `${refCommande(liste[i])} : ${r.reason}.\nDéjà enregistré : ${refsCourtes(faits)}, ${formatFcfa(note)} sur ${formatFcfa(recu)} reçus.\nOuvre /livraisons et saisis le reste : ${formatFcfa(recu - note)}.` };
+      }
+      dernier = r; faits.push(refCommande(liste[i]));
+    }
+    const difference = recu - attendu;
+    if (difference !== 0) { // dernière ligne « attendu ; encaissé » de la note : c'est celle que lit le bot comptable
+      const fiche = await airtable(`${TABLES.deliveries}/${deliveryId}?returnFieldsByFieldId=true`, 'GET');
+      const bilan = `Total de la fiche regroupée (${liste.length} commandes) — attendu : ${formatFcfa(attendu)} ; encaissé : ${formatFcfa(recu)} ; ${formatCollectionDifference(attendu, recu)}.`;
+      await airtable(`${TABLES.deliveries}/${deliveryId}`, 'PATCH', { fields: { [DELIVERY_NOTES_FIELD]: [String(fiche.fields?.[DELIVERY_NOTES_FIELD] || '').trim(), bilan].filter(Boolean).join('\n\n') } })
+        .catch(error => console.error('[LIVRAISON] Bilan de la fiche regroupée non noté :', deliveryId, error.message));
+    }
+    return { ...dernier, expectedAmount: attendu, actualAmount: recu, difference, commandes: ligneCommandes(liste) };
+  } finally { autres.forEach(id => collectionLocks.delete(id)); }
+}
+
 async function handleCollectionSaveCallback(callback, ack, orderId, token, actor) {
   const chatId = callback.message?.chat?.id;
   if (!chatId || (!can(actor, 'livraisons') && !seesAll(actor))) {
@@ -1234,7 +1329,12 @@ async function handleCollectionSaveCallback(callback, ack, orderId, token, actor
   }
   collectionLocks.add(orderId);
   try {
-    const result = await finalizeDeliveryCollection(orderId, token, actor);
+    const result = await finalizeSlipCollection(orderId, token, actor);
+    if (result.partiel) { // l'argent déjà enregistré doit rester lisible : message, pas simple bulle
+      await ack({ callback_query_id: callback.id, text: 'Enregistrement incomplet.', show_alert: true });
+      await telegram('sendMessage', { chat_id: chatId, text: `⚠️ Enregistrement incomplet\n${result.reason}` });
+      return;
+    }
     if (!result.ok) {
       await ack({ callback_query_id: callback.id, text: result.reason.slice(0, 180), show_alert: true });
       return;
@@ -1247,7 +1347,7 @@ async function handleCollectionSaveCallback(callback, ack, orderId, token, actor
         : `Montant encaissé : ${formatFcfa(result.actualAmount)}\n${formatCollectionDifference(result.expectedAmount, result.actualAmount)}\n📨 L’écart (gain ou perte) est transmis au bot comptable pour validation. La commande reste clôturée.`;
     await telegram('sendMessage', {
       chat_id: chatId,
-      text: `✅ Livraison clôturée.\nCommande : ${ORDER_STATUS_TERMINATED}\n${details}\nCompte : ${COD_TRANSIT_ACCOUNT_NAME}\nJournal financier : ${result.journalId ? 'écriture créée' : 'aucun mouvement (montant nul)'}.`
+      text: `✅ Livraison clôturée.\n${result.commandes ? `${result.commandes}\n` : ''}Commande : ${ORDER_STATUS_TERMINATED}\n${details}\nCompte : ${COD_TRANSIT_ACCOUNT_NAME}\nJournal financier : ${result.journalId ? 'écriture créée' : 'aucun mouvement (montant nul)'}.`
       ,reply_markup: result.deliveryId && result.totalFiche > 0 && !result.resteACloturer ? { inline_keyboard: [[{ text: '💸 Argent remis à Ahidjo', callback_data: `h:${result.deliveryId}` }]] } : undefined
     });
     const sujet = callback.message?.is_topic_message ? callback.message.message_thread_id : undefined;
@@ -1441,8 +1541,9 @@ async function sendDeliveryBoard(chatId, actor = { role: 'owner', perms: new Set
 async function sendSlipBoard(chatId, actor, threadId) {
   try {
     const board = boardFor(await loadDeliveryBoard(), actor);
-    const items = board.items.slice(0, 40);
-    const lines = [`📄 FICHES DE LIVRAISON (${board.items.length})`, ''];
+    const fiches = fusionnerFiches(board.items);
+    const items = fiches.slice(0, 40);
+    const lines = [`📄 FICHES DE LIVRAISON (${fiches.length})`, ''];
     const keyboard = items.map(item => [{ text: `📄 ${boardLabel(item)}`.slice(0, 60), callback_data: `f:${item.orderId}` }]);
     if (!items.length) lines.push('Aucune commande en préparation ou en cours de livraison.');
     else lines.push('Appuie sur une commande pour recevoir sa fiche (PDF).');
@@ -1595,7 +1696,7 @@ async function handleBoardCallback(callback, ack, code, orderId, actor = { role:
       : button))));
     await telegram('editMessageReplyMarkup', { chat_id: chatId, message_id: messageId, reply_markup: { inline_keyboard: rows } })
       .catch(error => { if (!/not modified/i.test(error.message)) console.error('[LIVRAISON] editMessageReplyMarkup :', error.message); });
-    await ack({ callback_query_id: callback.id, text: count ? `${count} commande(s) cochée(s).` : 'Sélection vide.' });
+    await ack({ callback_query_id: callback.id, text: count ? `${count} livraison(s) cochée(s).` : 'Sélection vide.' });
     return;
   }
 
@@ -1614,7 +1715,7 @@ async function handleBoardCallback(callback, ack, code, orderId, actor = { role:
     const { rows, count } = withGroupButton(all);
     await telegram('editMessageReplyMarkup', { chat_id: chatId, message_id: messageId, reply_markup: { inline_keyboard: rows } })
       .catch(error => { if (!/not modified/i.test(error.message)) console.error('[LIVRAISON] editMessageReplyMarkup :', error.message); });
-    await ack({ callback_query_id: callback.id, text: count ? `${count} commande(s) cochée(s).` : 'Sélection vide.' });
+    await ack({ callback_query_id: callback.id, text: count ? `${count} livraison(s) cochée(s).` : 'Sélection vide.' });
     return;
   }
 
@@ -1641,7 +1742,7 @@ async function handleBoardCallback(callback, ack, code, orderId, actor = { role:
     } else if (code === 'k') {
       const result = await beginDeliveryAmountEntry(chatId, orderId, actor);
       report = result.ok
-        ? `📥 Saisie du montant réel demandée : ${boardLabel(board.items.find(item => item.orderId === orderId) || { ref: orderId, client: '' })}`
+        ? `📥 Saisie du montant réel demandée : ${boardLabel(fusionnerFiches(board.items).find(item => item.orderId === orderId || item.commandes?.some(c => c.orderId === orderId)) || { ref: orderId, client: '' })}`
         : `❌ ${orderId} : ${result.reason}`;
       toast = result.ok ? 'Indique le montant réellement encaissé dans le message du bot.' : `Impossible : ${result.reason}`.slice(0, 190);
       alert = !result.ok;
@@ -1897,4 +1998,4 @@ exports.handler = async event => {
 };
 exports.announceConfirmedOrder = announceConfirmedOrder;
 exports.isConfigured = isConfigured;
-exports._test = { tournee, handlePrepare, sendDeliveryMap, persistentKeyboard, keyboardAction, setOrderAndDeliveryInTransit, finalizeDeliveryCollection }; // tests/corrections.test.js
+exports._test = { tournee, handlePrepare, sendDeliveryMap, persistentKeyboard, keyboardAction, setOrderAndDeliveryInTransit, finalizeDeliveryCollection, partagerMontant }; // tests/corrections.test.js

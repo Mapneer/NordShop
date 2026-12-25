@@ -160,3 +160,59 @@ test('« En cours de livraison » : le livreur reçoit la fiche PDF, une seule f
   await new Promise(r => setTimeout(r, 300));
   assert.strictEqual(pdfs().length, 1);
 });
+
+const regroupee = (dus, livreur = 'Alifa') => { const f = id('LIV', 60); return { f, l: dus.map((du, i) => commande(i + 1, { lat: 9.31, lng: 13.36, tel: '699999999', livreur, fiche: f, du })) }; };
+const repondre = (qui, text, message) => envoyer({ message: { message_id: 9, text, from: { id: qui }, chat: { id: qui, type: 'private' }, reply_to_message: { text: message.text } } });
+const demande = () => messages().filter(e => /NORDSHOP_AMOUNT/.test(e.text)).at(-1);
+const enregistrer = () => messages().filter(e => /prêt à être enregistré/.test(e.text)).at(-1).reply_markup.inline_keyboard[0][0].callback_data;
+const paiements = () => Object.values(db[T.payments]).map(r => [r.fields.fldjRsErAWzDFLSuo, r.fields.fldOUP003TZilflxg]);
+
+test('Livraisons : une fiche regroupée = une ligne, un départ et une saisie pour la somme', async () => {
+  const { f, l } = regroupee([5500, 1500]);
+  await ecrire(22222, '/livraisons');
+  const tableau = messages().at(-1);
+  assert.match(tableau.text, /CS-1 \+ 2 — Client 1 — à encaisser : 7.000 FCFA \(5.500 \+ 1.500\)/);
+  assert.strictEqual(tableau.reply_markup.inline_keyboard.flat().filter(b => b.text === '🚚 Partir').length, 1);
+  await appuyer(22222, `g:${l[0]}`, { reply_markup: { inline_keyboard: [] } });
+  assert.deepStrictEqual(l.map(o => db[T.orders][o].fields[O.statut]), ['En cours de livraison', 'En cours de livraison']);
+  await appuyer(22222, `k:${l[0]}`, { reply_markup: { inline_keyboard: [] } });
+  assert.match(demande().text, /Commandes regroupées \(2\) : CS-1 \+ 2\nMontant attendu : <b>7.000 FCFA \(5.500 \+ 1.500\)/);
+  await repondre(22222, '7000', demande());
+  const cle = enregistrer();
+  await appuyer(22222, cle); await appuyer(22222, cle);   // double appui : une seule écriture
+  assert.deepStrictEqual(l.map(o => db[T.orders][o].fields[O.statut]), ['Terminée', 'Terminée']);
+  assert.deepStrictEqual(paiements(), [[5500, 'Confirmé'], [1500, 'Confirmé']]);
+  const fiche = db[T.deliveries][f].fields;
+  assert.deepStrictEqual([fiche[D.statut], fiche[D.encaisse], fiche[D.comptabilise]], ['Reçu par le client', 7000, true]);
+  assert.match(messages().at(-1).text + messages().at(-2).text, /Montant confirmé : <b>7.000 FCFA/);
+});
+test('Fiche regroupée : un manque reste sur un seul paiement et la note donne le total', async () => {
+  const { f, l } = regroupee([5500, 3000, 5500]);
+  await appuyer(22222, `g:${l[1]}`, { reply_markup: { inline_keyboard: [] } });   // n'importe laquelle fait partir la fiche
+  await appuyer(22222, `k:${l[0]}`, { reply_markup: { inline_keyboard: [] } });
+  await repondre(22222, '13000', demande()); await appuyer(22222, enregistrer());
+  assert.deepStrictEqual(paiements(), [[5500, 'Confirmé'], [3000, 'Confirmé'], [4500, 'À vérifier']]);
+  const fiche = db[T.deliveries][f].fields;
+  assert.strictEqual(fiche[D.encaisse], 13000); assert.strictEqual(fiche[D.statut], 'Reçu par le client');
+  assert.match([...fiche.fldQMIZqKSan7sobE.matchAll(/attendu : [^;]+; encaissé : [^;]+/g)].at(-1)[0], /14.000 FCFA ; encaissé : 13.000 FCFA/);
+  assert.ok(!/PENDING/.test(fiche.fldQMIZqKSan7sobE));
+});
+test('Fiche regroupée : une ancienne saisie pour une seule commande est refusée', async () => {
+  const { f, l } = regroupee([5500, 1500]);
+  for (const o of l) db[T.orders][o].fields[O.statut] = 'En cours de livraison';
+  const token = '00000000-0000-4000-8000-000000000000';
+  Object.assign(db[T.deliveries][f].fields, { [D.statut]: 'En cours de livraison', fldQMIZqKSan7sobE: `[NORDSHOP_PENDING_COLLECTION|${token}|1500|1500|]` });
+  await appuyer(22222, `e:${l[1]}:${token}`);
+  assert.strictEqual(paiements().length, 0);
+  assert.deepStrictEqual(l.map(o => db[T.orders][o].fields[O.statut]), ['En cours de livraison', 'En cours de livraison']);
+});
+test('Ma tournée, « Autre montant » : une seule saisie pour la fiche regroupée', async () => {
+  const { l } = regroupee([5500, 1500]);
+  await ecrire(22222, '🧭 Ma tournée'); await appuyer(22222, 'T:d'); await appuyer(22222, `T:a:${l[0]}`);
+  assert.strictEqual(messages().filter(e => /NORDSHOP_AMOUNT/.test(e.text)).length, 1);
+  assert.match(demande().text, /Montant attendu : <b>7.000 FCFA/);
+});
+test('Partage du montant reçu : exact, manque, surplus, rien', () => {
+  const p = bot._test.partagerMontant;
+  assert.deepStrictEqual([p([5500, 1500], 7000), p([5500, 1500], 6000), p([5500, 1500], 8000), p([5500, 1500], 0)], [[5500, 1500], [5500, 500], [5500, 2500], [0, 0]]);
+});

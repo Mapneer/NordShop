@@ -1173,11 +1173,13 @@ async function buildRegroupementCard(requestId) {
   const lines = ['🧩 DEMANDE DE REGROUPEMENT', ref, ''];
   let client = '';
   const orderLines = [];
+  let aEncaisser = 0;
   for (let i = 0; i < orderIds.length; i += 1) {
     if (i) await sleep(220); // Airtable : 5 requêtes/seconde
     const order = await airtable(`${TABLES.orders}/${orderIds[i]}?returnFieldsByFieldId=true`, 'GET');
     const of = order.fields || {};
     if (!client) client = clean(asTextList(of[F.orderClientName])[0], 80);
+    aEncaisser += Number(of[TRACK_ORDER_DUE]) || 0;
     orderLines.push(`• ${clean(of[F.orderReference], 60) || order.id.slice(-6)} — ${formatFcfa(Number(of[F.orderTotal]) || 0)} — ${selectName(of[F.orderStatus]) || 'sans statut'}`);
   }
   const phone = clean(f[GRP.phone], 40);
@@ -1190,7 +1192,7 @@ async function buildRegroupementCard(requestId) {
     const delivery = await airtable(`${TABLES.deliveries}/${deliveryId}?returnFieldsByFieldId=true`, 'GET');
     deliveryLine = `Livraison proposée : ${clean(delivery.fields?.[DELIVERY_FIELDS.ref], 60) || deliveryId.slice(-6)} (${selectName(delivery.fields?.[DELIVERY_STATUS_FIELD]) || 'sans statut'})`;
   }
-  lines.push(deliveryLine, '', `Commandes à regrouper (${orderIds.length}) :`, ...(orderLines.length ? orderLines : ['• aucune commande liée']), '');
+  lines.push(deliveryLine, '', `Commandes à regrouper (${orderIds.length}) :`, ...(orderLines.length ? orderLines : ['• aucune commande liée']), `💰 À encaisser en tout : ${formatFcfa(aEncaisser)}`, '');
   const incoherent = textOf(f[GRP.coherence]) === 'À corriger';
   const keyboard = [];
   if (incoherent) {
