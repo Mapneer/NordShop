@@ -397,3 +397,5 @@ html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-rail::-webkit-scro
 html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-rail .es-of{flex:0 0 86%;box-sizing:border-box;scroll-snap-align:start}
 html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-rail .es-of:only-child{flex-basis:100%}
 @media (min-width:600px){html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-rail .es-of:is(*,:only-child){flex-basis:320px}}
+/* Ordinateur : 3 ventes flash entières, alignées sur les blocs du dessous ; la rangée glisse à partir de 4. */
+@media (min-width:900px){html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .es-of-list.bf-rail.bf-rail{gap:14px}html body #es#es .ns-bf:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n) .bf-rail .es-of:is(*,:only-child){flex-basis:calc((100% - 28px)/3)}}

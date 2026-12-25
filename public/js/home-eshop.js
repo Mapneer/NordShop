@@ -150,6 +150,10 @@
     return offreRow('', href ? '<a href="' + href + '">' + pic(p) + '</a>' : pic(p), href ? '<a href="' + href + '">' + esc(p.name) + '</a>' : esc(p.name), p.price, p.oldPrice, note,
       '<button type="button" data-add="' + esc(p.name) + '"><span>Ajouter au panier</span></button>');
   }
+  // Nombre d'offres montrées d'emblée : 2 sur téléphone, 6 sur ordinateur (deux rangées de 3). Le bouton n'apparaît qu'au-delà.
+  var large = window.matchMedia('(min-width:900px)');
+  function visibles() { return large.matches ? 6 : 2; }
+  large.addEventListener('change', function () { blackFriday(); offres(); });
   var bfOuvert = false;
   function blackFriday() {
     var box = $('#ns-bf'); if (!box) return;
@@ -161,12 +165,12 @@
       if (!list.length) return '';
       var end = list.map(function (p) { return p.offerEnd; }).filter(Boolean).sort()[0];   // l'échéance la plus proche
       return '<div class="es-title"><h2>' + title + '</h2>' + (end ? '<p class="bf-fin">Fin dans <b data-ns-fin="' + esc(end) + '">' + window.nsOffers.clock(end) + '</b></p>' : '') + '</div>' +
-        '<div class="es-of-list' + (all ? ' bf-rail' : '') + '">' + list.slice(0, all ? list.length : 2).map(function (p) { return produitRow(p, note(p)); }).join('') + '</div>';
+        '<div class="es-of-list' + (all ? ' bf-rail' : '') + '">' + list.slice(0, all ? list.length : visibles()).map(function (p) { return produitRow(p, note(p)); }).join('') + '</div>';
     }
     var bf = deals('bf'), html = part('Vente flash', deals('flash'), true) + part('Black Friday', bf, bfOuvert);
     box.hidden = !html;
     box.innerHTML = html ? (APERCU ? '<p class="bf-apercu">Aperçu : les offres non activées ne sont visibles que par ce lien.</p>' : '') + html +
-      (bf.length > 2 ? '<button type="button" class="es-of-more" aria-expanded="' + bfOuvert + '">' + (bfOuvert ? 'Réduire le Black Friday' : 'Découvrir tout le Black Friday') + '</button>' : '') : '';
+      (bf.length > visibles() ? '<button type="button" class="es-of-more" aria-expanded="' + bfOuvert + '">' + (bfOuvert ? 'Réduire le Black Friday' : 'Découvrir tout le Black Friday') + '</button>' : '') : '';
     var more = box.querySelector('.es-of-more');
     if (more) more.addEventListener('click', function () { bfOuvert = !bfOuvert; blackFriday(); if (!bfOuvert) box.scrollIntoView({ block: 'start' }); });
   }
@@ -188,12 +192,12 @@
       if (p.deal || !(Number(p.oldPrice) > Number(p.price)) || Number(p.stock) <= 0) return;   // Black Friday et ventes flash : section à part
       rows.push({ rank: p.offerRank || 999, html: produitRow(p, p.offerEnd ? window.nsOffers.endText(p.offerEnd) : '') });
     });
-    // Les deux offres les mieux classées (rang calculé par le serveur) ; les autres s'ouvrent avec le bouton.
+    // Les offres les mieux classées (rang calculé par le serveur) ; les autres s'ouvrent avec le bouton.
     rows.sort(function (a, b) { return a.rank - b.rank; });
     box.hidden = !rows.length;
     box.innerHTML = rows.length ? '<div class="es-title"><h2>Offres en cours</h2></div><div class="es-of-list">' +
-      rows.map(function (r, i) { return i < 2 || offresOuvertes ? r.html : ''; }).join('') + '</div>' +
-      (rows.length > 2 ? '<button type="button" class="es-of-more" aria-expanded="' + offresOuvertes + '">' + (offresOuvertes ? 'Réduire les offres' : 'Découvrir toutes nos offres') + '</button>' : '') : '';
+      rows.map(function (r, i) { return i < visibles() || offresOuvertes ? r.html : ''; }).join('') + '</div>' +
+      (rows.length > visibles() ? '<button type="button" class="es-of-more" aria-expanded="' + offresOuvertes + '">' + (offresOuvertes ? 'Réduire les offres' : 'Découvrir toutes nos offres') + '</button>' : '') : '';
     var more = box.querySelector('.es-of-more');
     if (more) more.addEventListener('click', function () { offresOuvertes = !offresOuvertes; offres(); if (!offresOuvertes) box.scrollIntoView({ block: 'start' }); });
   }
