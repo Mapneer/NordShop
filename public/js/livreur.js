@@ -81,6 +81,7 @@ function avancer(sansCalcul) {
 }
 function cadrer() {
   const pts = [...(me ? [me] : []), ...suivants()]; if (!pts.length || follow) return;
+  map.resize();                                   // le panneau vient de changer de hauteur
   const b = new maplibregl.LngLatBounds(pts[0], pts[0]); pts.forEach(p => b.extend(p)); map.fitBounds(b, { padding: { top: 105, bottom: 70, left: 45, right: 80 }, maxZoom: 16, bearing: 0, pitch: 0 });
 }
 function suivre(oui) {
