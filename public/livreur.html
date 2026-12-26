@@ -1,6 +1,9 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#1b191f"><title>NordShop Livreur</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#f3efea"><title>NordShop Livreur</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css">
-<link rel="stylesheet" href="/css/livreur.css?v=1"></head><body>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/police.css?v=1"><link rel="stylesheet" href="/css/livreur.css?v=1">
+<script>try{if(localStorage.getItem('ns_theme')==='dark')document.documentElement.classList.add('ns-dark')}catch(e){}</script></head><body>
+<header><span class="logo"><span class="marque" aria-hidden="true"><svg viewBox="10 6 44 52"><path d="M16 11h9v35h-9zM39 11h9v35h-9z" fill="currentColor" opacity=".84"/><path d="M16 11h9l23 35h-9z" fill="currentColor"/><rect x="16" y="51" width="32" height="3.500" rx="1.750" fill="#ff624c"/></svg></span><b>NordShop<i>.</i></b></span>
+<span class="role">Livreur</span><button id="theme" role="switch" aria-checked="false" aria-label="Mode sombre"><span></span></button></header>
 <main id="carte"><div id="map"></div>
 <div id="cap" hidden></div>
 <button class="rond" id="couches" aria-label="Carte sombre ou claire"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 12.500 9 5 9-5M3 17l9 5 9-5"/></svg></button>
@@ -9,8 +12,8 @@
 <button class="rond" id="follow" aria-label="Me suivre" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M21 3 3 10.500l7.500 3L13.500 21z"/></svg></button>
 </main>
 <section id="panel">
-<form id="login"><input id="name" placeholder="Votre nom" autocomplete="username" required><input id="pin" type="password" inputmode="numeric" placeholder="Code" autocomplete="current-password" required><button class="main">Se connecter</button></form>
-<div id="app" hidden><div id="next"></div><details id="suite"><summary></summary><ol id="list"></ol></details><button id="reload">Actualiser</button></div>
+<form id="login"><h1>Espace livreur</h1><input id="name" placeholder="Votre nom" autocomplete="username" required><input id="pin" type="password" inputmode="numeric" placeholder="Code" autocomplete="current-password" required><button class="main">Se connecter</button></form>
+<div id="app" hidden><div id="next"></div><details id="suite"><summary></summary><ol id="list"></ol></details><button id="reload">Actualiser la liste</button></div>
 <p id="msg" role="alert"></p></section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
 <script src="/js/livreur-style.js?v=1"></script><script src="/js/livreur.js?v=1"></script></body></html>

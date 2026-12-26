@@ -81,7 +81,7 @@ function avancer(sansCalcul) {
 }
 function cadrer() {
   const pts = [...(me ? [me] : []), ...suivants()]; if (!pts.length || follow) return;
-  const b = new maplibregl.LngLatBounds(pts[0], pts[0]); pts.forEach(p => b.extend(p)); map.fitBounds(b, { padding: { top: 90, bottom: 50, left: 50, right: 80 }, maxZoom: 16, bearing: 0, pitch: 0 });
+  const b = new maplibregl.LngLatBounds(pts[0], pts[0]); pts.forEach(p => b.extend(p)); map.fitBounds(b, { padding: { top: 105, bottom: 70, left: 45, right: 80 }, maxZoom: 16, bearing: 0, pitch: 0 });
 }
 function suivre(oui) {
   if (oui === follow) return; follow = oui; $('follow').setAttribute('aria-pressed', oui);
@@ -93,9 +93,10 @@ const camera = () => map.easeTo({ center: me, zoom: Math.max(map.getZoom(), 16),
 function afficher() {
   if (choisi) { const i = stops.findIndex(s => s.id === choisi); if (i > 0) stops.unshift(...stops.splice(i, 1)); if (i < 0) choisi = null; }
   const s = stops[0];
-  $('next').innerHTML = s ? `<b>Prochain : ${esc(s.client)}</b><small>${esc(s.repere)}${s.lat === null ? ' (pas de position GPS : appelez)' : ''}</small><small>${s.articles.map(esc).join(', ')}</small>
-  <div class="du">${s.du === null ? 'Montant à vérifier' : s.du ? 'À encaisser : ' + s.du.toLocaleString('fr-FR') + ' FCFA' : 'Déjà payé'}</div>
-  ${s.tel ? `<a href="tel:+${esc(s.tel)}">Appeler +${esc(s.tel)}</a>` : ''}<div class="actes">${s.enRoute ? '' : '<button data-a="go">En cours de livraison</button>'}${s.du === null ? '' : `${s.du ? '<select id="method" aria-label="Moyen de paiement"><option>Espèces</option><option>MTN MoMo</option><option>Orange Money</option></select>' : ''}<button class="main" data-a="done">Reçu par le client</button>`}</div>` : 'Aucune livraison à votre nom.';
+  $('next').innerHTML = s ? `<div class="tete"><div><small>Prochaine livraison</small><h1>${esc(s.client)}</h1></div>${s.tel ? `<a class="tel" href="tel:+${esc(s.tel)}" aria-label="Appeler ${esc(s.client)}"><svg viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></svg>Appeler</a>` : ''}</div>
+  <p>${esc(s.repere)}${s.lat === null ? ' (pas de position GPS : appelez)' : ''}<br>${s.articles.map(esc).join(', ')}</p>
+  <div class="du"><span>${s.du ? 'À encaisser' : 'Paiement'}</span><b>${s.du === null ? 'Montant à vérifier' : s.du ? s.du.toLocaleString('fr-FR') + ' FCFA' : 'Déjà payé'}</b></div>
+  <div class="actes">${s.du ? '<select id="method" aria-label="Moyen de paiement"><option>Espèces</option><option>MTN MoMo</option><option>Orange Money</option></select>' : ''}${s.enRoute ? '' : `<button data-a="go"${s.du === null ? ' class="main"' : ''}>Partir</button>`}${s.du === null ? '' : '<button class="main" data-a="done">Reçu par le client</button>'}</div>` : '<h1>Aucune livraison</h1><p>Rien à livrer à votre nom pour le moment.</p>';
   $('suite').hidden = stops.length < 2; $('suite').firstElementChild.textContent = `Ensuite : ${stops.length - 1} livraison${stops.length > 2 ? 's' : ''}`;
   $('list').innerHTML = stops.slice(1).map((x, i) => `<li><button data-id="${esc(x.id)}"><i>${i + 2}</i><span>${esc(x.client)}<br><small>${esc(x.repere)}</small></span></button></li>`).join('');
   marks.forEach(m => m.remove());
@@ -124,6 +125,10 @@ $('list').onclick = e => { const b = e.target.closest('button'); if (b) choisir(
 $('reload').onclick = run(load);
 $('follow').onclick = () => { suivre(!follow); if (!follow) cadrer(); };
 $('plus').onclick = () => map.zoomIn(); $('moins').onclick = () => map.zoomOut(); $('nord').onclick = () => { suivre(false); map.easeTo({ bearing: 0, pitch: 0 }); };
+const sombre = () => document.documentElement.classList.contains('ns-dark');
+const peindre = () => { $('theme').setAttribute('aria-checked', sombre()); document.querySelector('meta[name=theme-color]').content = sombre() ? '#121316' : '#f3efea'; };
+$('theme').onclick = () => { document.documentElement.classList.toggle('ns-dark'); ecrire(localStorage, 'ns_theme', sombre() ? 'dark' : 'light'); peindre(); };
+peindre();
 const teinte = () => $('carte').classList.toggle('jour', mode === 'clair');
 $('couches').onclick = () => { mode = mode === 'clair' ? 'sombre' : 'clair'; ecrire(localStorage, 'ns-livreur-carte', mode); teinte(); map.setStyle(nsStyle(mode, dessin), { diff: false }); };
 teinte();
@@ -132,7 +137,7 @@ navigator.geolocation?.watchPosition(p => {
   if (Number.isFinite(p.coords.heading) && p.coords.speed > 1) cap = p.coords.heading; else if (avant && metres(avant, ici) > 8) cap = angle(avant, ici);
   me = ici; if ($('msg').textContent === LOCALISER) $('msg').textContent = '';
   if (!dot) {
-    const el = document.createElement('div'); el.className = 'moi'; el.innerHTML = '<svg viewBox="0 0 44 44"><path d="M22 3 37 39 22 31 7 39z" fill="#5b6cf0" stroke="#fff" stroke-width="2.500" stroke-linejoin="round"/></svg>';
+    const el = document.createElement('div'); el.className = 'moi'; el.innerHTML = '<svg viewBox="0 0 44 44"><path d="M22 3 37 39 22 31 7 39z" fill="#ff624c" stroke="#fff" stroke-width="2.500" stroke-linejoin="round"/></svg>';
     dot = new maplibregl.Marker({ element: el, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat(me).addTo(map);
   }
   dot.setLngLat(me); if (cap !== null) dot.setRotation(cap);

@@ -1,8 +1,8 @@
 /* Style de la carte livreur : sombre (par défaut) ou clair pour le plein soleil. Données OpenStreetMap, tuiles OpenFreeMap. */
 (function () {
   var PAL = {
-    sombre: { sol: '#18151b', ville: '#1a1c20', vert: '#1c290f', bois: '#1f3012', eau: '#17303f', bati: '#29282c', rue: '#525156', piste: '#454449', route: '#c08d58', grande: '#946331', rail: '#4b4a50', frontiere: '#77727d', texte: '#a9a49c', halo: '#141216', titre: '#d9d4cc', hors: '#0d0c0f', trajet: '#6f82ff', reste: '#ff8a72', bord: '#0f0d12' },
-    clair: { sol: '#f3efea', ville: '#ece7e0', vert: '#cfe2b8', bois: '#bcd6a2', eau: '#a5cde6', bati: '#ddd5cb', rue: '#ffffff', piste: '#e2dad0', route: '#f7c77f', grande: '#eda553', rail: '#b0a9a0', frontiere: '#8d8690', texte: '#5c554e', halo: '#ffffff', titre: '#2b2622', hors: '#d8d1c8', trajet: '#3b50e0', reste: '#d9432e', bord: '#ffffff' }
+    sombre: { sol: '#18151b', ville: '#1a1c20', vert: '#1c290f', bois: '#1f3012', eau: '#17303f', bati: '#29282c', rue: '#525156', piste: '#454449', route: '#c08d58', grande: '#946331', rail: '#4b4a50', frontiere: '#77727d', texte: '#a9a49c', halo: '#141216', titre: '#d9d4cc', hors: '#0d0c0f', trajet: '#ff624c', reste: '#d8c3b4', bord: '#0f0d12' },
+    clair: { sol: '#f3efea', ville: '#ece7e0', vert: '#cfe2b8', bois: '#bcd6a2', eau: '#a5cde6', bati: '#ddd5cb', rue: '#ffffff', piste: '#e2dad0', route: '#f7c77f', grande: '#eda553', rail: '#b0a9a0', frontiere: '#8d8690', texte: '#5c554e', halo: '#ffffff', titre: '#2b2622', hors: '#d8d1c8', trajet: '#d9432e', reste: '#7a6456', bord: '#ffffff' }
   };
   var L = function (min, a, max, b) { return ['interpolate', ['exponential', 1.5], ['zoom'], min, a, max, b]; };
   var parmi = function (cle, liste) { return ['match', ['get', cle], liste, true, false]; };
