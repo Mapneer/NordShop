@@ -1999,3 +1999,6 @@ exports.handler = async event => {
 exports.announceConfirmedOrder = announceConfirmedOrder;
 exports.isConfigured = isConfigured;
 exports._test = { tournee, handlePrepare, sendDeliveryMap, persistentKeyboard, keyboardAction, setOrderAndDeliveryInTransit, finalizeDeliveryCollection, partagerMontant }; // tests/corrections.test.js
+
+// Page /livreur : mêmes fonctions que les boutons Telegram (lib/livreur.js).
+exports.livreur = { loadDeliveryBoard, setOrderAndDeliveryInTransit, cloturerExact, airtable, selectName, TABLES, F, DELIVERY_STATUS_FIELD, METHOD_FIELD: DELIVERY_COD_PAYMENT_METHOD_FIELD };
