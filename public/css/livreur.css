@@ -1,0 +1,27 @@
+:root{--fond:#1b191f;--bloc:#26262e;--trait:#4a4a55;--texte:#f3efea;--doux:#b9b4bd;--corail:#ff624c}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:16px/1.4 Poppins,system-ui,sans-serif;color:var(--texte);background:var(--fond)}
+body{display:flex;flex-direction:column;height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
+#carte{position:relative;flex:1;min-height:0}#map{position:absolute;inset:0;background:#17151b}
+#panel{max-height:46%;overflow:auto;padding:12px 14px;background:var(--fond);border-top:1px solid var(--trait)}
+button,input,select{font:inherit;color:inherit;min-height:46px;border:1px solid var(--trait);border-radius:4px;padding:8px 14px;background:var(--bloc)}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--corail);outline-offset:2px}button:disabled{opacity:.55}
+.main{background:var(--corail);border-color:var(--corail);color:#1e1b18;font-weight:600}
+#login{display:grid;gap:8px}[hidden]{display:none!important}
+.rond,#zoom{position:absolute;z-index:2;background:var(--bloc);border:1px solid var(--trait);color:#fff;box-shadow:0 2px 8px #0006}
+.rond{width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center}.rond svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linejoin:round}
+#couches{left:12px;top:12px}#zoom{right:12px;top:calc(50% - 70px);border-radius:24px;overflow:hidden;display:grid}
+#zoom button{width:46px;height:48px;border:0;border-radius:0;padding:0;font-size:26px;font-weight:300}#zoom button+button{border-top:1px solid var(--trait)}
+#nord{right:12px;bottom:72px}#nord svg{stroke:none}#nord .n{fill:#ff4d4d}#nord .s{fill:#d8d4dc}#follow{right:12px;bottom:14px}#follow[aria-pressed=true]{background:#5b6cf0;border-color:#5b6cf0}
+#cap{position:absolute;z-index:2;left:72px;right:72px;top:12px;min-height:48px;padding:8px 12px;background:var(--bloc);border:1px solid var(--trait);border-radius:4px;text-align:center;font-size:14px}#cap b{font-size:18px;font-weight:600}
+#next b{font-size:18px;font-weight:600}#next .du{margin:6px 0;font-size:18px;color:var(--corail);font-weight:600}#next a{color:#9fb0ff;display:inline-block;padding:6px 0}#next small{color:var(--doux);font-size:14px;display:block}
+.actes{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.actes>*{flex:1 1 150px}
+#suite{margin:12px 0 8px}#suite summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--doux)}#list{margin:0;padding:0;list-style:none}
+#list button{display:flex;gap:10px;width:100%;text-align:left;margin-bottom:6px;align-items:center}#list i{font-style:normal;font-weight:600;color:var(--corail);min-width:20px}
+#msg{color:#ff9d8f;margin:8px 0 0}#msg:empty{display:none}
+.pin{width:34px;height:42px;min-height:0;padding:0 0 8px;border:0;background:none;color:#1e1b18;font-weight:600;font-size:15px}.pin{background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 42'%3E%3Cpath d='M17 41 7 28a15 15 0 1 1 20 0z' fill='%23f59a1c' stroke='%23fff' stroke-width='1.500'/%3E%3C/svg%3E")}
+.pin.un{color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 42'%3E%3Cpath d='M17 41 7 28a15 15 0 1 1 20 0z' fill='%23d9321f' stroke='%23fff' stroke-width='1.500'/%3E%3C/svg%3E")}
+.moi{width:44px;height:44px;pointer-events:none}.moi svg{width:44px;filter:drop-shadow(0 1px 3px #000a)}
+.maplibregl-ctrl-attrib{font-size:11px}.maplibregl-ctrl-scale{background:none!important;color:var(--texte)!important;border-color:var(--texte)!important}
+.jour .maplibregl-ctrl-scale{color:#222!important;border-color:#222!important}
+#suite summary::after{content:"";width:8px;height:8px;margin-left:12px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}#suite[open] summary::after{transform:rotate(-135deg)}
+.maplibregl-ctrl.maplibregl-ctrl-attrib{background:#1b191fcc;color:#d9d4cc}.maplibregl-ctrl-attrib a{color:inherit}.jour .maplibregl-ctrl.maplibregl-ctrl-attrib{background:#ffffffcc;color:#333}

@@ -5,7 +5,7 @@ const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 
 const FILES = [
-  'server.js', 'lib/livreur.js', 'lib/livreur-demo.js', 'lib/pages.js', 'public/js/theme.js', 'lib/telegram-boutons.js', 'lib/negociation.js', 'lib/carte-livraisons.js', 'lib/tournee.js', 'bots/NordShop_Livraison/tournee.js',
+  'server.js', 'lib/livreur.js', 'lib/itineraire.js', 'public/js/livreur.js', 'public/js/livreur-style.js', 'lib/livreur-demo.js', 'lib/pages.js', 'public/js/theme.js', 'lib/telegram-boutons.js', 'lib/negociation.js', 'lib/carte-livraisons.js', 'lib/tournee.js', 'bots/NordShop_Livraison/tournee.js',
   'netlify/functions/negociation.js', 'netlify/functions/orders.js', 'netlify/functions/documents.js',
   'netlify/functions/compta.js', 'netlify/functions/admin.js', 'netlify/functions/livraison.js', 'public/tournee-sw.js',
   'bots/NordShop_Compta/bot-comptable.js', 'bots/NordShop_Admin/bot-admin.js', 'bots/NordShop_Livraison/bot-livraison.js',
@@ -18,4 +18,4 @@ const bad = FILES.filter(file => !run(['--check', file]));
 if (bad.length) { console.error('Erreur de syntaxe :', bad.join(', ')); process.exit(1); }
 console.log(`Syntaxe correcte : ${FILES.length} fichiers.`);
 // --test-force-exit : les bots gardent des minuteries actives après les tests.
-process.exit(run(['--test', '--test-force-exit', '--test-timeout=30000', 'tests/corrections.test.js', 'tests/tournee.test.js', 'tests/offres.test.js', 'tests/preuve.test.js', 'tests/negociation-offres.test.js']) ? 0 : 1);
+process.exit(run(['--test', '--test-force-exit', '--test-timeout=30000', 'tests/corrections.test.js', 'tests/tournee.test.js', 'tests/offres.test.js', 'tests/preuve.test.js', 'tests/negociation-offres.test.js', 'tests/livreur.test.js']) ? 0 : 1);

@@ -1,64 +1,16 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>NordShop Livreur</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#1b191f"><title>NordShop Livreur</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css">
-<style>
-html,body{margin:0;height:100%;font:16px system-ui,sans-serif;color:#1d2b2a;background:#fff}
-body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-sizing:border-box}
-#map{flex:1;min-height:45%}#panel{max-height:52%;overflow:auto;padding:12px}
-button,input,select{font:inherit;min-height:46px;border:1px solid #cdd9d7;border-radius:8px;padding:8px 12px;margin:4px 4px 0 0;background:#fff;color:inherit}
-.main{background:#c4452f;border-color:#c4452f;color:#fff;font-weight:700}li{margin:8px 0}[hidden]{display:none!important}#msg{color:#a52d18;margin:6px 0}
-</style></head><body>
-<div id="map"></div>
-<div id="panel">
-<form id="login"><input id="name" placeholder="Votre nom" required><input id="pin" type="password" inputmode="numeric" placeholder="Code" required><button class="main">Se connecter</button></form>
-<div id="app" hidden><div id="next"></div><button id="follow">Me suivre</button><button id="reload">Actualiser</button><ol id="list"></ol></div>
-<p id="msg" role="alert"></p></div>
+<link rel="stylesheet" href="/css/livreur.css?v=1"></head><body>
+<main id="carte"><div id="map"></div>
+<div id="cap" hidden></div>
+<button class="rond" id="couches" aria-label="Carte sombre ou claire"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 12.500 9 5 9-5M3 17l9 5 9-5"/></svg></button>
+<div id="zoom"><button id="plus" aria-label="Agrandir">+</button><button id="moins" aria-label="Réduire">−</button></div>
+<button class="rond" id="nord" aria-label="Remettre le nord en haut"><svg viewBox="0 0 24 24"><path class="n" d="m12 2 4 10H8z"/><path class="s" d="m12 22 4-10H8z"/></svg></button>
+<button class="rond" id="follow" aria-label="Me suivre" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M21 3 3 10.500l7.500 3L13.500 21z"/></svg></button>
+</main>
+<section id="panel">
+<form id="login"><input id="name" placeholder="Votre nom" autocomplete="username" required><input id="pin" type="password" inputmode="numeric" placeholder="Code" autocomplete="current-password" required><button class="main">Se connecter</button></form>
+<div id="app" hidden><div id="next"></div><details id="suite"><summary></summary><ol id="list"></ol></details><button id="reload">Actualiser</button></div>
+<p id="msg" role="alert"></p></section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
-<script>
-const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let token='';try{token=sessionStorage.getItem('ns-livreur')||''}catch(e){}
-let stops=[],me=null,dot,marks=[],follow=false,routed=null;
-const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:[13.39,9.31],zoom:12});
-const ready=new Promise(r=>map.on('load',r));
-async function api(path,body){
-  const r=await fetch('/api/livreur/'+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:body&&JSON.stringify(body)});
-  const d=await r.json().catch(()=>({}));
-  if(r.status===401){$('login').hidden=false;$('app').hidden=true}
-  if(!r.ok)throw Error(d.error||'Erreur réseau.');return d;
-}
-const run=fn=>async e=>{e?.preventDefault();$('msg').textContent='';try{await fn(e)}catch(x){$('msg').textContent=x.message}};
-async function draw(){
-  await ready;
-  const pts=[...(me?[me]:[]),...stops.filter(s=>s.lat!==null).map(s=>[s.lng,s.lat])];
-  let line=null;try{line=(await api('route',{points:pts})).line}catch(e){}
-  const data={type:'Feature',geometry:line||{type:'LineString',coordinates:pts},properties:{}};
-  if(map.getSource('r'))map.getSource('r').setData(data);else{map.addSource('r',{type:'geojson',data});map.addLayer({id:'r',type:'line',source:'r',paint:{'line-color':'#c4452f','line-width':5}})}
-  map.setPaintProperty('r','line-dasharray',line?[1,0]:[2,2]);
-  marks.forEach(m=>m.remove());
-  marks=stops.flatMap((s,i)=>{if(s.lat===null)return[];const el=document.createElement('button');el.className='main';el.textContent=i+1;return[new maplibregl.Marker({element:el}).setLngLat([s.lng,s.lat]).addTo(map)]});
-  if(pts.length&&!follow){const b=new maplibregl.LngLatBounds(pts[0],pts[0]);pts.forEach(p=>b.extend(p));map.fitBounds(b,{padding:50,maxZoom:16})}
-}
-async function load(){
-  stops=(await api('stops'+(me?`?lng=${me[0]}&lat=${me[1]}`:''))).stops;
-  $('login').hidden=true;$('app').hidden=false;const s=stops[0];
-  $('next').innerHTML=s?`<b>Prochain : ${esc(s.client)}</b><div>${esc(s.repere)}${s.lat===null?' (pas de position GPS : appelez)':''}</div><div>${s.articles.map(esc).join(', ')}</div><div>${s.du===null?'Montant à vérifier':'À encaisser : '+s.du.toLocaleString('fr-FR')+' FCFA'}</div>
-  ${s.tel?`<a href="tel:+${esc(s.tel)}">Appeler +${esc(s.tel)}</a><br>`:''}<button data-a="go">En cours de livraison</button>${s.du===null?'':`<br><select id="method"><option>Espèces</option><option>MTN MoMo</option><option>Orange Money</option></select><button class="main" data-a="done">Reçu par le client</button>`}`:'Aucune livraison à votre nom.';
-  $('list').innerHTML=stops.map(x=>`<li>${esc(x.client)}, ${esc(x.repere)}</li>`).join('');
-  await draw();
-}
-$('login').onsubmit=run(async()=>{token=(await api('login',{name:$('name').value,pin:$('pin').value})).token;try{sessionStorage.setItem('ns-livreur',token)}catch(e){}await load()});
-$('next').onclick=run(async e=>{
-  const action=e.target.dataset.a,s=stops[0];if(!action)return;
-  if(action==='done'&&!confirm(s.du?`Confirmer : ${s.du} FCFA reçus ?`:'Confirmer la remise du colis ?'))return;
-  e.target.disabled=true;
-  try{await api('action',{id:s.id,action,amount:s.du,method:$('method')?.value});await load()}finally{e.target.disabled=false}
-});
-$('reload').onclick=run(load);
-$('follow').onclick=()=>{follow=!follow;$('follow').textContent=follow?'Vue d’ensemble':'Me suivre';if(follow&&me)map.easeTo({center:me,zoom:16});else draw()};
-navigator.geolocation?.watchPosition(p=>{
-  me=[p.coords.longitude,p.coords.latitude];
-  (dot||=new maplibregl.Marker({color:'#1565c0'}).setLngLat(me).addTo(map)).setLngLat(me);
-  if(follow)map.easeTo({center:me,zoom:16});
-  if(stops.length&&(!routed||Math.hypot(me[0]-routed[0],me[1]-routed[1])>.002)){routed=me;draw()}
-},()=>$('msg').textContent='Activez la localisation pour voir votre position.',{enableHighAccuracy:true});
-if(token)run(load)();
-</script></body></html>
+<script src="/js/livreur-style.js?v=1"></script><script src="/js/livreur.js?v=1"></script></body></html>
