@@ -47,6 +47,10 @@ function rateLimit(req, res, next) {
   next();
 }
 
+// Site d'essai de la page livreur (LIVREUR_DEMO=1, sans Airtable) : voir lib/livreur-demo.js.
+const livreurDemo = require('./lib/livreur-demo');
+if (livreurDemo.actif()) livreurDemo.installer(app);
+
 async function runFunction(req, res, next) {
   try {
     const result = await ordersFunction.handler({
@@ -204,8 +208,8 @@ app.post('/api/telegram-compta', runCompta);
 app.post('/api/telegram-admin', runAdmin);
 app.post('/api/telegram-livraison', runLivraison);
 app.all('/api/orders', runFunction);
-require('./lib/livreur')(app, rateLimit);
-app.get('/livreur', (_req, res) => envoyer(res, pages.lire('livreur.html')));
+require('./lib/livreur')(app, rateLimit, livreurDemo.actif() ? () => livreurDemo.bot : undefined);
+app.get('/livreur', (_req, res) => { res.setHeader('X-Robots-Tag', 'noindex'); envoyer(res, pages.lire('livreur.html')); });
 // Facture + fiche de livraison en PDF : POST (appelé par Make) et GET (liens signés de l'e-mail).
 app.post('/api/documents', runDocuments);
 app.get('/api/documents', rateLimit, runDocuments);
